@@ -73,6 +73,12 @@ namespace AIC.Components
             Texture2D texture = sprite?.Texture;
             if (texture == null) { return true; }
 
+            // GameScreen.DrawMap 每帧会先跑几趟 DrawBack（背层/光照缓冲），最后才用 DrawFront
+            // 在主画面画一次（back=false）。背层那几趟里画云层会被写进光照缓冲，
+            // 光照缓冲不是每帧重建，表现就是整块云层一明一灭地闪。
+            // 这里只让主画面那一趟画，背层通道直接跳过原版 sprite。
+            if (back) { return false; }
+
             Rectangle rect = __instance.Rect;
             if (rect.Width <= 0 || rect.Height <= 0) { return true; }
 
