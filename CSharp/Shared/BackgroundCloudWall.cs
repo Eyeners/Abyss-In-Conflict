@@ -97,6 +97,14 @@ namespace AIC.Components
             Rectangle source = sprite.SourceRect;
             float tileHeight = rect.Height;
             float tileWidth = MathF.Max(1f, tileHeight * source.Width / MathF.Max(1f, source.Height));
+
+            // 区域特别宽时限制平铺段数，避免一帧几百次 draw call
+            const float MaxTiles = 96f;
+            if (rect.Width / tileWidth > MaxTiles)
+            {
+                tileWidth = rect.Width / MaxTiles;
+            }
+
             float offset = (float)(now * speed) % tileWidth;
             if (offset < 0f) { offset += tileWidth; }
 
@@ -106,29 +114,35 @@ namespace AIC.Components
             float left = rect.X + subOffset.X;
             float right = left + rect.Width;
             float top = -(rect.Y + subOffset.Y);
-            float depth = __instance.GetDrawDepth();
+            // 用贴图自带的固定深度：两个云层深度不同，不会像 GetDrawDepth() 那样在同一位置打平而互相闪烁
+            float depth = sprite.Depth;
+
+            // 按整数像素边界逐段推进：相邻两段共用同一个边界，
+            // 不会因为各自四舍五入而在接缝处留下 1px 空隙（拉大后表现为闪烁的细线）
+            int cursorX = (int)MathF.Round(left);
+            int topPx = (int)MathF.Round(top);
+            int heightPx = Math.Max(1, (int)MathF.Round(tileHeight));
 
             for (float x = left - offset; x < right; x += tileWidth)
             {
-                float x0 = MathF.Max(x, left);
-                float x1 = MathF.Min(x + tileWidth, right);
-                if (x1 - x0 < 0.5f) { continue; }
+                float segmentEnd = MathF.Min(x + tileWidth, right);
+                int segmentEndX = (int)MathF.Round(segmentEnd);
+                if (segmentEndX <= cursorX) { continue; }
 
-                float u0 = (x0 - x) / tileWidth;
-                float u1 = (x1 - x) / tileWidth;
+                float u0 = (cursorX - x) / tileWidth;
+                float u1 = (segmentEndX - x) / tileWidth;
                 int srcX = source.X + (int)MathF.Floor(u0 * source.Width);
                 int srcW = Math.Max(1, (int)MathF.Ceiling((u1 - u0) * source.Width));
                 if (srcX + srcW > source.Right) { srcW = source.Right - srcX; }
                 if (srcW <= 0) { continue; }
 
-                Rectangle sourcePart = new Rectangle(srcX, source.Y, srcW, source.Height);
-                Rectangle dest = new Rectangle(
-                    (int)MathF.Round(x0),
-                    (int)MathF.Round(top),
-                    Math.Max(1, (int)MathF.Round(x1 - x0)),
-                    Math.Max(1, (int)MathF.Round(tileHeight)));
+                spriteBatch.Draw(
+                    texture,
+                    new Rectangle(cursorX, topPx, segmentEndX - cursorX, heightPx),
+                    new Rectangle(srcX, source.Y, srcW, source.Height),
+                    tint, 0f, Vector2.Zero, SpriteEffects.None, depth);
 
-                spriteBatch.Draw(texture, dest, sourcePart, tint, 0f, Vector2.Zero, SpriteEffects.None, depth);
+                cursorX = segmentEndX;
             }
 
             return false;
