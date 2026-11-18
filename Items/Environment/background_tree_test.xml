@@ -12,6 +12,6 @@
         description="测试用背景树：镜头移动时产生视差，随时间左右摆动。">
     <Sprite texture="%ModDir%/Items/Environment/bg_tree_test.png" sourcerect="0,0,180,420" depth="0.95" origin="0.5,1" />
     <Body width="70" height="40" bodytype="Static" />
-    <BackgroundSway ParallaxDepth="800" Amplitude="12" Frequency="0.45" Slices="14" AnchorFraction="0.20" />
+    <BackgroundSway ParallaxDepth="1500" Amplitude="20" Frequency="0.5" Slices="16" AnchorFraction="0.20" />
   </Item>
 </Items>

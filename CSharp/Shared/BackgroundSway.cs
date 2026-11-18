@@ -55,18 +55,20 @@ namespace AIC.Components
             }
 #if CLIENT
             BackgroundSwayDraw.EnsurePatched();
+            BackgroundSwayDraw.DebugLog("ctor item=" + (item?.Name ?? "?") + " id=" + (item?.ID ?? -1)
+                + " depth=" + ParallaxDepth + " amp=" + Amplitude + " slices=" + Slices);
 #endif
         }
 
 #if CLIENT
-        internal bool Draw(SpriteBatch batch, bool editing)
+        internal bool Draw(SpriteBatch batch)
         {
-            if (editing || batch == null) { return false; }
+            if (batch == null) { return false; }
             Sprite sprite = Item?.Sprite;
             if (sprite?.Texture == null) { return false; }
 
             Screen screen = Screen.Selected;
-            if (screen == null || screen.IsEditor) { return false; }
+            if (screen == null) { return false; }
             Camera cam = screen.Cam;
             if (cam == null) { return false; }
 
@@ -82,6 +84,7 @@ namespace AIC.Components
             Vector2 offset = world - cam.WorldViewCenter;
             offset.Y = -offset.Y;
             Vector2 drawPos = new Vector2(world.X, -world.Y) - offset * (ParallaxDepth * 0.0001f);
+            BackgroundSwayDraw.LogDrawn(Item, drawPos, ParallaxDepth);
 
             float time = (float)Timing.TotalTime;
             float gust = Math.Max(0f, GustScale);
@@ -129,6 +132,8 @@ namespace AIC.Components
     {
         private static Harmony harmony;
         private static bool failed;
+        private static readonly HashSet<int> drawnOnce = new HashSet<int>();
+        private static string logPath;
 
         internal static void EnsurePatched()
         {
@@ -139,23 +144,64 @@ namespace AIC.Components
                 harmony.Patch(
                     AccessTools.Method(typeof(Item), nameof(Item.Draw), new[] { typeof(SpriteBatch), typeof(bool), typeof(bool) }),
                     prefix: new HarmonyMethod(typeof(BackgroundSwayDraw), nameof(Prefix)));
+                System.Reflection.MethodInfo draw6 = null;
+                foreach (System.Reflection.MethodInfo candidate in typeof(Item).GetMethods(
+                             System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+                {
+                    if (candidate.Name == nameof(Item.Draw) && candidate.GetParameters().Length == 6) { draw6 = candidate; break; }
+                }
+                if (draw6 != null)
+                {
+                    harmony.Patch(draw6, prefix: new HarmonyMethod(typeof(BackgroundSwayDraw), nameof(Draw6Prefix)));
+                    DebugLog("patched Item.Draw/6 (diagnostic)");
+                }
+                DebugLog("patched Item.Draw/3");
             }
             catch (Exception e)
             {
                 failed = true;
                 harmony = null;
+                DebugLog("patch failed: " + e);
                 LuaCsLogger.LogError("[AIC BackgroundSway] Item.Draw patch failed: " + e);
             }
         }
 
+        internal static void DebugLog(string message)
+        {
+            try
+            {
+                logPath ??= System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_bg_sway.log");
+                System.IO.File.AppendAllText(logPath, DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine);
+            }
+            catch { /* 日志失败不影响绘制 */ }
+        }
+
+        internal static void LogDrawn(Item item, Vector2 drawPos, float depth)
+        {
+            if (item == null || !drawnOnce.Add(item.ID)) { return; }
+            DebugLog("draw " + item.Name + " id=" + item.ID + " pos=" + (int)drawPos.X + "," + (int)drawPos.Y + " depth=" + depth);
+        }
+
         private static bool Prefix(Item __instance, SpriteBatch spriteBatch, bool editing, bool back)
         {
-            if (__instance == null || back) { return true; }
+            if (__instance == null) { return true; }
             BackgroundSway sway = __instance.GetComponent<BackgroundSway>();
             if (sway == null) { return true; }
             // 同一物品若已被 SET 燃烬视差接管，就不要再画一遍
             if (HasForeignParallax(__instance)) { return true; }
-            return !sway.Draw(spriteBatch, editing);
+            return !sway.Draw(spriteBatch);
+        }
+
+        /// <summary>诊断用：确认编辑器/世界渲染是否绕过了 /3 直接调 /6。</summary>
+        private static void Draw6Prefix(Item __instance, bool editing, bool back)
+        {
+            if (__instance == null) { return; }
+            if (__instance.GetComponent<BackgroundSway>() == null) { return; }
+            if (!drawnOnce.Contains(-__instance.ID))
+            {
+                drawnOnce.Add(-__instance.ID);
+                DebugLog("draw6 " + __instance.Name + " id=" + __instance.ID + " editing=" + editing + " back=" + back);
+            }
         }
 
         private static bool HasForeignParallax(Item item)
