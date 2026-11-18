@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <!--
+    区域环境光标记物：透明、不可见，放进一个独立潜艇后，
+    会把该潜艇所有 Hull 的环境光设为指定颜色（均匀、无阴影）。
+    C# 实现见 CSharp/Shared/HullAmbientZone.cs。
+    r/g/b/a：0~255，a 同时是强度；disableshadowcasting 会把同艇所有灯的阴影关掉。
+  -->
+  <Item name="区域环境光" identifier="aic_hull_ambient" category="Machine" subcategory="场景工具"
+        scale="1" description="放置后把所在潜艇的 Hull 环境光设为指定颜色，并可选关闭全艇灯光阴影。">
+    <Sprite texture="%ModDir%/Items/Environment/transparent16.png" sourcerect="0,0,16,16" depth="0.9" origin="0.5,0.5" />
+    <Body width="16" height="16" bodytype="Static" />
+    <HullAmbientZone r="235" g="240" b="255" a="255" disableshadowcasting="true" />
+  </Item>
+</Items>
