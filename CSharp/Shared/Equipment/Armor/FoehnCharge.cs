@@ -58,7 +58,7 @@ namespace AIC.Components
         {
             if (Dashing && DashValid(wearer)) return 0.8f;
             if (DisableImpact || direction == 0 || !Valid(wearer)) return 0;
-            float speed = wearer.AnimController.Collider.LinearVelocity.X * direction;
+            float speed = MovementState.Along(wearer, wearer.AnimController.Collider.LinearVelocity) * direction;
             if (speed < MinimumHitSpeed || speed < 5f) return 0;
             return MathHelper.Lerp(0.1f, 0.2f, MathHelper.Clamp((speed - 5f) / 5f, 0, 1));
         }
@@ -143,7 +143,7 @@ namespace AIC.Components
                 foreach (var target in expired) hitUntil.Remove(target);
                 return;
             }
-            float speed = c.AnimController.Collider.LinearVelocity.X * direction;
+            float speed = MovementState.Along(c, c.AnimController.Collider.LinearVelocity) * direction;
 #if CLIENT
             if (speed > 0.5f) Item.GetComponent<FoehnJetJump>()?.DrawRunExhaust(c, dt, direction);
             if (!DisableImpact && speed >= MinimumHitSpeed) Visible.Add(this);
@@ -158,23 +158,25 @@ namespace AIC.Components
                 if (pair.Key.Removed || pair.Value <= Timing.TotalTime) expired.Add(pair.Key);
             foreach (var target in expired) hitUntil.Remove(target);
             candidates.Clear();
-            Vector2 center = c.AnimController.Collider.SimPosition + new Vector2(direction * ForwardOffset, 0);
+            var frame = MovementState.Frame(c);
+            Vector2 center = c.AnimController.Collider.SimPosition + frame.Right * (direction * ForwardOffset);
             float reach = Math.Max(0.1f, HitRadiusX), height = Math.Max(0.1f, HitRadiusY);
-            var bounds = new AABB(center + new Vector2(direction < 0 ? -reach : 0, -height),
-                center + new Vector2(direction > 0 ? reach : 0, height));
+            Vector2 extent = new Vector2(Math.Abs(frame.Right.X) * reach + Math.Abs(frame.Up.X) * height,
+                Math.Abs(frame.Right.Y) * reach + Math.Abs(frame.Up.Y) * height);
+            var bounds = new AABB(center - extent, center + extent);
             GameMain.World.QueryAABB(fixture =>
             {
                 if (fixture.Body.UserData is Limb limb && limb.character is Character target
                     && target != c && !target.Removed && !target.IsDead && target.Submarine == c.Submarine
                     && !c.IsOnFriendlyTeam(target) && !hitUntil.ContainsKey(target)
-                    && (limb.SimPosition.X - center.X) * direction >= 0
-                    && Math.Pow((limb.SimPosition.X - center.X) / reach, 2)
-                       + Math.Pow((limb.SimPosition.Y - center.Y) / height, 2) <= 1) candidates.TryAdd(target, limb);
+                    && Vector2.Dot(limb.SimPosition - center, frame.Right) * direction >= 0
+                    && Math.Pow(Vector2.Dot(limb.SimPosition - center, frame.Right) / reach, 2)
+                       + Math.Pow(Vector2.Dot(limb.SimPosition - center, frame.Up) / height, 2) <= 1) candidates.TryAdd(target, limb);
                 return true;
             }, ref bounds);
             foreach (var candidate in candidates)
             {
-                float hitSpeed = c.AnimController.Collider.LinearVelocity.X * direction;
+                float hitSpeed = MovementState.Along(c, c.AnimController.Collider.LinearVelocity) * direction;
                 if (!float.IsFinite(hitSpeed) || hitSpeed < MinimumHitSpeed) break;
                 var target = candidate.Key;
                 if (target.AnimController?.Collider == null) continue;
@@ -195,7 +197,7 @@ namespace AIC.Components
 #if SERVER
                 Item.CreateServerEvent(this, new ImpactVisual(candidate.Value.WorldPosition));
 #endif
-                Push(target, impact, control);
+                Push(c, target, impact, control);
                 if (!Dashing) SlowWearer(c);
             }
         }
@@ -223,20 +225,20 @@ namespace AIC.Components
         }
         private void SlowWearer(Character wearer)
         {
-            float loss = Math.Min(Math.Max(0, HitSpeedLoss), Math.Max(0, wearer.AnimController.Collider.LinearVelocity.X * direction));
+            float loss = Math.Min(Math.Max(0, HitSpeedLoss), Math.Max(0, MovementState.Along(wearer, wearer.AnimController.Collider.LinearVelocity) * direction));
             SpeedPenalty += loss;
             bodies.Clear();
             bodies.Add(wearer.AnimController.Collider);
             foreach (var limb in wearer.AnimController.Limbs)
                 if (!limb.Removed && !limb.IsSevered && limb.body != null) bodies.Add(limb.body);
             foreach (var body in bodies)
-                if (body.Enabled) body.LinearVelocity -= new Vector2(direction * loss, 0);
+                if (body.Enabled) body.LinearVelocity -= MovementState.Frame(wearer).Right * (direction * loss);
             bodies.Clear();
 #if SERVER
             Item.CreateServerEvent(this);
 #endif
         }
-        private void Push(Character target, float impact, float control)
+        private void Push(Character wearer, Character target, float impact, float control)
         {
             bodies.Clear();
             float mass = 0;
@@ -249,8 +251,8 @@ namespace AIC.Components
             foreach (var limb in target.AnimController.Limbs)
                 if (!limb.Removed && !limb.IsSevered) Add(limb.body);
             if (mass <= 0 || !float.IsFinite(mass)) return;
-            Vector2 change = new Vector2(direction * Math.Max(0, HorizontalImpulse) * impact,
-                Math.Max(0, UpwardImpulse) * control) / mass;
+            Vector2 change = MovementState.Frame(wearer).World(new Vector2(direction * Math.Max(0, HorizontalImpulse) * impact,
+                Math.Max(0, UpwardImpulse) * control)) / mass;
             float length = change.Length();
             float maxChange = Math.Max(0, MaxVelocityChange) * control;
             if (length > maxChange) change *= maxChange / length;
@@ -263,9 +265,9 @@ namespace AIC.Components
             var c = Item.ParentInventory?.Owner as Character;
             if (DisableImpact || !Valid(c) || direction == 0) return;
             Vector2 world = c.AnimController.Collider.Position + (c.Submarine?.Position ?? Vector2.Zero)
-                + new Vector2(ConvertUnits.ToDisplayUnits(direction * ForwardOffset), 0);
+                + MovementState.Frame(c).Right * ConvertUnits.ToDisplayUnits(direction * ForwardOffset);
             SonicRefraction.AddShield(world, ConvertUnits.ToDisplayUnits(new Vector2(HitRadiusX, HitRadiusY)),
-                direction, Math.Abs(c.AnimController.Collider.LinearVelocity.X));
+                direction, Math.Abs(MovementState.Along(c, c.AnimController.Collider.LinearVelocity)), MovementState.Frame(c).Angle);
         }
         public void ClientEventRead(IReadMessage msg, float sendingTime)
         {

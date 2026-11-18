@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item identifier="aic_anonymous_id" name="" category="Equipment" tags="smallitem,identitycard,idcard,id_card" cargocontaineridentifier="metalcrate">
+    <InventoryIcon texture="Content/Items/InventoryIconAtlas.png" sourcerect="192,64,64,64" origin="0.5,0.5" />
+    <Sprite texture="Content/Items/idcard.png" depth="0.5" sourcerect="0,0,16,16" />
+    <Body width="16" height="8" density="10.05" />
+    <IdCard slots="Card,Any" msg="ItemMsgPickUpSelect" ownername="???" teamid="None" />
+  </Item>
+  <Item identifier="aic_hacked_id" name="" category="Equipment" tags="smallitem,identitycard,idcard,id_card,cap,sec,med,wreck_id,widcard,wcap,wsec,wmed" cargocontaineridentifier="metalcrate">
+    <InventoryIcon texture="Content/Items/InventoryIconAtlas.png" sourcerect="192,64,64,64" origin="0.5,0.5" color="110,220,255,255" />
+    <Sprite texture="Content/Items/idcard.png" depth="0.5" sourcerect="0,0,16,16" color="110,220,255,255" />
+    <Body width="16" height="8" density="10.05" />
+    <IdCard slots="Card,Any" msg="ItemMsgPickUpSelect" ownername="???" teamid="None" restricttospecificsubmarine="false" />
+  </Item>
+</Items>

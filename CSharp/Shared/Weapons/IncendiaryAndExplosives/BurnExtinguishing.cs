@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
-using System.Reflection.Emit;
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Barotrauma.LuaCs;
@@ -32,7 +30,7 @@ namespace AIC.Components
                     prefix: new HarmonyMethod(typeof(BurnExtinguishing), nameof(Unregister)));
                 var repair = AccessTools.Method(typeof(RepairTool), "Repair");
                 if (repair == null) throw new MissingMethodException("RepairTool.Repair");
-                harmony.Patch(repair, transpiler: new HarmonyMethod(typeof(BurnExtinguishing), nameof(Inject)));
+                harmony.Patch(repair, postfix: new HarmonyMethod(typeof(BurnExtinguishing), nameof(Repaired)));
                 foreach (var item in Item.ItemList) Register(item);
             }
             catch (Exception error)
@@ -55,43 +53,13 @@ namespace AIC.Components
 
         private static void Unregister(Item __instance) => burns.Remove(__instance);
 
-        private static IEnumerable<CodeInstruction> Inject(IEnumerable<CodeInstruction> instructions)
+        private static void Repaired(RepairTool __instance, Vector2 rayStart, Vector2 rayEnd, float deltaTime,
+            float ___lastPickedFraction, bool __runOriginal)
         {
-            var code = instructions.ToList();
-            MethodInfo amount = AccessTools.PropertyGetter(typeof(RepairTool), nameof(RepairTool.ExtinguishAmount));
-            MethodInfo fraction = AccessTools.PropertyGetter(typeof(Submarine), "LastPickedFraction");
-            int index = code.FindIndex(c => c.Calls(amount));
-            if (index < 1 || code[index - 1].opcode != OpCodes.Ldarg_0)
-                throw new InvalidOperationException("Cannot locate the native extinguishing block.");
-
-            // Read the same clipped ray fraction as vanilla, including RepairMultiple tools.
-            // Do not use the global LastPickedFraction after Repair: later raycasts overwrite it.
-            CodeInstruction loadFraction = null;
-            for (int i = 0; i < index - 1; i++)
-            {
-                if (!code[i].Calls(fraction)) continue;
-                var store = code[i + 1];
-                if (store.opcode == OpCodes.Stloc_0) loadFraction = new CodeInstruction(OpCodes.Ldloc_0);
-                else if (store.opcode == OpCodes.Stloc_1) loadFraction = new CodeInstruction(OpCodes.Ldloc_1);
-                else if (store.opcode == OpCodes.Stloc_2) loadFraction = new CodeInstruction(OpCodes.Ldloc_2);
-                else if (store.opcode == OpCodes.Stloc_3) loadFraction = new CodeInstruction(OpCodes.Ldloc_3);
-                else if (store.opcode == OpCodes.Stloc || store.opcode == OpCodes.Stloc_S)
-                    loadFraction = new CodeInstruction(OpCodes.Ldloc, store.operand);
-            }
-            if (loadFraction == null) throw new InvalidOperationException("Cannot locate the native spray range local.");
-            var added = new List<CodeInstruction>
-            {
-                new CodeInstruction(OpCodes.Ldarg_0),
-                new CodeInstruction(OpCodes.Ldarg_1),
-                new CodeInstruction(OpCodes.Ldarg_2),
-                new CodeInstruction(OpCodes.Ldarg_3),
-                loadFraction,
-                new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(BurnExtinguishing), nameof(Extinguish)))
-            };
-            added[0].labels.AddRange(code[index - 1].labels);
-            code[index - 1].labels.Clear();
-            code.InsertRange(index - 1, added);
-            return code;
+            // Current vanilla saves the final clipped ray on the tool itself for both
+            // RepairMultiple and single-body sprays. The global Submarine value can
+            // already belong to a later raycast when Repair returns.
+            if (__runOriginal) Extinguish(__instance, rayStart, rayEnd, deltaTime, ___lastPickedFraction);
         }
 
         private static void Extinguish(RepairTool tool, Vector2 rayStart, Vector2 rayEnd, float deltaTime, float endFraction)

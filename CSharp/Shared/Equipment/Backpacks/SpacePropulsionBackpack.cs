@@ -49,7 +49,7 @@ namespace AIC.Components
         public override void Update(float deltaTime, Camera cam)
         {
 #if CLIENT
-            bool q = Keyboard.GetState().IsKeyDown(Keys.Q);
+            bool q = SkillWheel.QDown(Item, "brake");
             bool pressed = q && !previousQ;
             previousQ = q;
 #endif
@@ -79,6 +79,7 @@ namespace AIC.Components
             if (user.IsKeyDown(InputType.Down)) direction.Y -= 1;
             if (user.IsKeyDown(InputType.Left)) direction.X -= 1;
             if (user.IsKeyDown(InputType.Right)) direction.X += 1;
+            if (!autopilot) direction = PlayerThrustDirection(direction, collider.Rotation);
 #if CLIENT
             if (blocked) direction = Vector2.Zero;
 #endif
@@ -134,6 +135,9 @@ namespace AIC.Components
             DrawExhaust(user, thrust, deltaTime);
 #endif
         }
+        internal static Vector2 PlayerThrustDirection(Vector2 input, float bodyAngle)
+            => SurfaceFrame.FromAngle(bodyAngle).World(input);
+
         internal static Vector2 LimitThrust(Vector2 velocity, Vector2 thrust, float acceleration, float limit, float deltaTime)
         {
             if (deltaTime <= 0) return Vector2.Zero;

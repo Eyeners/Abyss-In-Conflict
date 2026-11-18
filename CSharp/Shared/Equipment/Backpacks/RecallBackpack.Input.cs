@@ -33,7 +33,9 @@ namespace AIC.Components
         {
             // Use the game's sampled input, not a separate hardware poll. A quick tap
             // needs no charge threshold; release is checked on every update.
-            bool q = PlayerInput.KeyDown(Keys.Q);
+            if (SkillWheel.InputBlocked)
+            { previousQ = false; CancelReleaseInput(); return; }
+            bool q = SkillWheel.QDown(Item, "recall");
             bool pressed = q && !previousQ;
             previousQ = q;
             if (!CanReleaseInput(user) || cam == null)

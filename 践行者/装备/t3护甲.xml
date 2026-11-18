@@ -1,6 +1,9 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Items>
-  <Item name="执政官重型装甲" identifier="aic_practitioner_archon_heavy_armor" category="Equipment,Diving" subcategory="践行者护甲" tags="mobilecontainer,armor,clothing,diving,deepdiving,divinggear_wearableindoors,human,aic_practitioner_armor,aic_fearless" scale="0.167" fireproof="true" damagedbyprojectiles="true" indestructible="true" allowasextracargo="true" allowdroppingonswapwith="diving" impactsoundtag="impact_metal_heavy" botpriority="5" cargocontaineridentifier="metalcrate" description="践行者为高威胁正面作战制造的一体式重型装甲。厚重的复合防护层覆盖全身，并为穿戴者提供实验级战场防护。">
+  <Item name="执政官重型装甲" identifier="aic_practitioner_archon_heavy_armor" category="Equipment,Diving" subcategory="践行者护甲" tags="mobilecontainer,armor,clothing,diving,deepdiving,divinggear_wearableindoors,human,aic_practitioner_armor,aic_fearless,aic_faction_practitioner" scale="0.167" fireproof="true" damagedbyprojectiles="true" indestructible="true" allowasextracargo="true" allowdroppingonswapwith="diving" impactsoundtag="impact_metal_heavy" botpriority="5" cargocontaineridentifier="metalcrate" description="践行者为高威胁正面作战制造的一体式重型装甲。厚重的复合防护层覆盖全身，并为穿戴者提供实验级战场防护。">
+    <ArmorJump heightmultiplier="0.8" walkspeedmultiplier="0.8" runspeedmultiplier="0.8" />
+    <LandingProtection />
+
     <PreferredContainer primary="divingsuitcontainer,divingsuitlocker,steelcabinet" />
     <AICShield enabledtag="aic_archon_shield_on" batteryslot="2" minimumdamage="20" minimumpenetration="0.2" fixeddrain="25" onceperprojectile="true" feedback="archon" />
     <InventoryIcon texture="%ModDir%/践行者/贴图/执政官重型装甲.png" sourcerect="1354,65,328,312" scale="0.2" origin="0.5,0.5" />
@@ -8,6 +11,7 @@
     <ContainedSprite name="Archon Heavy Armor In Diving Locker" allowedcontainertags="divingsuitcontainervertical,divingsuitcontainerwindow" texture="%ModDir%/践行者/贴图/执政官重型装甲.png" sourcerect="2158,29,238,652" depth="0.55" origin="-0.12,-0.117" />
     <Body width="586" height="739" density="20" />
     <ScalingWearable slots="OuterClothes" ScaleMultiplier="1.2" msg="ItemMsgEquipSelect" displaycontainedstatus="true" canbepicked="true" pickkey="Select">
+      <StatusEffect type="OnWearing" target="Character" HideFace="true" setvalue="true" disabledeltatime="true" />
       <sprite name="Archon Heavy Armor Helmet" texture="%ModDir%/践行者/贴图/执政官重型装甲.png" limb="Head" inheritlimbdepth="true" inheritscale="true" ignoretexturescale="true" ignorelimbscale="true" ignoreragdollscale="false" scale="0.36" hidelimb="true" sourcerect="1353,452,173,167" origin="0.58,0.55" depthlimb="LeftHand" canbehiddenbyotherwearables="false" hideotherwearables="true">
         <LightComponent LightColor="220,220,220,120" range="5000" castshadows="false" powerconsumption="infinity" IsOn="true" flicker="0.1" flickerspeed="0.5" pulsefrequency="0.1" pulseamount="0.1" />
       </sprite>
@@ -28,7 +32,7 @@
       <sprite name="Archon Heavy Armor Outer Foot" texture="%ModDir%/践行者/贴图/执政官重型装甲.png" limb="RightFoot" sound="footstep_armor_heavy" hidelimb="true" inheritscale="true" ignoretexturescale="true" ignorelimbscale="true" ignoreragdollscale="false" scale="0.36" hideotherwearables="true" sourcerect="870,925,161,97" origin="0.4,0.5" depthlimb="RightArm" />
       <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="gunshotwound" damagemultiplier="0.04" damagesound="LimbArmor" deflectprojectiles="true" penetrationmultiplier="0.5" penetrationoffset="-0.1" />
       <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="aic_suppression" damagemultiplier="0.47" />
-      <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="bitewounds,lacerations,blunttrauma" damagemultiplier="0.04" damagesound="LimbArmor" deflectprojectiles="true" penetrationmultiplier="0.3" penetrationoffset="-0.2" />
+      <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="bitewounds,lacerations,blunttrauma" damagemultiplier="0.03" damagesound="LimbArmor" deflectprojectiles="true" penetrationmultiplier="0.3" penetrationoffset="-0.2" />
       <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="explosiondamage" damagemultiplier="0.1" damagesound="LimbArmor" deflectprojectiles="true" penetrationmultiplier="0.2" />
       <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="bleeding" damagemultiplier="0.10" damagesound="LimbArmor" />
       <damagemodifier armorsector="0.0,360.0" afflictiontypes="burn" damagemultiplier="0" deflectprojectiles="true" penetrationmultiplier="0.2" penetrationoffset="-0.1" />

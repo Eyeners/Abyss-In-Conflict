@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
+  <Item name="棱镜过充能模块" identifier="aic_prism_overcharge_module" category="Equipment" subcategory="武器配件"
+        tags="smallitem,aic_attachment,aic_prism_overcharge" maxstacksize="1" scale="0.1"
+        description="单发耗尽弹药槽电池的剩余电量。每点电量提供基础1烧伤、0.25热量积聚和0.1破甲；金色光束最大命中目标数量为3，不再折射散射，射击间隔增加0.5秒。">
+    <InventoryIcon texture="%ModDir%/Items/prism_overcharge_attachment.png" sourcerect="0,0,512,512" origin="0.5,0.5" />
+    <Sprite texture="%ModDir%/Items/prism_overcharge_attachment.png" sourcerect="0,0,512,512" origin="0.5,0.5" depth="0.55" />
+    <Body width="180" height="100" density="15" />
+    <Holdable slots="Any,RightHand,LeftHand" holdpos="0,0" handle1="0,0" msg="ItemMsgPickUpSelect" />
+    <PrismOverchargeModule reloadpenalty="0.5" projectileidentifier="aic_prism_overcharge" />
+  </Item>
+
   <Item
     name="流明增幅器"
     identifier="aic_prism_lumen_module"
@@ -97,7 +107,7 @@
       <SubContainer capacity="1" maxstacksize="1">
         <SlotIcon slotindex="1" texture="%ModDir%/UI/瞄准框.png" sourcerect="0,0,64,64" origin="0.5,0.5" />
 
-        <Containable items="aic_prism_focus,aic_prism_lumen" hide="true" />
+        <Containable items="aic_prism_focus,aic_prism_lumen,aic_prism_overcharge" hide="true" />
       </SubContainer>
     </ItemContainer>
 
@@ -108,6 +118,25 @@
     <Quality>
       <QualityStat stattype="FirepowerMultiplier" value="0.1" />
     </Quality>
+  </Item>
+
+  <Item name="棱镜过充能束" identifier="aic_prism_overcharge" category="Weapon" hideinmenus="true" noninteractable="true" spritecolor="255,255,255,0">
+    <Sprite texture="Content/Particles/ParticleAtlas.png" sourcerect="106,75,1,1" origin="0.5,0.5" />
+    <Body width="1" height="1" density="1" />
+    <Projectile characterusable="false" hitscan="true" maxtargetstohit="3" removeonhit="false" damagedoors="true">
+      <ParticleEmitter particle="aic_prism_overcharge_halo" particleamount="1" velocitymin="0" velocitymax="0" scalemultiplier="1,9" />
+      <ParticleEmitter particle="aic_prism_overcharge_beam" particleamount="1" velocitymin="0" velocitymax="0" scalemultiplier="1,4.5" />
+      <ParticleEmitter particle="aic_prism_white_beam" particleamount="1" velocitymin="0" velocitymax="0" scalemultiplier="1,1.5" />
+      <Attack penetration="0" structuredamage="0" itemdamage="0" targetforce="0" severlimbsprobability="0">
+        <Affliction identifier="burn" strength="1" />
+        <Affliction identifier="aic_heat_buildup" strength="0.25" />
+        <Affliction identifier="aic_armorbreaker" strength="0.1" />
+      </Attack>
+      <StatusEffect type="OnImpact" target="UseTarget">
+        <ParticleEmitter particle="aic_prism_gold_flash" particleamount="1" velocitymin="0" velocitymax="0" />
+      </StatusEffect>
+      <StatusEffect type="OnNotContained" target="This" delay="1" stackable="false"><Remove /></StatusEffect>
+    </Projectile>
   </Item>
 
   <Item name="棱镜流明束" identifier="aic_prism_lumen_primary" category="Weapon" hideinmenus="true" noninteractable="true" spritecolor="255,255,255,0">

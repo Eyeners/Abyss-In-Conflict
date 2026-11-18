@@ -227,7 +227,7 @@
 
     <Projectile characterusable="true" hitscan="true" removeonhit="true">
 
-      <ParticleEmitter particle="tracerfirearm" particleamount="1" velocitymin="0" velocitymax="0" colormultiplier="255,220,190,175" scalemultiplier="1.1,0.9" />
+      <!-- SpearlauncherTrail: short drifting air trail, fine bubble column underwater. -->
 
       <Attack structuredamage="4" targetforce="24" itemdamage="34" severlimbsprobability="1.2" penetration="0.35">
 

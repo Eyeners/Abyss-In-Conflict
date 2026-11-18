@@ -7,6 +7,9 @@ namespace AIC.Components
     // an action such as jumping or crawling requires an active wearer.
     internal static class MovementState
     {
+        internal static SurfaceFrame Frame(Character c) => SurfaceFrame.FromAngle(c?.AnimController?.Collider?.Rotation ?? 0);
+        internal static float Along(Character c, Microsoft.Xna.Framework.Vector2 vector)
+            => Microsoft.Xna.Framework.Vector2.Dot(vector, Frame(c).Right);
         internal static bool Humanoid(Character c) => c != null && !c.Removed
             && c.AnimController is HumanoidAnimController;
         internal static bool Conscious(Character c) => c != null && !c.Removed && !c.IsDead
@@ -29,7 +32,7 @@ namespace AIC.Components
                 if (!limb.Removed && !limb.IsSevered && limb.body != null) bodies.Add(limb.body);
             foreach (var body in bodies)
                 if (body?.Enabled == true)
-                    body.LinearVelocity = new Microsoft.Xna.Framework.Vector2(direction * speed, body.LinearVelocity.Y);
+                    body.LinearVelocity += Frame(c).Right * (direction * speed - Along(c, body.LinearVelocity));
             bodies.Clear();
         }
     }

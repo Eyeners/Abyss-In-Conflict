@@ -41,6 +41,7 @@ namespace AIC.Components
             FaceDash(anim);
             float scale = MathHelper.Clamp(anim.RagdollParams.JointScale / 0.5f, 0.5f, 2f);
             Vector2 hips = anim.Collider.SimPosition;
+            var frame = MovementState.Frame(c);
             void Hold(LimbType type, float x, float y, float angle)
             {
                 var l = anim.GetLimb(type);
@@ -48,10 +49,10 @@ namespace AIC.Components
                 if ((type == LimbType.LeftHand || type == LimbType.RightHand) && l.Disabled) return;
                 dashPose.Add((l, l.PullJointEnabled, l.PullJointMaxForce, l.PullJointLocalAnchorA, l.PullJointWorldAnchorB));
                 l.PullJointWorldAnchorA = l.SimPosition;
-                l.PullJointWorldAnchorB = hips + new Vector2(x * dashDirection, y) * scale;
+                l.PullJointWorldAnchorB = hips + frame.World(new Vector2(x * dashDirection, y)) * scale;
                 l.PullJointMaxForce = Math.Max(1, l.Mass) * 220;
                 l.PullJointEnabled = true;
-                l.body.SmoothRotate(angle * dashDirection, Math.Max(1, l.Mass) * 35);
+                l.body.SmoothRotate(frame.Angle + angle * dashDirection, Math.Max(1, l.Mass) * 35);
             }
             Hold(LimbType.Waist, 0, 0, -0.25f);
             Hold(LimbType.Torso, 0.18f, 0.34f, -0.4f);

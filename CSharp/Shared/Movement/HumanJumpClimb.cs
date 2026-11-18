@@ -60,7 +60,27 @@ namespace AIC.Components
         }
         private static readonly Dictionary<Character, State> states = new();
         private static double nextCleanup;
+        private static bool PlatformHang(State s) => s.Mantle && s.MantleStage == -1 && s.Wall?.IsPlatform == true;
+        private static Direction? LockedFacing(HumanoidAnimController a)
+        {
+            var c = a.Character;
+            if (FoehnSlide.Equipped(c)?.Sliding == true) return a.Direction;
+            if (!states.TryGetValue(c, out var s) || !s.Mantle) return null;
+            if (PlatformHang(s))
+                return Free(c, InvSlotType.LeftHand) && Free(c, InvSlotType.RightHand) ? null : a.Direction;
+            return s.Side > 0 ? Direction.Right : Direction.Left;
+        }
+        private static bool Turn(HumanoidAnimController __instance)
+        {
+            var facing = LockedFacing(__instance);
+            if (!facing.HasValue) return true;
+            // Clamp the actual flip entry as well as TargetDir: cursor/item updates
+            // can request a turn after our UpdateAnim prefix has run.
+            __instance.TargetDir = facing.Value;
+            return __instance.Direction != facing.Value;
+        }
         internal static bool Controlling(Character c) => c != null && states.TryGetValue(c, out var s) && (s.Air || s.Climbing || s.Mantle);
+        internal static bool Airborne(Character c) => c != null && states.TryGetValue(c, out var s) && s.Air;
         internal static bool ClimbingOrMantling(Character c) => c != null && states.TryGetValue(c, out var s) && (s.Climbing || s.Mantle);
         private static InvSlotType ReservedHands(Character c)
         {
@@ -98,10 +118,13 @@ namespace AIC.Components
                 finalizer: new HarmonyMethod(typeof(HumanJumpClimb), nameof(Restore)));
             harmony.Patch(AccessTools.Method(typeof(HumanoidAnimController), "UpdateSwimming"),
                 prefix: new HarmonyMethod(typeof(HumanJumpClimb), nameof(Swim)));
+            harmony.Patch(AccessTools.Method(typeof(HumanoidAnimController), "Flip"),
+                prefix: new HarmonyMethod(typeof(HumanJumpClimb), nameof(Turn)));
         }
         private static bool Valid(Character c)
         {
-            if (!MovementState.ActiveOnLand(c) || !c.IsHuman || c.IsAIControlled || MovementState.SelectingLadder(c)
+            if (!MovementState.ActiveOnLand(c) || ReflectionShield.Equipped(c)?.SingleHand == true || !c.IsHuman || c.IsAIControlled || MovementState.SelectingLadder(c)
+                || GrapplePullAssist.Attached(c)
                 || c.AnimController.Frozen || GameMain.World.Gravity.Y >= -0.1f
                 || HoverBike.Riding(c) || HoverJetpack.Flying(c) || FoehnJetJump.Equipped(c) != null
                 || ActiveCrawl.IsCrawling(c) || MagneticChainPack.Equipped(c)?.IsOn == true) return false;
@@ -139,7 +162,11 @@ namespace AIC.Components
             RestoreCollider(a, s);
             var boots = MagneticBoots.Get(a.Character);
             boots?.Release(); boots?.WallWalk.Reset();
-            float vertical = (float)Math.Sqrt(2 * -GameMain.World.Gravity.Y * 1f);
+            var jump = ArmorJump.Equipped<ArmorJump>(a.Character);
+            float height = ArmorJump.Multiplier(jump?.HeightMultiplier ?? 1);
+            horizontal *= ArmorJump.Multiplier(a.Character.IsKeyDown(InputType.Run)
+                ? jump?.RunSpeedMultiplier ?? 1 : jump?.WalkSpeedMultiplier ?? 1);
+            float vertical = (float)Math.Sqrt(2 * -GameMain.World.Gravity.Y * height);
             Vector2 change = new Vector2(horizontal, vertical) - a.Collider.LinearVelocity;
             Bodies(a, b => b.LinearVelocity += change);
             s.Climbing = s.Mantle = false; s.Wall = null; s.Air = true; s.LeftGround = false;
@@ -154,7 +181,7 @@ namespace AIC.Components
             GameMain.World.RayCast((fixture, p, n, fraction) =>
             {
                 if (fixture.IsSensor || fixture.Body.UserData is not Structure wall
-                    || wall.Removed || wall.Submarine != a.Character.Submarine
+                    || wall.Removed || wall.StairDirection != Direction.None || wall.Submarine != a.Character.Submarine
                     || n.X * side > -0.75f || fraction >= closest) return -1;
                 found = wall; contact = p; closest = fraction; return fraction;
             }, start, start + new Vector2(side * 0.85f, 0));
@@ -184,7 +211,7 @@ namespace AIC.Components
                 Vector2 end = new Vector2(x, hand.SimPosition.Y - reach);
                 GameMain.World.RayCast((f, p, n, fraction) =>
                 {
-                    if (f.IsSensor || f.Body.UserData is not Structure wall || wall.Removed
+                    if (f.IsSensor || f.Body.UserData is not Structure wall || wall.Removed || wall.StairDirection != Direction.None
                         || wall.Submarine != c.Submarine || n.Y < 0.8f) return -1;
                     float distance = Vector2.DistanceSquared(hand.SimPosition, p);
                     if (distance > reach * reach || distance >= best) return -1;
@@ -199,7 +226,7 @@ namespace AIC.Components
             {
                 GameMain.World.RayCast((f, p, n, fraction) =>
                 {
-                    if (f.IsSensor || f.Body.UserData is not Structure wall || wall.Removed
+                    if (f.IsSensor || f.Body.UserData is not Structure wall || wall.Removed || wall.StairDirection != Direction.None
                         || wall.Submarine != c.Submarine) return -1;
                     blocked = true; return 0;
                 }, from, to);
@@ -223,7 +250,7 @@ namespace AIC.Components
                 var bottom = edge + new Vector2(side * i * 0.2f * scale, 0.08f);
                 GameMain.World.RayCast((f, p, n, fraction) =>
                 {
-                    if (f.IsSensor || f.Body.UserData is not Structure wall || wall.Removed
+                    if (f.IsSensor || f.Body.UserData is not Structure wall || wall.Removed || wall.StairDirection != Direction.None
                         || wall.Submarine != c.Submarine) return -1;
                     blocked = true; return 0;
                 }, bottom, bottom + new Vector2(0, 1.9f * scale));
@@ -235,7 +262,7 @@ namespace AIC.Components
             float landingX = edge.X + side * Math.Max(a.Collider.Radius + 0.06f, 0.25f * scale);
             GameMain.World.RayCast((f, p, n, fraction) =>
             {
-                if (f.IsSensor || f.Body.UserData is not Structure wall || wall.Removed
+                if (f.IsSensor || f.Body.UserData is not Structure wall || wall.Removed || wall.StairDirection != Direction.None
                     || wall.Submarine != c.Submarine || n.Y < 0.8f) return -1;
                 supported = true; return 0;
             }, new Vector2(landingX, edge.Y + 0.08f), new Vector2(landingX, edge.Y - 0.2f));
@@ -256,7 +283,7 @@ namespace AIC.Components
                 float x = candidate.X + direction * i * 0.18f * scale;
                 GameMain.World.RayCast((f, p, n, fraction) =>
                 {
-                    if (f.IsSensor || f.Body.UserData is not Structure wall || wall.Removed
+                    if (f.IsSensor || f.Body.UserData is not Structure wall || wall.Removed || wall.StairDirection != Direction.None
                         || !wall.IsPlatform || wall.Submarine != s.Sub || n.Y < 0.8f
                         || Math.Abs(p.Y - s.Edge.Y) > 0.08f) return -1;
                     found = true; support = wall; return 0;
@@ -271,7 +298,7 @@ namespace AIC.Components
                 Vector2 origin = start + new Vector2(0, (i - 1) * 0.35f * scale);
                 GameMain.World.RayCast((f, p, n, fraction) =>
                 {
-                    if (f.IsSensor || f.Body.UserData is not Structure wall || wall.Removed
+                    if (f.IsSensor || f.Body.UserData is not Structure wall || wall.Removed || wall.StairDirection != Direction.None
                         || wall.IsPlatform || wall.Submarine != s.Sub) return -1;
                     blocked = true; return 0;
                 }, origin, origin + new Vector2(direction * (a.Collider.Radius + 0.15f), 0));
@@ -283,6 +310,8 @@ namespace AIC.Components
         private static void Begin(HumanoidAnimController __instance, float __0, out Saved __state)
         {
             __state = new Saved();
+            var facing = LockedFacing(__instance);
+            if (facing.HasValue) __instance.TargetDir = facing.Value;
             if (Timing.TotalTime >= nextCleanup)
             {
                 nextCleanup = Timing.TotalTime + 2;
@@ -364,6 +393,14 @@ namespace AIC.Components
                     Launch(__instance, s, horizontal * (c.IsKeyDown(InputType.Run) ? 4f : 2f));
             }
             if (!s.Climbing && !s.Air && !s.Mantle) return;
+            facing = LockedFacing(__instance);
+            if (facing.HasValue) __instance.TargetDir = facing.Value;
+            else if (PlatformHang(s) && c.FollowCursor && !c.IsRemotelyControlled)
+            {
+                float offset = c.CursorPosition.X - __instance.Collider.Position.X;
+                if (offset < -40) __instance.TargetDir = Direction.Left;
+                else if (offset > 40) __instance.TargetDir = Direction.Right;
+            }
             __state.Active = true; __state.Swimming = __instance.swimming;
             __state.Standing = __instance.forceStanding; __state.Lock = __instance.swimmingStateLockTimer;
             __state.Movement = __instance.TargetMovement;
@@ -414,7 +451,9 @@ namespace AIC.Components
                 l.PullJointEnabled = false;
             }
             float scale = MathHelper.Clamp(a.RagdollParams.JointScale / 0.5f, 0.5f, 2);
-            float dir = s.Climbing || s.Mantle ? s.Side : a.Dir;
+            // A hanging body's facing may change; Side still identifies the ledge
+            // approach and must remain unchanged for the subsequent pull-up.
+            float dir = s.Climbing || (s.Mantle && !PlatformHang(s)) ? s.Side : a.Dir;
             Vector2 hips = a.Collider.SimPosition;
             Vector2 torso = hips + new Vector2(0, 0.35f * scale);
             if (s.Mantle)
@@ -459,7 +498,7 @@ namespace AIC.Components
                     Bodies(a, b => b.LinearVelocity = Vector2.Zero);
                     RestoreCollider(a, s); s.Mantle = false; s.Lock = 0.7f; Release(s); return;
                 }
-                a.TargetDir = s.Side > 0 ? Direction.Right : Direction.Left;
+                if (!PlatformHang(s)) a.TargetDir = s.Side > 0 ? Direction.Right : Direction.Left;
             }
             else if (s.Climbing)
             {

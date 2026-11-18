@@ -9,7 +9,6 @@ namespace AIC.Components
 {
     public sealed class MechanicalLanding : IAssemblyPlugin
     {
-        private static readonly Identifier Species = "aic_exsequent_frame_hlf01".ToIdentifier();
         private sealed class LandingState
         {
             internal float Remaining;
@@ -18,6 +17,7 @@ namespace AIC.Components
         {
             internal bool Landing;
             internal float PreviousImpact;
+            internal float PoseDuration;
         }
         private struct PoseState
         {
@@ -49,7 +49,8 @@ namespace AIC.Components
         public void OnLoadCompleted() { }
         public void Dispose() { harmony?.UnpatchSelf(); landings = new(); }
 
-        private static bool CanBrace(Character c) => c != null && c.SpeciesName == Species
+        private static bool CanBrace(Character c) => c != null
+            && !ActiveCrawl.UpperBodyOnly(c)
             && !c.Removed && !c.IsDead && !c.IsIncapacitated && !c.IsRagdolled
             && c.Stun <= 0 && !c.InWater && !c.IsClimbing;
 
@@ -57,17 +58,31 @@ namespace AIC.Components
             out ImpactState __state)
         {
             __state = default;
-            if (!CanBrace(__instance.Character) || worldNormal.Y < 0.5f || velocity.Y > -3f) return;
-            __state.Landing = true;
+            var c = __instance.Character;
+            if (c == null || c.Removed || c.IsDead || c.InWater
+                || worldNormal.Y < 0.5f || velocity.Y >= 0) return;
+            var protection = ArmorJump.Equipped<LandingProtection>(c);
+            var innate = CharacterPrefab.FindBySpeciesName(c.SpeciesName)?.ConfigElement
+                .GetChildElement("landingprotection");
+            if (protection == null && innate == null) return;
+            float speed = -velocity.Y;
+            bool immune = protection?.ImmuneToLandingStun ?? innate.GetAttributeBool("immunetolandingstun", true);
+            float threshold = protection?.SpeedThreshold ?? innate.GetAttributeFloat("speedthreshold", 0);
+            bool pose = protection?.BracePose ?? innate.GetAttributeBool("bracepose", true);
+            float poseThreshold = protection?.PoseSpeedThreshold ?? innate.GetAttributeFloat("posespeedthreshold", 3);
+            float duration = protection?.PoseDuration ?? innate.GetAttributeFloat("poseduration", 0.3f);
+            __state.Landing = immune && speed >= Math.Max(0, threshold);
+            __state.PoseDuration = pose && CanBrace(c) && speed >= Math.Max(0, poseThreshold)
+                ? Math.Max(0, duration) : 0;
             __state.PreviousImpact = __instance.strongestImpact;
         }
         private static void AfterImpact(Ragdoll __instance, ImpactState __state)
         {
-            if (!__state.Landing) return;
             // Keep damage and OnImpact effects. Remove only this floor contact's
             // contribution to the direct stun applied by HumanoidAnimController.
-            __instance.strongestImpact = __state.PreviousImpact;
-            landings.GetOrCreateValue(__instance).Remaining = 0.3f;
+            if (__state.Landing) __instance.strongestImpact = __state.PreviousImpact;
+            if (__state.PoseDuration > 0)
+                landings.GetOrCreateValue(__instance).Remaining = __state.PoseDuration;
         }
         private static void BeforeAnimation(HumanoidAnimController __instance, float deltaTime,
             out PoseState __state)

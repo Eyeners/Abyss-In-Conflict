@@ -97,6 +97,11 @@ namespace AIC.Components
             var controller = character.AnimController;
             var position = character.WorldPosition;
             var velocity = controller.Collider.LinearVelocity;
+            // Scaling clones the same skeleton layout. Save per-instance damage state,
+            // never write it into the shared parameter template.
+            var severedJoints = controller.LimbJoints.Select(j => j.IsSevered).ToArray();
+            var limbStates = controller.Limbs.Select(l => (l.IsSevered, l.HiddenByProsthesis,
+                Position: l.SimPosition, Rotation: l.body.Rotation, Velocity: l.body.LinearVelocity)).ToArray();
             var equipped = new HashSet<Item>();
             for (int i = 0; i < character.Inventory.Capacity; i++)
             {
@@ -109,6 +114,25 @@ namespace AIC.Components
             controller.Recreate(target);
             character.TeleportTo(position);
             controller.Collider.LinearVelocity = velocity;
+            for (int i = 0; i < severedJoints.Length && i < controller.LimbJoints.Length; i++)
+                if (severedJoints[i])
+                {
+                    // Restore the broken constraint without replaying amputation,
+                    // dropping held items/prostheses, or generating another mechanical limb.
+                    controller.LimbJoints[i].IsSevered = true;
+                    MechanicalSevering.RememberRestoredJoint(character, controller.LimbJoints[i]);
+                }
+            for (int i = 0; i < limbStates.Length && i < controller.Limbs.Length; i++)
+            {
+                var saved = limbStates[i]; var limb = controller.Limbs[i];
+                limb.IsSevered = saved.IsSevered;
+                limb.HiddenByProsthesis = saved.HiddenByProsthesis;
+                if (saved.IsSevered)
+                {
+                    limb.body.SetTransformIgnoreContacts(saved.Position, saved.Rotation);
+                    limb.body.LinearVelocity = saved.Velocity;
+                }
+            }
             RebindWearables(character, equipped);
         }
 

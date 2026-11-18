@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
-  <Item name="肩炮动力甲（测试）" identifier="aic_test_shoulder_cannon_armor" category="Equipment,Diving" subcategory="践行者护甲" tags="mobilecontainer,armor,clothing,diving,deepdiving,divinggear_wearableindoors,human,aic_practitioner_armor,aic_fearless" scale="0.167" fireproof="true" damagedbyprojectiles="true" indestructible="true" allowasextracargo="true" allowdroppingonswapwith="diving" impactsoundtag="impact_metal_heavy" botpriority="5" cargocontaineridentifier="metalcrate" description="">
+  <Item name="肩炮动力甲（测试）" identifier="aic_test_shoulder_cannon_armor" category="Equipment,Diving" subcategory="践行者护甲" tags="mobilecontainer,armor,clothing,diving,deepdiving,divinggear_wearableindoors,human,aic_practitioner_armor,aic_fearless,aic_faction_unaffiliated" scale="0.167" fireproof="true" damagedbyprojectiles="true" indestructible="true" allowasextracargo="true" allowdroppingonswapwith="diving" impactsoundtag="impact_metal_heavy" botpriority="5" cargocontaineridentifier="metalcrate" description="">
     <PreferredContainer primary="divingsuitcontainer,divingsuitlocker,steelcabinet" />
     <InventoryIcon texture="%ModDir%/践行者/贴图/执政官重型装甲.png" sourcerect="1354,65,328,312" scale="0.2" origin="0.5,0.5" />
     <Sprite name="Archon Heavy Armor Item" texture="%ModDir%/践行者/贴图/执政官重型装甲.png" sourcerect="1548,437,586,739" depth="0.55" origin="0.5,0.5" />
     <ContainedSprite name="Archon Heavy Armor In Diving Locker" allowedcontainertags="divingsuitcontainervertical,divingsuitcontainerwindow" texture="%ModDir%/践行者/贴图/执政官重型装甲.png" sourcerect="2158,29,238,652" depth="0.55" origin="-0.12,-0.117" />
     <Body width="586" height="739" density="20" />
     <ScalingWearable slots="OuterClothes" ScaleMultiplier="1.2" msg="ItemMsgEquipSelect" displaycontainedstatus="true" canbepicked="true" pickkey="Select">
+      <StatusEffect type="OnWearing" target="Character" HideFace="true" setvalue="true" disabledeltatime="true" />
       <sprite name="Archon Heavy Armor Helmet" texture="%ModDir%/践行者/贴图/执政官重型装甲.png" limb="Head" inheritlimbdepth="true" inheritscale="true" ignoretexturescale="true" ignorelimbscale="true" ignoreragdollscale="false" scale="0.36" hidelimb="true" sourcerect="1353,452,173,167" origin="0.58,0.55" depthlimb="LeftHand" canbehiddenbyotherwearables="false" hideotherwearables="true">
       </sprite>
       <sprite name="Archon Heavy Armor Torso" texture="%ModDir%/践行者/贴图/执政官重型装甲.png" limb="Torso" hidelimb="true" inheritscale="true" ignoretexturescale="true" ignorelimbscale="true" ignoreragdollscale="false" scale="0.36" hideotherwearables="true" sourcerect="511,305,326,585" origin="0.6,0.44" inheritlimbdepth="true" size="1.01,1" />

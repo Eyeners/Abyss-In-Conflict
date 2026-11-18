@@ -26,6 +26,8 @@ local function selectSource(character)
     for _, slot in ipairs({ InvSlotType.RightHand, InvSlotType.LeftHand }) do
         local item = inventory.GetItemInLimbSlot(slot)
         if item and item.Prefab.Identifier.Value == "aic_grapple_gun" then return end
+        -- Tsunami owns its discrete camera/lens zoom together in TsunamiScope.
+        if item and item.Prefab.Identifier.Value == "aic_wardens_tsunami" then return end
     end
     -- Select one source only: weapon/accessory first, helmet as a fallback.
     for _, slot in ipairs({ InvSlotType.RightHand, InvSlotType.LeftHand }) do

@@ -15,6 +15,7 @@ namespace AIC.Components
         {
             internal PhysicsBody Body;
             internal int Index, Previous;
+            internal bool UpperOnly;
         }
         private static readonly Dictionary<HumanoidAnimController, LowCollider> saved = new();
         private struct PoseState { internal bool Changed, Crouching; }
@@ -33,7 +34,7 @@ namespace AIC.Components
             var c = a.Character;
             return !restoring && MovementState.ActiveOnLand(c)
                 && !HoverBike.Riding(c) && !HoverJetpack.Flying(c) && a.TryGetCollider(1, out var small) && small != null
-                && (Suppressed(c) || ActiveCrawl.Level(c) == 2 || FoehnSlide.Equipped(c)?.Sliding == true);
+                && (ActiveCrawl.UpperBodyOnly(c) || Suppressed(c) || ActiveCrawl.Level(c) == 2 || FoehnSlide.Equipped(c)?.Sliding == true);
         }
         public void Initialize()
         {
@@ -85,12 +86,20 @@ namespace AIC.Components
         }
         private static LowCollider GetLowCollider(HumanoidAnimController a)
         {
-            if (saved.TryGetValue(a, out var low) && Registered(a, low)) return low;
+            bool upperOnly = ActiveCrawl.UpperBodyOnly(a.Character);
+            if (saved.TryGetValue(a, out var low) && Registered(a, low) && low.UpperOnly == upperOnly) return low;
+            if (low != null && Registered(a, low))
+            {
+                Restore(a, low);
+                if (a.Collider == low.Body) return low;
+                CustomColliderStorage.RemoveUnusedTail(a, low.Body);
+            }
             var normal = a.Collider;
-            // A real horizontal capsule, not merely shorter metadata on an unchanged fixture.
-            var body = CustomColliderStorage.Add(a, Math.Max(normal.Height, normal.Radius * 2), 0,
-                normal.Radius, out int index);
-            low = new LowCollider { Body = body, Index = index, Previous = a.ColliderIndex };
+            // A severed torso needs its own support envelope, not a full human's crouch height.
+            float scale = MathHelper.Clamp(a.RagdollParams.JointScale / 0.5f, 0.5f, 2f);
+            var body = CustomColliderStorage.Add(a, upperOnly ? 0.3f * scale : Math.Max(normal.Height, normal.Radius * 2), 0,
+                upperOnly ? 0.22f * scale : normal.Radius, out int index);
+            low = new LowCollider { Body = body, Index = index, Previous = a.ColliderIndex, UpperOnly = upperOnly };
             saved[a] = low;
             return low;
         }

@@ -63,7 +63,7 @@ namespace AIC.Components
         private static MapEntity AnchorEntity(Fixture fixture)
         {
             if (fixture == null || fixture.IsSensor || !fixture.Body.Enabled) return null;
-            if (fixture.Body.UserData is Structure wall && !wall.Removed) return wall;
+            if (fixture.Body.UserData is Structure wall && !wall.Removed && wall.StairDirection == Direction.None) return wall;
             if (fixture.Body.UserData is Item item && !item.Removed)
             {
                 if (item.GetComponent<Door>() is Door door) return door.IsOpen ? null : item;

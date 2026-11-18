@@ -64,7 +64,7 @@ namespace AIC.Components
             if (!Authority || !Dashing) return;
             if (c != dashOwner || !DashValid(c) || c.Submarine != dashSub) { StopDash(c, false); return; }
             var position = c.AnimController.Collider.SimPosition;
-            dashDistance += Math.Max(0, (position.X - dashPrevious.X) * dashDirection);
+            dashDistance += Math.Max(0, MovementState.Along(c, position - dashPrevious) * dashDirection);
             dashPrevious = position; dashTime -= dt;
             // Actual travelled distance, with a short timeout so a wall cannot pin the dash active.
             if (dashDistance >= 3 || dashTime <= 0) StopDash(c, true);

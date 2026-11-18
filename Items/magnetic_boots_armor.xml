@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
-  <Item name="典范磁吸测试甲" identifier="aic_magnetic_boots_armor" category="Equipment,Diving" tags="armor,clothing,diving,deepdiving,divinggear_wearableindoors,aic_magnetic_boots_armor,aic_fearless" health="100" maxstacksize="1" scale="0.167" fireproof="true">
+  <Item name="典范磁吸测试甲" identifier="aic_magnetic_boots_armor" category="Equipment,Diving" tags="armor,clothing,diving,deepdiving,divinggear_wearableindoors,aic_magnetic_boots_armor,aic_fearless,aic_faction_foresight" health="100" maxstacksize="1" scale="0.167" fireproof="true">
     <Sprite texture="%ModDir%/预视科技/贴图/典范机动作战护甲.png" sourcerect="1621,423,637,421" depth="0.55" origin="0.5,0.5" />
     <Body radius="45" width="34" density="20" />
     <Wearable slots="OuterClothes+Head" msg="ItemMsgEquipSelect" canbepicked="true" pickkey="Select">
+      <StatusEffect type="OnWearing" target="Character" HideFace="true" setvalue="true" disabledeltatime="true" />
       <StatValue stattype="FlowResistance" value="0.8" />
       <sprite name="Foresight T3 Head" texture="%ModDir%/预视科技/贴图/典范机动作战护甲.png" limb="Head" sourcerect="208,7,354,394" origin="0.507,0.58" scale="0.22" hidelimb="true" inheritscale="true" ignoreragdollscale="false" ignoretexturescale="true" ignorelimbscale="true" inheritlimbdepth="true" alphaclipotherwearables="true" canbehiddenbyotherwearables="false" hideotherwearables="true" depthlimb="LeftForearm">
       </sprite>
@@ -48,9 +49,10 @@
     </ItemContainer>
     <MagneticBoots ison="false" />
     <CustomInterface canbeselected="false" drawhudwhenequipped="true">
-      <GuiFrame relativesize="0.18,0.11" anchor="CenterRight" pivot="CenterRight" relativeoffset="-0.02,0.10" style="ItemUI" />
+      <GuiFrame relativesize="0.22,0.15" anchor="CenterRight" pivot="CenterRight" relativeoffset="-0.02,0.10" style="ItemUI" />
       <TickBox text="磁吸靴" signal="false" targetitemcomponent="MagneticBoots" propertyname="IsOn" continuoussignal="false" getvalueinterval="0.1" />
       <TickBox text="贴墙行走（测试）" signal="false" targetitemcomponent="MagneticBoots" propertyname="WallWalkEnabled" continuoussignal="false" getvalueinterval="0.1" />
+      <TickBox text="失重磁吸旋转视角（A/D行走）" targetitemcomponent="MagneticBoots" propertyname="RotateView" continuoussignal="false" getvalueinterval="0.1" />
     </CustomInterface>
   </Item>
 </Items>

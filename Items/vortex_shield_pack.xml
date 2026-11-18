@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item name="涡旋护盾背包" identifier="aic_vortex_shield_pack" category="Equipment" tags="mediumitem,backpack" scale="0.23" maxstacksize="1" health="100" damagedbyprojectiles="true" damagedbyexplosions="true" fireproof="true" description="长按Y选择涡旋护盾并绑定Q。按住Q，在瞄准方向生成椭圆涡旋，截停由正面穿过盾面中线的射弹。射弹随盾移动转向，保留原速度大小；松开Q沿盾面外法线全部释放。">
+    <InventoryIcon texture="%ModDir%/Items/时元背包.png" sourcerect="0,0,265,354" origin="0.5,0.5" color="130,170,255,255" />
+    <Sprite texture="%ModDir%/Items/时元背包.png" sourcerect="0,0,265,354" origin="0.5,0.5" depth="0.6" color="130,170,255,255" />
+    <Body width="240" height="330" density="15" />
+    <Wearable slots="Bag" msg="ItemMsgEquipSelect" canbeselected="false" canbepicked="true" pickkey="Select">
+      <sprite texture="%ModDir%/Items/时元背包.png" sourcerect="0,0,265,354" limb="Torso" inheritlimbdepth="true" inherittexturescale="false" origin="0.73,0.55" scale="0.232" color="130,170,255,255" canbehiddenbyotherwearables="false" />
+    </Wearable>
+    <Holdable slots="RightHand+LeftHand,Any" holdpos="0,-70" handle1="-5,0" handle2="10,-20" msg="ItemMsgPickUpSelect" />
+    <VortexShieldPack reach="90" halfheight="90" halfwidth="24" orbitspeed="1.2" />
+  </Item>
+</Items>

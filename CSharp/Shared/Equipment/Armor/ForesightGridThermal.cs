@@ -58,6 +58,8 @@ namespace AIC.Components
                     finalizer: new HarmonyMethod(typeof(ForesightGridThermal), nameof(EndHud)));
                 harmony.Patch(AccessTools.Method(typeof(StatusHUD), "DrawThermalOverlay"),
                     prefix: new HarmonyMethod(typeof(ForesightGridThermal), nameof(DrawGrid)));
+                harmony.Patch(AccessTools.Method(typeof(GameScreen), "DrawMap"),
+                    prefix: new HarmonyMethod(typeof(ForesightGridThermal), nameof(PrepareFoehnOutline)));
                 harmony.Patch(AccessTools.Method(typeof(GameSession), "EndRound"),
                     postfix: new HarmonyMethod(typeof(ForesightGridThermal), nameof(Clear)));
                 harmony.Patch(AccessTools.Method(typeof(Character), nameof(Character.TeleportTo)),
@@ -160,6 +162,14 @@ namespace AIC.Components
 
         private static bool DrawFoehn(SpriteBatch spriteBatch, Character user, bool showDead)
         {
+            if (FoehnThermalOutline.Ready(user, showDead))
+            {
+                spriteBatch.End();
+                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.LinearClamp);
+                try { FoehnThermalOutline.Draw(spriteBatch); }
+                finally { spriteBatch.End(); spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied); }
+                return false;
+            }
             RefreshFoehnCandidates(user);
             var camera = Screen.Selected.Cam;
             var view = camera.WorldView;
@@ -200,6 +210,27 @@ namespace AIC.Components
                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied);
             }
             return false;
+        }
+
+        private static void PrepareFoehnOutline(GameScreen __instance, GraphicsDevice __0)
+        {
+            FoehnThermalOutline.Hide();
+            var user = Character.Controlled;
+            var armor = user?.GetEquippedItem("aic_wardens_gdf_foehn_powerarmor".ToIdentifier(), InvSlotType.OuterClothes);
+            var hud = armor?.GetComponent<StatusHUD>();
+            if (hud?.ThermalGoggles != true || user.Removed || user.IsDead || __instance.Cam == null) return;
+            try
+            {
+                RefreshFoehnCandidates(user);
+                FoehnThermalOutline.Prepare(__0, __instance.Cam, user, hud.ShowDeadCharacters, foehnCandidates);
+                reportedError = false;
+            }
+            catch (Exception error)
+            {
+                FoehnThermalOutline.Hide();
+                if (!reportedError) LuaCsLogger.LogError("[AIC Foehn thermal outline] " + error);
+                reportedError = true;
+            }
         }
 
         private static void Rebuild(GraphicsDevice device, Character user, bool showDead, Vector2 center, Vector2 size)
@@ -281,6 +312,7 @@ namespace AIC.Components
 
         private static void Clear()
         {
+            FoehnThermalOutline.Clear();
             foreach (var layer in layers) layer.Dispose();
             layers.Clear(); cachedUser = null; session = null; nextRefresh = 0;
             foehnCandidates.Clear(); foehnUser = null; foehnSession = null;

@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <infotexts language="English" nowhitespace="true" translatedname="English">
+  <entityname.aic_vortex_shield_pack>Vortex Shield Backpack</entityname.aic_vortex_shield_pack>
+  <entitydescription.aic_vortex_shield_pack>Select Vortex Shield in the Y wheel and bind it to Q. Hold Q to intercept incoming projectiles at the aimed shield's centre line. Captured rounds follow the shield while retaining their speed. Release Q to launch them along the outward normal.</entitydescription.aic_vortex_shield_pack>
+  <entityname.aic_anonymous_id>Unregistered ID Card</entityname.aic_anonymous_id>
+  <entitydescription.aic_anonymous_id>An ownerless card with ordinary ID access. Wearing it in the card slot with your face covered displays “???”. Masked crimes defer attribution until an identity check, capture by security, or visible unmasking during pursuit.</entitydescription.aic_anonymous_id>
+  <entityname.aic_hacked_id>Hacked ID Card</entityname.aic_hacked_id>
+  <entitydescription.aic_hacked_id>An unregistered card with forged access credentials. Passes most standard ID locks and common legacy access tags, but does not replace special keys or bypass wiring, power or mechanical faults. Conceals the wearer's name when masked; identity checks still expose the wearer.</entitydescription.aic_hacked_id>
   <afflictiondescription.aic_heat_buildup.low>Heat is building up across the target surface or armor. Physical performance is not yet affected, but burn protection is weakening.</afflictiondescription.aic_heat_buildup.low>
   <afflictiondescription.aic_heat_buildup.medium>The target surface or armor is melting. Protection against multiple damage types is falling. Do not rapidly cool with seawater; flash boiling may occur.</afflictiondescription.aic_heat_buildup.medium>
   <afflictiondescription.aic_heat_buildup.high>The target surface or armor is nearly melted through. Defensive performance is severely reduced, continuous burns are occurring, and further heating may cause a flash fire.</afflictiondescription.aic_heat_buildup.high>
@@ -12,6 +18,7 @@
   <npctitle.aic_gdf_biohazard_emergency_response_trooper>GDF Biohazard Emergency Response Trooper</npctitle.aic_gdf_biohazard_emergency_response_trooper>
   <npctitle.aic_gdf_security_trooper>GDF Security Trooper</npctitle.aic_gdf_security_trooper>
   <npctitle.aic_gdf_breaching_trooper>GDF Breaching Trooper</npctitle.aic_gdf_breaching_trooper>
+  <npctitle.aic_gdf_phalanx_trooper>GDF Phalanx Trooper</npctitle.aic_gdf_phalanx_trooper>
   <npctitle.aic_foresight_research_knight>Research Knight</npctitle.aic_foresight_research_knight>
   <npctitle.aic_foresight_research_knight_squire>Research Knight Squire</npctitle.aic_foresight_research_knight_squire>
   <npctitle.aic_foresight_research_knight_squire_space>Research Knight Squire (Space)</npctitle.aic_foresight_research_knight_squire_space>
@@ -113,6 +120,12 @@
   <locationdescription.aic_gdf_base>A GDF base with a docking entrance and main facility.</locationdescription.aic_gdf_base>
   <locationnameformat.aic_gdf_base>[name] GDF Base</locationnameformat.aic_gdf_base>
   <talentname.aic_brutal_slaughter>Brutal Slaughter</talentname.aic_brutal_slaughter>
+  <talentname.aic_invisible_killer>Invisible Killer</talentname.aic_invisible_killer>
+  <talentname.aic_natural_selection>Natural Selection</talentname.aic_natural_selection>
+  <talentdescription.aic_natural_selection>After receiving a direct damage affliction, gain resistance to that specific affliction equal to 80% of its added damage strength after armor and existing resistances, before maximum-vitality normalization and limb vitality multipliers. Each resistance is capped at 50% and decays by 1 percentage point per second. Takes effect after the current damage application. Does not apply to bleeding, blood loss, poisoning, stun or EMP.</talentdescription.aic_natural_selection>
+  <talentname.aic_silent_shadow>Silent Shadow</talentname.aic_silent_shadow>
+  <talentdescription.aic_silent_shadow>Prone crawling, kneeling crawling, crouch walking, ladder climbing (including fast downward slides), ledge climbing and traversal while hanging beneath platforms produce no movement noise. Movement noise reaches at most 1 meter when walking and 3 meters when running or jumping. Gunfire, speech and door sounds are unaffected.</talentdescription.aic_silent_shadow>
+  <talentdescription.aic_invisible_killer>Ranged and melee attacks made while concealed and unidentified by the target, or from inside obscuring smoke, deal double damage to enemies. If that hit kills or stuns the target, suppress its attack alert and this attack's AI noise and sight pulse, and remain concealed. Enemies without Fearless within 1 meter of the target panic for 0.5 seconds.</talentdescription.aic_invisible_killer>
   <talentdescription.aic_brutal_slaughter>Killing or downing an enemy intimidates nearby enemies: ranged attacks suppress them, while melee attacks cause panic.</talentdescription.aic_brutal_slaughter>
   <afflictionname.aic_panic>Panic</afflictionname.aic_panic>
   <afflictiondescription.aic_panic>Fleeing in terror.</afflictiondescription.aic_panic>

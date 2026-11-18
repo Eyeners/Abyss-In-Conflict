@@ -142,8 +142,10 @@ namespace AIC.Components
                 }
             }
         }
-        private static bool Fearless(Character actor) => actor?.Params?.tags.Contains(FearlessTag) == true
+        internal static bool Fearless(Character actor) => actor?.Params?.tags.Contains(FearlessTag) == true
             || actor?.Inventory?.GetItemInLimbSlot(InvSlotType.OuterClothes)?.HasTag(FearlessTag) == true;
+        // A fear response needs a source to flee from, but does not prove that source was identified.
+        internal static bool IsPanicCombat(AIObjectiveCombat objective) => objective is PanicCombat;
 
         private static bool Panicking(Character actor) => actor != null && !actor.Removed && actor.IsHuman
             && !actor.IsPlayer && !actor.IsDead && !actor.IsIncapacitated

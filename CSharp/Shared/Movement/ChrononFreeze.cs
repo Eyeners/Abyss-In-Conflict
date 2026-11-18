@@ -23,6 +23,14 @@ namespace AIC.Components
         // DelayedListElement is internal in 1.15; keep it out of our field metadata.
         private static readonly List<object> pausedDelayed = new();
         internal static bool Frozen(Character c) => c != null && frozen.ContainsKey(c);
+        private static bool NeedsFreeze(Character c) => ChrononStasis.ShouldFreeze(c) || ChrononFailure.Holding(c);
+        internal static void ReleaseFailure(Character c, bool force = false)
+        {
+            if (c == null || (!force && ChrononStasis.ShouldFreeze(c)) || !frozen.Remove(c, out var pose)) return;
+            Restore(pose);
+            foreach (var body in pose.Bodies.Keys)
+                if (!body.Removed) { body.LinearVelocity = Vector2.Zero; body.AngularVelocity = 0; }
+        }
         private static Character Owner(Item item)
         {
             while (item?.ParentInventory != null)
@@ -34,7 +42,7 @@ namespace AIC.Components
         }
         private static bool TargetFrozen(ISerializableEntity target)
             => target is Character c ? Frozen(c) : target is Limb l ? Frozen(l.character)
-                : target is Item i && Frozen(Owner(i));
+                : target is Item i && (Frozen(Owner(i)) || ChrononPhysicalStasis.Frozen(i));
         private static void Add(Pose pose, PhysicsBody body)
         {
             if (body == null || pose.Bodies.ContainsKey(body)) return;
@@ -45,17 +53,17 @@ namespace AIC.Components
         }
         private static void Refresh()
         {
-            if (frozen.Count == 0 && !ChrononStasis.HasFreezingField) return;
+            if (frozen.Count == 0 && !ChrononStasis.HasFreezingField && !ChrononFailure.AnyHolding) return;
             released.Clear();
             foreach (var pair in frozen)
-                if (!ChrononStasis.ShouldFreeze(pair.Key)) released.Add(pair.Key);
+                if (!NeedsFreeze(pair.Key)) released.Add(pair.Key);
             foreach (var c in released)
             {
                 Restore(frozen[c]); frozen.Remove(c);
             }
             foreach (var c in Character.CharacterList)
             {
-                if (!ChrononStasis.ShouldFreeze(c) || frozen.ContainsKey(c)) continue;
+                if (!NeedsFreeze(c) || frozen.ContainsKey(c)) continue;
                 var pose = new Pose();
                 Add(pose, c.AnimController?.Collider);
                 if (c.AnimController != null)
@@ -98,17 +106,32 @@ namespace AIC.Components
         private static bool CharacterUpdate(Character __instance) => !Frozen(__instance);
         private static bool RagdollUpdate(Ragdoll __instance) => !Frozen(__instance.Character);
         private static bool HealthUpdate(CharacterHealth __instance) => !Frozen(__instance.Character);
+        private static void InventoryAccess(Character __instance, Character character, ref bool __result)
+        {
+            if (!__result && Frozen(__instance) && !__instance.Removed && character != null && !Frozen(character)
+                && __instance.Inventory?.AccessibleWhenAlive == true) __result = true;
+            // CanAccessInventory still enforces lock, reach, sight and the user's ability to interact.
+        }
+        private static void GrabAccess(Character __instance, Character character, ref bool __result)
+        {
+            if (!__result && Frozen(__instance) && !__instance.Removed && __instance.IsDraggable
+                && character != null && !Frozen(character) && !character.HasLostAllHands) __result = true;
+            // Native G selection opens the inventory; frozen kinematic bodies remain anchored.
+        }
         private static bool ItemUpdate(Item __instance, float deltaTime, Camera cam)
         {
+            if (ChrononPhysicalStasis.Frozen(__instance)) return false;
             if (frozen.Count == 0) return true;
             if (!Frozen(Owner(__instance))) return true;
             // Field lifetime belongs to world time, even when two casters freeze one another.
             __instance.GetComponent<ChrononStasis>()?.Update(deltaTime, cam);
+            __instance.GetComponent<DrifterModule>()?.Update(deltaTime, cam);
+            __instance.GetComponent<ChrononFailure>()?.Update(deltaTime, cam);
             return false;
         }
         private static void PauseEffects()
         {
-            if (frozen.Count == 0) return;
+            if (frozen.Count == 0 && !ChrononPhysicalStasis.Any) return;
             for (int i = DelayedEffect.DelayList.Count - 1; i >= 0; i--)
             {
                 var entry = DelayedEffect.DelayList[i];
@@ -152,6 +175,10 @@ namespace AIC.Components
         }
         internal static void Install(Harmony harmony)
         {
+            harmony.Patch(AccessTools.Method(typeof(Character), "IsInventoryAccessibleTo"),
+                postfix: new HarmonyMethod(typeof(ChrononFreeze), nameof(InventoryAccess)));
+            harmony.Patch(AccessTools.Method(typeof(Character), "CanBeDraggedBy"),
+                postfix: new HarmonyMethod(typeof(ChrononFreeze), nameof(GrabAccess)));
             void Before(Type type, string method, string patch, Type[] args = null)
                 => harmony.Patch(AccessTools.Method(type, method, args), prefix:
                     new HarmonyMethod(typeof(ChrononFreeze), patch) { priority = Priority.First });

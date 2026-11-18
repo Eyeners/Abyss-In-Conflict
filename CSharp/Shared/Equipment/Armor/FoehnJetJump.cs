@@ -257,7 +257,7 @@ namespace AIC.Components
                 offset = Vector2.Transform(offset, Matrix.CreateRotationZ(limb.Rotation));
                 for (int i = 0; i < 4; i++)
                 {
-                    var velocity = new Vector2(-direction * Rand.Range(220f, 420f), Rand.Range(-80f, 80f));
+                    var velocity = MovementState.Frame(c).World(new Vector2(-direction * Rand.Range(220f, 420f), Rand.Range(-80f, 80f)));
                     GameMain.ParticleManager?.CreateParticle(prefab, limb.WorldPosition + offset,
                         velocity, hullGuess: c.CurrentHull, drawOrder: ParticleDrawOrder.Foreground);
                 }
@@ -280,7 +280,7 @@ namespace AIC.Components
                 Vector2 offset = nozzle.offset * (c.AnimController.RagdollParams.LimbScale / 0.5f);
                 offset.X *= c.AnimController.Dir < 0 ? -1 : 1;
                 offset = Vector2.Transform(offset, Matrix.CreateRotationZ(limb.Rotation));
-                Vector2 direction = runDirection != 0 ? Vector2.Normalize(new Vector2(-runDirection, -0.25f))
+                Vector2 direction = runDirection != 0 ? MovementState.Frame(c).World(Vector2.Normalize(new Vector2(-runDirection, -0.25f)))
                     : phase == Phase.Brake ? -Vector2.UnitY
                     : Vector2.Normalize(new Vector2(c.AnimController.Dir < 0 ? 0.35f : -0.35f, -1));
                 for (int i = 0; i < nozzle.amount; i++)

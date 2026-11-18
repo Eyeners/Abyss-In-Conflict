@@ -582,7 +582,7 @@
         <Conditional inwater="true" />
       </StatusEffect>
       <StatusEffect type="OnNotContained" target="This" interval="0.5" disabledeltatime="true">
-        <Explosion range="20" force="0" structuredamage="5" levelwalldamage="0" itemdamage="3" severlimbsprobability="0.1" ballastfloradamage="20" showeffects="false" ignorecover="true">
+        <Explosion range="20" force="0" structuredamage="5" levelwalldamage="0" itemdamage="3" severlimbsprobability="0" ballastfloradamage="20" showeffects="false" ignorecover="true">
           <Affliction identifier="oxygenlow" strength="1" />
           <Affliction identifier="burn" strength="2" dividebylimbcount="false" />
           <Affliction identifier="aic_heat_buildup" strength="1" />

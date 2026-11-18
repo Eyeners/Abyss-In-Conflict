@@ -94,7 +94,7 @@ namespace AIC.Components
             Vector2 v = new((c.IsKeyDown(InputType.Right) ? 1 : 0) - (c.IsKeyDown(InputType.Left) ? 1 : 0),
                 (c.IsKeyDown(InputType.Up) ? 1 : 0) - (c.IsKeyDown(InputType.Down) ? 1 : 0));
             if (v.LengthSquared() > 1) v.Normalize();
-            return v;
+            return MovementState.Frame(c).World(v);
         }
         private void Changed()
         {
@@ -276,9 +276,11 @@ namespace AIC.Components
         internal void SuspendedPose(HumanoidAnimController anim)
         {
             var collider = anim.Collider;
+            var wall = MagneticBoots.Get(anim.Character)?.WallWalk;
+            var frame = wall != null && (wall.Active || wall.Drifting) ? wall.PoseFrame : SurfaceFrame.FromAngle(0);
             float scale = anim.RagdollParams.JointScale / 0.5f;
-            float lean = -Input(anim.Character).X * 0.12f;
-            collider.SmoothRotate(lean, Math.Max(1, collider.Mass) * 15);
+            float lean = -frame.Local(Input(anim.Character)).X * 0.12f;
+            collider.SmoothRotate(frame.Angle + lean, Math.Max(1, collider.Mass) * 15);
             // Relative-velocity pose springs follow the moving collider without
             // braking translation. Reaction forces keep pose correction internal.
             void Pose(LimbType type, Vector2 offset, float angle, bool onlyFree = false)
@@ -286,7 +288,7 @@ namespace AIC.Components
                 var limb = anim.GetLimb(type);
                 if (limb == null || limb.Removed || limb.IsSevered || limb.body == null
                     || !limb.body.Enabled || (onlyFree && limb.Disabled)) return;
-                Vector2 target = collider.SimPosition + offset * scale;
+                Vector2 target = collider.SimPosition + frame.World(offset) * scale;
                 float stiffness = onlyFree ? 14 : 40;
                 float damping = onlyFree ? 3 : 7;
                 Vector2 acceleration = (target - limb.SimPosition) * stiffness
@@ -295,7 +297,7 @@ namespace AIC.Components
                 Vector2 force = acceleration * limb.Mass;
                 limb.body.ApplyForce(force);
                 collider.ApplyForce(-force);
-                if (!onlyFree) limb.body.SmoothRotate(angle, Math.Max(1, limb.Mass) * 7);
+                if (!onlyFree) limb.body.SmoothRotate(frame.Angle + angle, Math.Max(1, limb.Mass) * 7);
             }
             float dir = anim.Dir;
             Pose(LimbType.Waist, Vector2.Zero, lean);
@@ -335,7 +337,8 @@ namespace AIC.Components
         internal void Draw(Limb torso, SpriteBatch batch)
         {
             var c = torso.character;
-            Vector2 origin = torso.DrawPosition + new Vector2(-14 * c.AnimController.Dir, 5);
+            var frame = SurfaceFrame.FromAngle(torso.Rotation);
+            Vector2 origin = torso.DrawPosition + frame.World(new Vector2(-14 * c.AnimController.Dir, 5));
             float dt = (float)Math.Clamp(Timing.TotalTime - drawTime, 0, 0.05); drawTime = Timing.TotalTime;
             float dir = c.AnimController.Dir;
             Vector2 Screen(Vector2 p) => new(p.X, -p.Y);
@@ -343,27 +346,27 @@ namespace AIC.Components
             {
                 var g = i < 6 ? grips[i] : null;
                 bool attached = g != null && RetainAnchors(c) && g.Wall != null && !g.Wall.Removed;
-                Vector2 root = origin + new Vector2(0, (i - 2.5f) * 4);
+                Vector2 root = origin + frame.World(new Vector2(0, (i - 2.5f) * 4));
                 float foldSide = i < 3 ? 1 : -1;
                 float spread = i % 3;
                 Vector2 rest = new(-dir * (18 + spread * 5), foldSide * (18 + spread * 4));
                 if (i >= 7) rest = new Vector2(-dir * (24 + (i - 7) * 30), 85 - (i - 7) * 20);
-                Vector2 goal = attached ? g.Local + (g.Wall.Submarine?.DrawPosition ?? Vector2.Zero) - root : rest;
+                Vector2 goal = attached ? frame.Local(g.Local + (g.Wall.Submarine?.DrawPosition ?? Vector2.Zero) - root) : rest;
                 if (i >= 6 && CombatTip(i - 6, out Vector2 combatTip))
-                { goal = combatTip - root; attached = true; }
+                { goal = frame.Local(combatTip - root); attached = true; }
                 // Store visual offsets relative to the wearer so submarine movement is not interpolated twice.
                 if (!tipsReady) tips[i] = rest;
                 Vector2 delta = goal - tips[i];
                 if (i >= 6 && attached) tips[i] = goal;
                 else tips[i] += delta.Length() <= dt * 1600 ? delta : Vector2.Normalize(delta) * dt * 1600;
-                Vector2 tip = root + tips[i];
-                Vector2 a = root + new Vector2(-dir * (34 + spread * 5), foldSide * (33 + spread * 5));
-                Vector2 b = root + new Vector2(-dir * (40 + spread * 5), foldSide * (23 + spread * 4));
+                Vector2 tip = root + frame.World(tips[i]);
+                Vector2 a = root + frame.World(new Vector2(-dir * (34 + spread * 5), foldSide * (33 + spread * 5)));
+                Vector2 b = root + frame.World(new Vector2(-dir * (40 + spread * 5), foldSide * (23 + spread * 4)));
                 if (i >= 7)
-                { a = root + new Vector2(-dir * (40 + spread * 8), 25); b = root + new Vector2(-dir * (45 + spread * 8), 60); }
+                { a = root + frame.World(new Vector2(-dir * (40 + spread * 8), 25)); b = root + frame.World(new Vector2(-dir * (45 + spread * 8), 60)); }
                 if (attached)
                 {
-                    Vector2 side = new(-tips[i].Y, tips[i].X);
+                    Vector2 side = frame.World(new Vector2(-tips[i].Y, tips[i].X));
                     if (side.LengthSquared() > 1) side.Normalize();
                     a = Vector2.Lerp(root, tip, 0.33f) + side * (i % 2 == 0 ? 20 : -20);
                     b = Vector2.Lerp(root, tip, 0.67f) - side * (i % 2 == 0 ? 12 : -12);

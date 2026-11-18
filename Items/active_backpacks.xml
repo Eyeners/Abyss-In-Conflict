@@ -29,7 +29,7 @@
     </LightComponent>
     <CustomInterface canbeselected="false" drawhudwhenequipped="true" allowuioverlap="true">
       <GuiFrame relativesize="0.09,0.07" anchor="CenterRight" pivot="CenterRight" relativeoffset="-0.02,0.22" style="ItemUI" />
-      <TickBox text="发射弹群" targetitemcomponent="LightComponent" propertyname="IsOn" continuoussignal="false" getvalueinterval="0.1" />
+      <TickBox text="发射弹群" aicwheelaction="cluster" targetitemcomponent="LightComponent" propertyname="IsOn" continuoussignal="false" getvalueinterval="0.1" />
     </CustomInterface>
   </Item>
   <Item name="自爆背包" identifier="aic_self_destruct_backpack" category="Equipment" tags="mediumitem,mobilecontainer,largemobilecontainer,tool,aic,aic_active_backpack,aic_self_destruct_backpack" showcontentsintooltip="true" scale="0.5" fireproof="true" description="穿戴后按Q启动不可逆的3秒倒计时，随后引发一次核爆。" impactsoundtag="impact_soft">
@@ -77,7 +77,7 @@
     </LightComponent>
     <CustomInterface canbeselected="false" drawhudwhenequipped="true" allowuioverlap="true">
       <GuiFrame relativesize="0.09,0.07" anchor="CenterRight" pivot="CenterRight" relativeoffset="-0.02,0.30" style="ItemUI" />
-      <TickBox text="启动自爆" targetitemcomponent="LightComponent" propertyname="IsOn" continuoussignal="false" getvalueinterval="0.1" />
+      <TickBox text="启动自爆" aicwheelaction="selfdestruct" targetitemcomponent="LightComponent" propertyname="IsOn" continuoussignal="false" getvalueinterval="0.1" />
     </CustomInterface>
     <ItemContainer capacity="12" maxstacksize="32" depth="0.5">
       <Containable items="smallitem" excludeditems="toolbelt,toolbox,bandolier" />
@@ -192,7 +192,7 @@
     </LightComponent>
     <CustomInterface canbeselected="false" drawhudwhenequipped="true" allowuioverlap="true">
       <GuiFrame relativesize="0.09,0.07" anchor="CenterRight" pivot="CenterRight" relativeoffset="-0.02,0.22" style="ItemUI" />
-      <TickBox text="释放医疗烟雾" targetitemcomponent="LightComponent" propertyname="IsOn" continuoussignal="false" getvalueinterval="0.1" />
+      <TickBox text="释放医疗烟雾" aicwheelaction="medicalsmoke" targetitemcomponent="LightComponent" propertyname="IsOn" continuoussignal="false" getvalueinterval="0.1" />
     </CustomInterface>
   </Item>
 
@@ -253,7 +253,7 @@
         <ParticleEmitter particle="fixfoamgoosplash" anglemax="360" distancemax="10" particlespersecond="60" />
         <ParticleEmitter particle="fixfoamgoosplash" anglemax="360" distancemax="10" scalemultiplier="2.0,2.0" particlespersecond="20" />
       </StatusEffect>
-      <StatusEffect type="Always" target="NearbyCharacters" range="300" interval="0.5" disabledeltatime="true">
+      <StatusEffect type="Always" target="NearbyCharacters" range="150" interval="0.5" disabledeltatime="true">
         <Affliction identifier="aic_minor_miracle" amount="8" />
       </StatusEffect>
       <StatusEffect type="Always" target="This" condition="-34" />

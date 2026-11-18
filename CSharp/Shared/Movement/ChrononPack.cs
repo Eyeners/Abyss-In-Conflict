@@ -95,11 +95,11 @@ namespace AIC.Components
             if (!Dashing) return;
             if (c != owner || !Valid(c) || c.Submarine != sub) { Stop(); return; }
             Vector2 p = c.AnimController.Collider.SimPosition;
-            distance += Math.Max(0, (p.X - previous.X) * direction); previous = p;
+            distance += Math.Max(0, MovementState.Along(c, p - previous) * direction); previous = p;
             time -= deltaTime;
             if (distance >= dashLimit || time <= 0) Stop();
         }
-        private void Stop()
+        internal void Stop()
         {
             if (owner != null && !owner.Removed && owner.AnimController != null)
                 Velocity(owner, Math.Min(owner.AnimController.GetSpeed(AnimationType.Run), 5));
@@ -118,7 +118,8 @@ namespace AIC.Components
             float closest = 1;
             for (int i = -1; i <= 1; i++)
             {
-                Vector2 p = a.Collider.SimPosition + new Vector2(0, i * a.Collider.Height * 0.5f);
+                var frame = MovementState.Frame(a.Character);
+                Vector2 p = a.Collider.SimPosition + frame.Up * (i * a.Collider.Height * 0.5f);
                 GameMain.World.RayCast((f, point, normal, fraction) =>
                 {
                     if (f.IsSensor || f.Body.UserData is Limb || f.Body.UserData is Character) return -1;
@@ -127,7 +128,7 @@ namespace AIC.Components
                     if (f.Body.UserData is Item item && (item.ParentInventory != null
                         || item.Submarine != a.Character.Submarine || item.GetComponent<Door>() == null)) return -1;
                     closest = Math.Min(closest, fraction); return fraction;
-                }, p, p + new Vector2(direction * (step + a.Collider.Radius + 0.05f), 0));
+                }, p, p + frame.Right * (direction * (step + a.Collider.Radius + 0.05f)));
             }
             if (closest < 1) { Stop(); return; }
             a.TargetDir = direction > 0 ? Direction.Right : Direction.Left;
@@ -192,11 +193,13 @@ namespace AIC.Components
             if (flash > 0 && c != null)
             {
                 var torso = c.AnimController.GetLimb(LimbType.Torso);
-                Vector2 p = (torso?.WorldPosition ?? c.WorldPosition) + new Vector2(-c.AnimController.Dir * 18, 12)
+                var frame = MovementState.Frame(c);
+                Vector2 p = (torso?.WorldPosition ?? c.WorldPosition) + frame.World(new Vector2(-c.AnimController.Dir * 18, 12))
                     + (c.Submarine == null ? Vector2.Zero : c.Submarine.DrawPosition - c.Submarine.Position);
                 p.Y = -p.Y;
-                GUI.DrawLine(batch, p - Vector2.UnitX * 16, p + Vector2.UnitX * 16, new Color(255, 135, 15) * (flash * 0.35f), width: 24 * flash);
-                GUI.DrawLine(batch, p - Vector2.UnitX * 10, p + Vector2.UnitX * 10, new Color(255, 233, 155) * flash, width: 5 * flash);
+                Vector2 axis = new Vector2(frame.Right.X, -frame.Right.Y);
+                GUI.DrawLine(batch, p - axis * 16, p + axis * 16, new Color(255, 135, 15) * (flash * 0.35f), width: 24 * flash);
+                GUI.DrawLine(batch, p - axis * 10, p + axis * 10, new Color(255, 233, 155) * flash, width: 5 * flash);
             }
             for (int i = 1; i < trail.Count; i++)
             {
@@ -205,9 +208,12 @@ namespace AIC.Components
                 float life = MathHelper.Clamp(1 - (float)(Timing.TotalTime - p.T) / 0.65f, 0, 1);
                 Vector2 a = old.P + (old.Sub?.DrawPosition ?? Vector2.Zero), b = p.P + (p.Sub?.DrawPosition ?? Vector2.Zero);
                 a.Y = -a.Y; b.Y = -b.Y;
+                Vector2 delta = b - a;
+                if (delta.LengthSquared() < 0.0001f) continue;
+                Vector2 normal = Vector2.Normalize(new Vector2(-delta.Y, delta.X));
                 for (int j = 0; j < 3; j++)
                 {
-                    Vector2 offset = new Vector2(0, (j - 1) * 12 + (float)Math.Sin(i * 1.7 + j) * 4);
+                    Vector2 offset = normal * ((j - 1) * 12 + (float)Math.Sin(i * 1.7 + j) * 4);
                     float along = i / (float)Math.Max(1, trail.Count - 1);
                     float heat = along * life;
                     float fade = life * life;

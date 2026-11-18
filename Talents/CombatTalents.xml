@@ -1,7 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Talents>
+  <Talent identifier="aic_natural_selection">
+    <Icon texture="%ModDir%/UI/Talents/natural_selection.png" sourcerect="0,0,320,320" />
+    <Description tag="talentdescription.aic_natural_selection" />
+    <AdaptiveResistance conversion="0.8" maxresistance="0.5" decaypersecond="0.01" afflictiontypes="damage,burn" />
+  </Talent>
   <Talent identifier="aic_brutal_slaughter">
     <Icon texture="%ModDir%/UI/Talents/brutal_slaughter.png" sourcerect="0,0,320,320" />
     <Description tag="talentdescription.aic_brutal_slaughter" />
+  </Talent>
+  <Talent identifier="aic_invisible_killer">
+    <Icon texture="%ModDir%/UI/Talents/invisible_killer.png" sourcerect="0,0,320,320" />
+    <Description tag="talentdescription.aic_invisible_killer" />
+  </Talent>
+  <Talent identifier="aic_silent_shadow">
+    <Icon texture="%ModDir%/UI/Talents/silent_shadow.png" sourcerect="0,0,320,320" />
+    <Description tag="talentdescription.aic_silent_shadow" />
   </Talent>
 </Talents>

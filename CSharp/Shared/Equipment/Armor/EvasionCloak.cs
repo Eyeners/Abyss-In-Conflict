@@ -27,7 +27,7 @@ namespace AIC.Components
         private static readonly Identifier EvasionId = "aic_projectile_evasion".ToIdentifier();
         private Harmony harmony;
         internal static float Chance(float speed)
-            => float.IsFinite(speed) ? MathHelper.Lerp(0.2f, 0.8f, MathHelper.Clamp(speed / 5f, 0, 1)) : 0.2f;
+            => float.IsFinite(speed) ? MathHelper.Lerp(0.2f, 0.6f, MathHelper.Clamp(speed / 5f, 0, 1)) : 0.2f;
 
         public void Initialize()
         {
@@ -50,7 +50,17 @@ namespace AIC.Components
         public void OnLoadCompleted() { }
         public void Dispose() { harmony?.UnpatchSelf(); harmony = null; shots = new(); }
         private static void NewShot(Projectile __instance) => shots.Remove(__instance);
+        internal static bool IgnoreBackpack(Projectile projectile, Item item)
+        {
+            var character = item?.ParentInventory?.Owner as Character;
+            if (item?.GetComponent<ChrononPack>() == null || ChrononPack.Equipped(character)?.Item != item) return false;
+            bool result = false;
+            Decide(projectile, character, ref result, backpack: true);
+            return result;
+        }
         private static void IgnoreCollision(Projectile __instance, Character character, ref bool __result)
+            => Decide(__instance, character, ref __result, false);
+        private static void Decide(Projectile __instance, Character character, ref bool __result, bool backpack)
         {
             // Multiplayer damage decisions belong to the server; no client-side rerolls.
             if (__result || GameMain.NetworkMember?.IsClient == true || character == null || character.Removed) return;
@@ -75,8 +85,8 @@ namespace AIC.Components
             var chronon = ChrononPack.Equipped(character);
             // HandleProjectileCollision sets lastTarget before this filter. Keep the
             // passive dodge torso-only, then cache it for the entire projectile/target.
-            bool chrononEligible = __instance.lastTarget?.Body.UserData is Limb hit
-                && hit.character == character && hit.type == LimbType.Torso
+            bool chrononEligible = (backpack || (__instance.lastTarget?.Body.UserData is Limb hit
+                && hit.character == character && hit.type == LimbType.Torso))
                 && chronon?.CanEvadeTorso(character) == true;
             if (chrononEligible) hitChance *= 0.5f;
             if (character.Inventory != null)

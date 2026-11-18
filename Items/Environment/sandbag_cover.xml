@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <!-- XCOM's sandbag uses this vanilla atlas region; no external texture dependency. -->
+  <Item name="沙包掩体" identifier="aic_sandbag_cover" category="Machine" subcategory="掩体"
+        tags="aic_tactical_cover,XCOMcover" scale="0.52" health="800"
+        damagedbyprojectiles="true" damagedbyexplosions="true" damagedbymeleeweapons="true" damagedbyrepairtools="true"
+        description="预先布设的沙包掩体。角色可进入并蹲伏隐蔽；拦截外部射弹，允许从内部射出的子弹离开。没有携带或现场部署功能。">
+    <Sprite texture="Content/Map/Outposts/Art/CafeteriaGardenAssets.png" sourcerect="594,361,323,195" depth="0.97" origin="0.5,0.5" />
+    <Body width="300" height="180" bodytype="Static" />
+    <TacticalCover searchrange="1000" retrydelay="8" movetimeout="8" enemyclearance="200" recognitiontime="3" closerecognitiontime="0.75" suppressionmultiplier="0.5">
+      <StatusEffect type="OnBroken" target="This"><Remove /></StatusEffect>
+    </TacticalCover>
+  </Item>
+</Items>

@@ -17,7 +17,13 @@ namespace AIC.Components
         internal float Condition, Damage;
         internal int Quality, MaxTargets;
         internal bool Hitscan;
+#if CLIENT
+        internal bool WorldSpaceTracer;
+        internal List<Barotrauma.Particles.ParticleEmitter> ReplayEmitters;
+#endif
         internal List<Body> Ignored;
+        // Read-only native collision query context; never update or relaunch this removed item.
+        internal Projectile StasisQuery;
 
         internal static StoredProjectile Capture(Projectile p, Vector2 point, Vector2 direction, Vector2 velocity)
             => new StoredProjectile
@@ -45,7 +51,16 @@ namespace AIC.Components
                     p.Attacker = user;
                     p.Spread = 0; p.HitScanCount = 1; p.MaxTargetsToHit = MaxTargets;
                     float angle = (float)Math.Atan2(Direction.Y, Direction.X);
-                    p.Shoot(user, item.SimPosition, item.SimPosition, angle, Ignored, true, Damage, 0);
+#if CLIENT
+                    if (WorldSpaceTracer) VortexShieldPack.BeginReplay(p, ReplayEmitters);
+                    try
+                    {
+#endif
+                        p.Shoot(user, item.SimPosition, item.SimPosition, angle, Ignored, true, Damage, 0);
+#if CLIENT
+                    }
+                    finally { if (WorldSpaceTracer) VortexShieldPack.EndReplay(p); }
+#endif
                     if (!Hitscan && !item.Removed && item.body != null) item.body.LinearVelocity = Velocity;
                 });
         }

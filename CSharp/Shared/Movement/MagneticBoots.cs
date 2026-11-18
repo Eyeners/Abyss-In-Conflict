@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Barotrauma.LuaCs;
+using Barotrauma.Networking;
 using FarseerPhysics;
 using FarseerPhysics.Dynamics;
 using FarseerPhysics.Dynamics.Joints;
@@ -11,11 +12,12 @@ using Microsoft.Xna.Framework;
 
 namespace AIC.Components
 {
-    internal class MagneticBoots : ItemComponent
+    internal class MagneticBoots : ItemComponent, IServerSerializable, IClientSerializable
     {
         // CustomInterface 的 propertyname="IsOn" 直接控制此属性，Serialize 负责保存参数。
         [Serialize(false, IsPropertySaveable.Yes)] public bool IsOn { get; set; }
         [Serialize(false, IsPropertySaveable.Yes)] public bool WallWalkEnabled { get; set; }
+        [Serialize(true, IsPropertySaveable.Yes)] public bool RotateView { get; set; }
         internal readonly MagneticWallWalk WallWalk = new MagneticWallWalk();
         private readonly FootAnchor[] anchors = { new FootAnchor(LimbType.LeftFoot), new FootAnchor(LimbType.RightFoot) };
         internal static readonly HashSet<MagneticBoots> Attached = new HashSet<MagneticBoots>();
@@ -29,6 +31,40 @@ namespace AIC.Components
         private Submarine submarine;
         private float scanTimer;
         private bool wasAnchoring;
+#if SERVER
+        private byte sentFace;
+        private double nextFaceSync;
+#endif
+        private void SyncFace()
+        {
+#if SERVER
+            byte face = WallWalk.FaceCode;
+            if (face == sentFace && (face == 0 || Timing.TotalTime < nextFaceSync)) return;
+            sentFace = face; nextFaceSync = Timing.TotalTime + 0.5;
+            Item.CreateServerEvent(this);
+#endif
+        }
+#if SERVER
+        public void ServerEventRead(IReadMessage msg, Client client)
+        {
+            bool kick = msg.ReadBoolean();
+            var user = client?.Character;
+            if (kick && IsOn && WallWalkEnabled && user != null && Get(user) == this
+                && Item.ParentInventory?.Owner == user && MovementState.Conscious(user)) WallWalk.RequestKick();
+        }
+        public void ServerEventWrite(IWriteMessage msg, Client client, NetEntityEvent.IData extraData = null)
+        {
+            msg.WriteByte(WallWalk.FaceCode);
+            Vector2 center = owner?.AnimController?.Collider?.SimPosition ?? Vector2.Zero;
+            msg.WriteSingle(center.X); msg.WriteSingle(center.Y);
+        }
+#endif
+#if CLIENT
+        internal void SendKickRequest() => Item.CreateClientEvent(this);
+        public void ClientEventWrite(IWriteMessage msg, NetEntityEvent.IData extraData = null) => msg.WriteBoolean(true);
+        public void ClientEventRead(IReadMessage msg, float sendingTime)
+            => WallWalk.ReceiveFace(msg.ReadByte(), new Vector2(msg.ReadSingle(), msg.ReadSingle()));
+#endif
         private sealed class FootAnchor
         {
             internal readonly LimbType Type;
@@ -56,7 +92,8 @@ namespace AIC.Components
         internal static bool EnabledFor(Character user) => Get(user)?.IsOn == true && !SpaceBackpackDamage.IsFailing(user);
         // Ordinary stun is separate from IsIncapacitated and voluntary ragdoll.
         internal static bool NeedsFootAnchors(Character user) =>
-            user.IsDead || user.IsIncapacitated || user.IsRagdolled || user.Stun > 0.0f;
+            user.IsDead || user.IsIncapacitated || user.IsRagdolled || user.IsForceRagdolled
+            || user.IsKeyDown(InputType.Ragdoll) || user.Stun > 0.0f;
         internal void Release()
         {
             foreach (var anchor in anchors) anchor.Release();
@@ -69,14 +106,18 @@ namespace AIC.Components
         {
             var user = Item.ParentInventory?.Owner as Character;
             if (Item.Removed || !IsOn || user == null || user.Removed || Get(user) != this || SpaceBackpackDamage.IsFailing(user))
-            { WallWalk.Reset(); Release(); return; }
+            { WallWalk.Reset(); Release(); SyncFace(); return; }
             if (owner != user || submarine != user.Submarine)
             // 穿戴者或坐标系发生变化时，旧关节不能沿用。
-            { Release(); owner = user; submarine = user.Submarine; scanTimer = 0; }
+            { WallWalk.Reset(); Release(); owner = user; submarine = user.Submarine; scanTimer = 0; }
             var anim = user.AnimController as HumanoidAnimController;
             if (anim == null) { Release(); return; }
-            if (HumanJumpClimb.Controlling(user)) { WallWalk.Reset(); Release(); return; }
-            if (WallWalk.Update(user, WallWalkEnabled, deltaTime)) { Release(); return; }
+            if (GrapplePullAssist.Attached(user) && GameMain.World.Gravity.LengthSquared() > 0.01f)
+            { WallWalk.Reset(); Release(); SyncFace(); return; }
+            if (HumanJumpClimb.Controlling(user)) { WallWalk.Reset(); Release(); SyncFace(); return; }
+            bool walking = WallWalk.Update(user, WallWalkEnabled, RotateView, deltaTime);
+            SyncFace();
+            if (walking || WallWalk.Drifting) { Release(); return; }
             bool limp = NeedsFootAnchors(user);
             if (user.IsClimbing && !limp) { Release(); return; }
             // Keep stationary feet attached before an impact/death can move them out of ray range.
@@ -194,8 +235,16 @@ namespace AIC.Components
                 finalizer: new HarmonyMethod(typeof(MagneticBootsAnimation), nameof(End)));
             harmony.Patch(AccessTools.Method(typeof(HumanoidAnimController), "UpdateSwimming"),
                 prefix: new HarmonyMethod(typeof(MagneticBootsAnimation), nameof(WallPose)));
+            harmony.Patch(AccessTools.Method(typeof(HumanoidAnimController), "Flip"),
+                prefix: new HarmonyMethod(typeof(MagneticBootsAnimation), nameof(WallFlip)));
+            harmony.Patch(AccessTools.Method(typeof(Ragdoll), nameof(Ragdoll.UpdateRagdoll)),
+                prefix: new HarmonyMethod(typeof(MagneticBootsAnimation), nameof(BeforePhysics)),
+                postfix: new HarmonyMethod(typeof(MagneticBootsAnimation), nameof(AfterPhysics)));
             harmony.Patch(AccessTools.Method(typeof(Character), nameof(Character.TeleportTo), new[] { typeof(Vector2) }),
                 prefix: new HarmonyMethod(typeof(MagneticBootsAnimation), nameof(BeforeTeleport)));
+#if CLIENT
+            MagneticSurfaceCamera.Register(harmony);
+#endif
         }
         public void PreInitPatching() { }
         public void OnLoadCompleted() { }
@@ -204,6 +253,9 @@ namespace AIC.Components
             harmony?.UnpatchSelf();
             foreach (var walker in new List<MagneticWallWalk>(MagneticWallWalk.ActiveWalkers)) walker.Reset();
             foreach (var boots in new List<MagneticBoots>(MagneticBoots.Attached)) boots.Release();
+#if CLIENT
+            MagneticSurfaceCamera.Dispose();
+#endif
         }
         private static void BeforeTeleport(Character __instance)
         {
@@ -218,12 +270,14 @@ namespace AIC.Components
             // 仅在本次动画调用内伪装成站立；不是把角色永久改成不在水中。
             __state = default;
             var user = __instance.Character;
-            if (HumanJumpClimb.Controlling(user)) return;
+            if (HumanJumpClimb.Controlling(user) || (GrapplePullAssist.Attached(user)
+                && GameMain.World.Gravity.LengthSquared() > 0.01f)) return;
             var boots = MagneticBoots.Get(user);
             if (boots?.IsOn == true && boots.WallWalkEnabled && boots.WallWalk.Active && MagneticBoots.NeedsFootAnchors(user))
                 boots.WallWalk.PreserveLimp(__instance);
-            if (boots?.IsOn == true && boots.WallWalk.Active && !MagneticBoots.NeedsFootAnchors(user))
+            if (boots?.IsOn == true && (boots.WallWalk.Active || boots.WallWalk.Drifting) && !MagneticBoots.NeedsFootAnchors(user))
             {
+                boots.WallWalk.UpdateFacing(__instance);
                 __state = new Saved { Active = true, Water = __instance.inWater, Swimming = __instance.swimming,
                     Standing = __instance.forceStanding, LockTimer = __instance.swimmingStateLockTimer };
                 __instance.swimming = true;
@@ -259,9 +313,34 @@ namespace AIC.Components
         private static bool WallPose(HumanoidAnimController __instance)
         {
             var boots = MagneticBoots.Get(__instance.Character);
-            if (boots?.IsOn != true || !boots.WallWalk.Active || MagneticBoots.NeedsFootAnchors(__instance.Character)) return true;
-            boots.WallWalk.Pose(__instance);
+            if (boots?.IsOn != true || (!boots.WallWalk.Active && !boots.WallWalk.Drifting) || MagneticBoots.NeedsFootAnchors(__instance.Character)) return true;
+            if (boots.WallWalk.Drifting) { boots.WallWalk.DriftPose(__instance); return false; }
+            // Position/step/lean properties select their parameter set through swimming.
+            // The outer animation uses the swimming branch only to bypass world-up locomotion.
+            bool swimming = __instance.swimming;
+            __instance.swimming = false;
+            try { boots.WallWalk.Pose(__instance); }
+            finally { __instance.swimming = swimming; }
             return false;
+        }
+        private static bool WallFlip(HumanoidAnimController __instance)
+        {
+            var boots = MagneticBoots.Get(__instance.Character);
+            if (boots?.WallWalk.Drifting == true) return false;
+            if (boots?.WallWalk.Active != true || MagneticBoots.NeedsFootAnchors(__instance.Character)) return true;
+            boots.WallWalk.UpdateFacing(__instance);
+            if (__instance.TargetDir != __instance.Direction) SurfaceMotion.Flip(__instance, boots.WallWalk.PoseFrame);
+            return false;
+        }
+        private static void BeforePhysics(Ragdoll __instance)
+        {
+            if (__instance is HumanoidAnimController human)
+                MagneticBoots.Get(human.Character)?.WallWalk.BeforePhysics(human);
+        }
+        private static void AfterPhysics(Ragdoll __instance)
+        {
+            if (__instance is HumanoidAnimController human)
+                MagneticBoots.Get(human.Character)?.WallWalk.AfterPhysics(human);
         }
     }
 }

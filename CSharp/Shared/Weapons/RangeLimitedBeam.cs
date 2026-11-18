@@ -39,6 +39,7 @@ namespace AIC.Components
             && limb.body?.Enabled == true && !limb.character.Removed && limb.character != shooter;
         private bool Wall(Fixture f)
         {
+            if (GeneratedBarrier.Passes(f, traceWorldEnd - traceWorldStart)) return false;
             if ((f.CollisionCategories & HitscanCategories) == 0 || f.CollidesWith == Category.None) return false;
             object data = f.Body.UserData;
             if (data is Structure s) return s.Submarine == traceSpace;

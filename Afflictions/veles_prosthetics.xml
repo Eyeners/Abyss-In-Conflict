@@ -1,0 +1,5 @@
+<Afflictions>
+  <Affliction identifier="aic_prosthetic_emp_offline" name="义体电磁瘫痪" description="电磁冲击暂时中断义体控制。" type="none" limbspecific="true" maxstrength="30" showiconthreshold="0.1" showinhealthscannerthreshold="0.1" affectmachines="true">
+    <Effect minstrength="0" maxstrength="30" strengthchange="-1" />
+  </Affliction>
+</Afflictions>

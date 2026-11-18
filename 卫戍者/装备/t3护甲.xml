@@ -1,6 +1,9 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Items>
-  <Item name="壁垒实验型动力装甲" identifier="aic_wardens_bastion_experimental_powerarmor" category="Equipment,Diving" subcategory="卫戍者护甲" tags="mobilecontainer,armor,clothing,diving,deepdiving,divinggear_wearableindoors,human,aic_wardens_armor,aic_fearless" scale="0.167" fireproof="true" damagedbyprojectiles="true" indestructible="true" allowasextracargo="true" allowdroppingonswapwith="diving" impactsoundtag="impact_metal_heavy" botpriority="5" cargocontaineridentifier="metalcrate" description="地球防卫部队在后感染时期研发的实验型动力装甲，表层由超导物质层和护盾电容串联成迈斯纳护盾发生器，可防护金属实弹、荷电粒子、等离子团等各种带电攻击，其自身的材质和装甲则保障了对于激光等武器的防护能力。">
+  <Item name="壁垒实验型动力装甲" identifier="aic_wardens_bastion_experimental_powerarmor" category="Equipment,Diving" subcategory="卫戍者护甲" tags="mobilecontainer,armor,clothing,diving,deepdiving,divinggear_wearableindoors,human,aic_wardens_armor,aic_fearless,aic_faction_gdf" scale="0.167" fireproof="true" damagedbyprojectiles="true" indestructible="true" allowasextracargo="true" allowdroppingonswapwith="diving" impactsoundtag="impact_metal_heavy" botpriority="5" cargocontaineridentifier="metalcrate" description="地球防卫部队在后感染时期研发的实验型动力装甲，表层由超导物质层和护盾电容串联成迈斯纳护盾发生器，可防护金属实弹、荷电粒子、等离子团等各种带电攻击，其自身的材质和装甲则保障了对于激光等武器的防护能力。">
+    <ArmorJump heightmultiplier="0.8" walkspeedmultiplier="0.8" runspeedmultiplier="0.8" />
+    <LandingProtection />
+
     <PreferredContainer primary="divingsuitcontainer,divingsuitlocker,steelcabinet" />
     <AICShield enabledtag="aic_bastion_shield_on" batteryslot="2" burnweight="2" drainmultiplier="1" feedback="bastion" />
     <Fabricate suitablefabricators="fabricator" requiredtime="60">
@@ -17,6 +20,7 @@
     <ContainedSprite name="Bastion Experimental Power Armor In Diving Locker" allowedcontainertags="divingsuitcontainervertical,divingsuitcontainerwindow" texture="%ModDir%/卫戍者/贴图/壁垒总图.png" sourcerect="1958,424,238,652" depth="0.55" origin="-0.12,-0.117" />
     <Body width="611" height="740" density="20" />
     <ScalingWearable slots="OuterClothes" ScaleMultiplier="1.2" msg="ItemMsgEquipSelect" displaycontainedstatus="true" canbepicked="true" pickkey="Select">
+      <StatusEffect type="OnWearing" target="Character" HideFace="true" setvalue="true" disabledeltatime="true" />
       <sprite name="Bastion Experimental Helmet" texture="%ModDir%/卫戍者/贴图/壁垒总图.png" limb="Head" inheritlimbdepth="true" inheritscale="true" ignoretexturescale="true" ignorelimbscale="true" ignoreragdollscale="false" scale="0.36" hidelimb="true" sourcerect="1508,121,173,167" origin="0.5,0.55" depthlimb="LeftHand" canbehiddenbyotherwearables="false" hideotherwearables="true">
         <LightComponent LightColor="220,220,220,120" range="5000" castshadows="false" powerconsumption="infinity" IsOn="true" flicker="0.1" flickerspeed="0.5" pulsefrequency="0.1" pulseamount="0.1" />
       </sprite>
@@ -39,7 +43,7 @@
       <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="bitewounds,lacerations,blunttrauma" damagemultiplier="0.08" damagesound="LimbArmor" deflectprojectiles="true" penetrationmultiplier="0.3" penetrationoffset="-0.2" />
       <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="explosiondamage" damagemultiplier="0.15" damagesound="LimbArmor" deflectprojectiles="true" penetrationmultiplier="0.2" />
       <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="bleeding" damagemultiplier="0.08" damagesound="LimbArmor" />
-      <damagemodifier armorsector="0.0,360.0" afflictiontypes="burn" damagemultiplier="0.2" deflectprojectiles="true" penetrationmultiplier="0.4" penetrationoffset="-0.05" />
+      <damagemodifier armorsector="0.0,360.0" afflictiontypes="burn" damagemultiplier="0.1" deflectprojectiles="true" penetrationmultiplier="0.4" penetrationoffset="-0.1" />
       <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="aic_heat_buildup" damagemultiplier="0.1" />
       <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="acidburn" damagemultiplier="0.2" />
       <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="radiationsickness" damagemultiplier="0.08" />

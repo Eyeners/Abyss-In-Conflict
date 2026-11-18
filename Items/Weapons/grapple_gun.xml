@@ -3,7 +3,7 @@
   <Item name="钩锁枪（测试）" identifier="aic_grapple_gun" health="100" category="Weapon" tags="smallitem,weapon,gun,mountableweapon" scale="0.16" impactsoundtag="impact_metal_light" damagedbyexplosions="false" damagedbyprojectiles="false" damagedbyrepairtools="false" damagedbymeleeweapons="false">
     <Sprite texture="%ModDir%/Items/Weapons/牵引光束.png" sourcerect="0,0,600,280" depth="0.55" origin="0.5,0.5" />
     <Body width="190" height="42" density="25" />
-    <GrappleForceControl gravitymultiplier="1" drawhudwhenequipped="true" />
+    <GrappleForceControl gravitymultiplier="1" winchmode="true" drawhudwhenequipped="true" />
     <CustomInterface canbeselected="false" drawhudwhenequipped="true" allowuioverlap="true">
       <GuiFrame relativesize="0.20,0.07" anchor="CenterRight" pivot="CenterRight" relativeoffset="-0.02,0.22" style="ItemUI" />
       <TickBox text="收放绳模式（W/S）" targetitemcomponent="GrappleForceControl" propertyname="WinchMode" continuoussignal="false" getvalueinterval="0.1" />

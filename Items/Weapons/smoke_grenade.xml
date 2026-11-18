@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item name="烟雾弹" identifier="aic_smoke_grenade" category="Weapon" subcategory="Abyss In Conflict" health="100" maxstacksize="16" maxstacksizecharacterinventory="8" cargocontaineridentifier="explosivecrate" tags="smallitem,weapon,demolitionsexpert,handgrenade,grenade,aic_item,aic_suspicious_when_armed,aic_nonlethal_suspicious" scale="0.28" impactsoundtag="impact_metal_heavy" description="拔销后约2秒释放灰黑色悬浮烟雾，持续15秒，遮断NPC视觉。已索敌的敌人会向最后目击点短暂压制并搜索。烟雾只能被声波武器提前驱散。">
+    <InventoryIcon texture="%ModDir%/Items/Equipment/smoke_grenade.png" sourcerect="0,0,128,128" origin="0.5,0.5" />
+    <Sprite texture="%ModDir%/Items/Equipment/smoke_grenade.png" sourcerect="0,0,128,128" depth="0.55" origin="0.5,0.5" />
+    <Body radius="45" density="30" friction="0.7" />
+    <Throwable characterusable="false" slots="Any,RightHand,LeftHand" throwforce="4" aimpos="35,-10" msg="ItemMsgPickUpSelect">
+      <StatusEffect type="OnBroken" target="This">
+        <SpawnItem identifier="aic_smoke_emitter" count="12" aimspread="360" impulse="30" rotationtype="Collider" rotation="0" />
+        <Remove />
+      </StatusEffect>
+      <StatusEffect type="OnUse" target="This" condition="0" setvalue="true" comparison="OR">
+        <Conditional hastag="detonator" targetcontainer="true" />
+        <Conditional hastag="railgunammo" targetcontainer="true" />
+        <Conditional hastag="depthchargeammo" targetcontainer="true" />
+      </StatusEffect>
+      <StatusEffect type="OnSecondaryUse" target="This" disabledeltatime="true" checkconditionalalways="true">
+        <Conditional isactive="false" targetitemcomponent="ItemComponent" />
+        <Use />
+      </StatusEffect>
+    </Throwable>
+    <ItemComponent isactive="false" characterusable="true">
+      <StatusEffect type="OnUse" target="This" isactive="true" dontcleanup="true" comparison="AND" condition="-1">
+        <Conditional hastag="neq detonator" targetcontainer="true" />
+        <Conditional hastag="neq railgunammo" targetcontainer="true" />
+        <Conditional hastag="neq depthchargeammo" targetcontainer="true" />
+        <Conditional isactive="false" targetitemcomponent="ItemComponent" />
+        <ParticleEmitter particle="grenadepin" emitinterval="10" particleamount="1" anglemin="70" anglemax="100" velocitymin="100" velocitymax="200" copyentityangle="true" scalemin="0.5" scalemax="0.5" />
+        <ParticleEmitter particle="grenadelever" emitinterval="10" particleamount="1" anglemin="120" anglemax="210" velocitymin="100" velocitymax="200" copyentityangle="true" scalemin="0.5" scalemax="0.5" />
+        <Sound file="Content/Items/Weapons/pinpull.ogg" type="OnUse" range="720" />
+      </StatusEffect>
+      <StatusEffect type="OnActive" target="This" condition="-50" />
+    </ItemComponent>
+  </Item>
+
+  <Item name="悬浮烟雾" identifier="aic_smoke_emitter" category="Misc" scale="1" health="15" fireproof="true" showhealthbar="false" shownameinhealthbar="false" tags="gas,aic_cloud_shot_passthrough,aic_suspicious,aic_nonlethal_suspicious" sonarsize="0" hideinmenus="true" noninteractable="true" damagedbyexplosions="false" damagedbyprojectiles="false" damagedbymeleeweapons="false" damagedbyrepairtools="false">
+    <Sprite texture="Content/Items/Weapons/weapons_new.png" sourcerect="0,0,2,2" color="0,0,0,0" depth="0.1" origin="0.5,0.5" />
+    <Body radius="50" density="15" gravityscale="0" lineardamping="1.5" />
+    <SmokeObscurant radius="140" />
+    <ItemComponent>
+      <StatusEffect type="Always" target="This" condition="-1" />
+      <StatusEffect type="Always" target="This">
+        <Conditional condition="gt 1.4" />
+        <ParticleEmitter particle="aic_obscuring_smoke" particlespersecond="3" scalemin="2.5" scalemax="3.3" anglemin="0" anglemax="360" velocitymin="0" velocitymax="15" />
+        <ParticleEmitter particle="aic_obscuring_smoke_swirl" particlespersecond="1" scalemin="0.7" scalemax="0.95" anglemin="0" anglemax="360" velocitymin="0" velocitymax="12" />
+      </StatusEffect>
+      <StatusEffect type="OnBroken" target="This"><Remove /></StatusEffect>
+    </ItemComponent>
+  </Item>
+</Items>

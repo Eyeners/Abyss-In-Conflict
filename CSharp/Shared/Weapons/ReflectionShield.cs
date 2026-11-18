@@ -15,7 +15,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace AIC.Components
 {
-    internal sealed class ReflectionShield : ItemComponent, IServerSerializable, IClientSerializable
+    internal sealed partial class ReflectionShield : ItemComponent, IServerSerializable, IClientSerializable
     {
         [Serialize(20f, IsPropertySaveable.No)] public float EnergyPerShot { get; set; }
         internal static readonly List<ReflectionShield> Shields = new();
@@ -29,7 +29,7 @@ namespace AIC.Components
         private Holdable Holdable => Item.GetComponent<Holdable>();
         private PhysicsBody ShieldBody => Holdable?.Body ?? Item.body;
 
-        private Character Holder
+        internal Character Holder
         {
             get
             {
@@ -132,7 +132,7 @@ namespace AIC.Components
             return false;
         }
         protected override void RemoveComponentSpecific()
-        { Shields.Remove(this); base.RemoveComponentSpecific(); }
+        { ShieldFormation.Removed(this); Shields.Remove(this); base.RemoveComponentSpecific(); }
 #if SERVER
         public void ServerEventRead(IReadMessage msg, Client client) { }
         public void ServerEventWrite(IWriteMessage msg, Client client, NetEntityEvent.IData extraData = null)
@@ -140,6 +140,7 @@ namespace AIC.Components
             msg.WriteUInt16(impactSequence); msg.WriteUInt16(impactSub?.ID ?? 0);
             msg.WriteSingle(impactPoint.X); msg.WriteSingle(impactPoint.Y);
             msg.WriteSingle(impactNormal.X); msg.WriteSingle(impactNormal.Y);
+            ShieldFormation.Write(this, msg);
         }
 #endif
 #if CLIENT
@@ -177,6 +178,7 @@ namespace AIC.Components
             impactSequence = msg.ReadUInt16(); impactSub = Entity.FindEntityByID(msg.ReadUInt16()) as Submarine;
             impactPoint = new Vector2(msg.ReadSingle(), msg.ReadSingle());
             impactNormal = new Vector2(msg.ReadSingle(), msg.ReadSingle());
+            ShieldFormation.Read(this, msg);
             if (impactSequence != previous) AddImpact();
         }
 #endif
@@ -188,6 +190,10 @@ namespace AIC.Components
         public void Initialize()
         {
             harmony = new Harmony("aic.reflection.shield");
+            ReflectionShield.PatchGrip(harmony);
+            ReflectionShield.PatchMelee(harmony);
+            ReflectionShield.PatchPusher(harmony);
+            ShieldFormation.Patch(harmony);
             harmony.Patch(AccessTools.Method(typeof(Projectile), "DoHitscan"),
                 prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(ReflectionShield.BeginRay)) { priority = Priority.First },
                 finalizer: new HarmonyMethod(typeof(ReflectionShield), nameof(ReflectionShield.EndRay)));
@@ -196,6 +202,6 @@ namespace AIC.Components
         }
         public void PreInitPatching() { }
         public void OnLoadCompleted() { }
-        public void Dispose() { harmony?.UnpatchSelf(); ReflectionShield.Clear(); }
+        public void Dispose() { ShieldFormation.Clear(); harmony?.UnpatchSelf(); ReflectionShield.Clear(); }
     }
 }

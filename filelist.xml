@@ -1,10 +1,17 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <contentpackage name="Abyss In Conflict" modversion="0.1.35" corepackage="False" steamworkshopid="3724647577" gameversion="1.15.24.0">
   <Character file="%ModDir%/Characters/MechanicalHumanoid/MechanicalHumanoid.xml" />
+  <Item file="%ModDir%/Items/veles_prosthetics.xml" />
+  <Item file="%ModDir%/Items/barrier_generator.xml" />
+  <Item file="%ModDir%/Items/Environment/sandbag_cover.xml" />
+  <Item file="%ModDir%/Items/Equipment/aps_test_armor.xml" />
+  <Afflictions file="%ModDir%/Afflictions/veles_prosthetics.xml" />
   <Talents file="%ModDir%/Talents/CombatTalents.xml" />
   <Item file="%ModDir%/Items/items_common.xml" />
   <Item file="%ModDir%/Items/fusion_battery.xml" />
   <Item file="%ModDir%/Items/Equipment/evasion_cloak.xml" />
+  <Item file="%ModDir%/Items/Equipment/anonymous_id.xml" />
+  <Item file="%ModDir%/Items/Weapons/smoke_grenade.xml" />
   <Item file="%ModDir%/Items/active_backpacks.xml" />
   <Item file="%ModDir%/Items/hover_bike.xml" />
   <Item file="%ModDir%/Items/hover_jetpack.xml" />
@@ -113,4 +120,5 @@
   <Item file="%ModDir%/Items/magnetic_chain_pack.xml" />
   <Item file="%ModDir%/Items/reflection_shield.xml" />
   <Item file="%ModDir%/Items/chronon_pack.xml" />
+  <Item file="%ModDir%/Items/vortex_shield_pack.xml" />
 </contentpackage>

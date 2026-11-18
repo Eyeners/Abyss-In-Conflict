@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Items>
-  <Item name="时元背包" identifier="aic_chronon_pack" category="Equipment" tags="mediumitem,backpack" scale="0.23" maxstacksize="1" fireproof="true" description="双击 A/D 向左右闪避6米，冷却1.5秒。Q展开半径3米的时间凝滞区域，边界截留来袭射弹，3秒后碎裂并恢复射弹。勾选时间凝滞后，按住Q在鼠标处预览，松开冻结半径3米内其他单位3秒，并截留射弹。">
+  <Item name="时元背包" identifier="aic_chronon_pack" category="Equipment" tags="mediumitem,backpack" scale="0.23" maxstacksize="1" health="100" damagedbyprojectiles="true" damagedbyexplosions="true" fireproof="true" description="双击 A/D 向左右闪避6米，冷却1.5秒。长按Y选择时间护盾或时间凝滞，Q释放；凝滞可按住Q预览并松开施放。安装漂移者模块后解锁零状态：再次按Q关闭。三个时间领域半径均为3米。耐久100，受损有5%概率误触发当前时元技能；首次低于10%耐久发生小型爆炸，将穿戴者冻结在失衡姿态，需他人脱下背包解除。时元闪避同时保护背包免受该发射弹命中。">
     <InventoryIcon texture="%ModDir%/Items/时元背包.png" sourcerect="0,0,265,354" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/Items/时元背包.png" sourcerect="0,0,265,354" origin="0.5,0.5" depth="0.6" />
     <Body width="240" height="330" density="15" />
@@ -9,11 +9,30 @@
     </Wearable>
     <Holdable slots="RightHand+LeftHand,Any" holdpos="0,-70" handle1="-5,0" handle2="10,-20" msg="ItemMsgPickUpSelect" />
     <ChrononPack />
-    <ChrononStasis radius="3" duration="3" />
-    <CustomInterface canbeselected="false" drawhudwhenequipped="true" allowuioverlap="true">
-      <GuiFrame relativesize="0.18,0.07" anchor="CenterRight" pivot="CenterRight" relativeoffset="-0.02,0.22" style="ItemUI" />
-      <TickBox text="时间凝滞" targetitemcomponent="ChrononStasis" propertyname="FreezeMode" continuoussignal="false" getvalueinterval="0.1" />
-    </CustomInterface>
+    <ChrononFailure misfirechance="0.05" />
+    <ChrononStasis radius="3" duration="3" drawhudwhenequipped="true" />
+    <ItemContainer capacity="1" maxstacksize="1" hideitems="true" canbeselected="true" drawinventory="true">
+      <Containable items="aic_drifter_module" />
+      <SlotIcon slotindex="0" texture="%ModDir%/Items/drifter_module.png" sourcerect="0,0,512,512" origin="0.5,0.5" />
+    </ItemContainer>
+  </Item>
+  <Item name="漂移者模块" identifier="aic_drifter_module" category="Equipment" tags="smallitem,aic_drifter_module" maxstacksize="1" scale="0.1" description="安装于时元背包，解锁零状态（Time Zero）。随身时间领域冻结其他单位，并凝固进入领域及领域内发射的射弹（包括自身射击），离开领域或关闭后恢复。计量60，开启每秒消耗2；关闭1秒后每秒恢复1；耗尽后每秒恢复1.5，回满前无法开启。">
+    <InventoryIcon texture="%ModDir%/Items/drifter_module.png" sourcerect="0,0,512,512" origin="0.5,0.5" />
+    <Sprite texture="%ModDir%/Items/drifter_module.png" sourcerect="0,0,512,512" origin="0.5,0.5" depth="0.55" />
+    <Body width="150" height="100" density="15" />
+    <Holdable slots="Any,RightHand,LeftHand" holdpos="0,0" handle1="0,0" msg="ItemMsgPickUpSelect" />
+    <DrifterModule />
+  </Item>
+  <Item identifier="aic_chronon_failure_blast" name="时元背包故障爆点" category="Misc" hideinmenus="true" noninteractable="true" sonarsize="0">
+    <Sprite texture="Content/Items/Weapons/weapons_new.png" sourcerect="0,0,1,1" color="255,255,255,0" />
+    <ItemComponent>
+      <StatusEffect type="OnSpawn" target="This">
+        <Explosion range="90" force="0" structuredamage="0" itemdamage="0" camerashake="12" flames="false" smoke="false" sparks="false" underwaterbubble="false" shockwave="true" flash="true" debris="false">
+          <Affliction identifier="explosiondamage" strength="5" />
+        </Explosion>
+      </StatusEffect>
+      <StatusEffect type="OnSpawn" target="This" delay="0.1"><Remove /></StatusEffect>
+    </ItemComponent>
   </Item>
 </Items>
 

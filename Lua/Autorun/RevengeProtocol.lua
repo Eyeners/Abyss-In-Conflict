@@ -10,6 +10,7 @@ local MELEE_USE_DISTANCE_SQUARED = 150 * 150
 local MELEE_HAND_PHASE = 0.9
 
 local pendingTransformations = {}
+local pendingSeveredConversions = {}
 local protocolUnits = {}
 local meleeStates = {}
 
@@ -148,6 +149,47 @@ local function GetProtocolStrength(character)
     return character.CharacterHealth.GetAfflictionStrengthByIdentifier(PROTOCOL_AFFLICTION, true) or 0
 end
 
+local function HasSeveredLimb(character)
+    if character == nil or character.AnimController == nil then
+        return false
+    end
+
+    for limb in character.AnimController.Limbs do
+        if limb.IsSevered then
+            return true
+        end
+    end
+    for joint in character.AnimController.LimbJoints do
+        if joint.IsSevered then
+            return true
+        end
+    end
+    return false
+end
+
+local function QueueSeveredProtocolUnit(character, affliction)
+    print("[AIC RevengeProtocol] queued severed conversion")
+    pendingSeveredConversions[#pendingSeveredConversions + 1] = {
+        character = character,
+        affliction = affliction,
+        expiresAt = Timer.GetTime() + 2
+    }
+end
+
+local function ProcessSeveredProtocolUnits()
+    local now = Timer.GetTime()
+    for index = #pendingSeveredConversions, 1, -1 do
+        local entry = pendingSeveredConversions[index]
+        if entry.expiresAt <= now or entry.character == nil or entry.character.Removed then
+            table.remove(pendingSeveredConversions, index)
+        elseif entry.affliction ~= nil then
+            table.remove(pendingSeveredConversions, index)
+            print("[AIC RevengeProtocol] converting queued severed character")
+            entry.character.TurnIntoHusk(entry.affliction, false)
+        end
+    end
+end
+
 Hook.Add("character.death", "AIC.RevengeProtocol.RecordTeam", function(character)
     if character == nil then
         return
@@ -161,13 +203,28 @@ Hook.Add("character.death", "AIC.RevengeProtocol.RecordTeam", function(character
     local now = Timer.GetTime()
     RemoveExpired(now)
 
-    pendingTransformations[#pendingTransformations + 1] = {
+    local transformation = {
         team = character.TeamID,
         x = character.WorldPosition.X,
         y = character.WorldPosition.Y,
         expiresAt = now + PENDING_LIFETIME
     }
+    pendingTransformations[#pendingTransformations + 1] = transformation
+    if HasSeveredLimb(character) then
+        QueueSeveredProtocolUnit(character, AfflictionPrefab.Prefabs[PROTOCOL_AFFLICTION])
+    end
 end)
+
+Hook.Patch(
+    "AIC.RevengeProtocol.ProcessSevered",
+    "Barotrauma.Character",
+    "UpdateAll",
+    { "System.Single", "Barotrauma.Camera" },
+    function()
+        ProcessSeveredProtocolUnits()
+    end,
+    Hook.HookMethodType.After
+)
 
 Hook.Add("character.created", "AIC.RevengeProtocol.RestoreTeam", function(character)
     local isProtocolUnit = IsProtocolUnit(character)

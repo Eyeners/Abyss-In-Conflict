@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item name="屏障发生器" identifier="aic_barrier_generator" canflipx="true" canspriteflipx="true" category="Equipment" tags="aic_barrier_generator" scale="0.3" health="200" damagedbyprojectiles="true" damagedbyexplosions="true" damagedbymeleeweapons="true" description="向前方展开弧形屏障。护盾容量3000，停火1秒后每秒回复100；破盾后过载10秒再开始恢复。本体200耐久，不会自行修复。">
+    <Sprite texture="%ModDir%/Items/屏障发生器.png" sourcerect="0,0,333,350" origin="0.5,0.5" />
+    <BrokenSprite texture="%ModDir%/Items/屏障发生器（损坏）.png" sourcerect="0,0,304,350" origin="0.5,0.5" maxcondition="0" />
+    <Body width="280" height="330" density="100" gravityscale="0" />
+    <Powered powerconsumption="0" vulnerabletoemp="true" />
+    <Repairable canbeselected="true" selectkey="Action" hudpriority="10" header="mechanicalrepairsheader" deteriorationspeed="0" repairthreshold="100" fixdurationhighskill="5" fixdurationlowskill="25" msg="ItemMsgRepairWrench">
+      <GuiFrame relativesize="0.2,0.16" minsize="400,200" maxsize="480,280" anchor="Center" relativeoffset="0,0.27" style="ItemUI" />
+      <RequiredSkill identifier="mechanical" level="30" />
+      <RequiredItem items="wrench" type="Equipped" />
+    </Repairable>
+    <BarrierGenerator>
+      <StatusEffect type="OnDamaged" target="This">
+        <ParticleEmitter particle="electricshock" particleamount="3" scalemin="0.025" scalemax="0.045" velocitymin="10" velocitymax="35" anglemin="0" anglemax="360" usetracerpoints="false" />
+      </StatusEffect>
+    </BarrierGenerator>
+    <CustomInterface canbeselected="true" selectkey="Select" msg="ItemMsgInteractSelect" allowuioverlap="true">
+      <GuiFrame relativesize="0.12,0.06" minsize="160,60" anchor="Center" style="ItemUI" />
+      <TickBox text="开关" targetitemcomponent="BarrierGenerator" propertyname="ShieldEnabled" continuoussignal="false" getvalueinterval="0.1" />
+    </CustomInterface>
+  </Item>
+
+  <Item name="发生器屏障" identifier="aic_generated_barrier" canflipx="true" canspriteflipx="true" showhealthbar="true" shownameinhealthbar="false" category="Equipment" hideinmenus="true" tags="aic_generated_barrier" scale="0.3" health="3000" damagedbyprojectiles="true" damagedbyexplosions="true" damagedbymeleeweapons="true">
+    <Sprite texture="%ModDir%/卫戍者/贴图/GDF_Foehn_ChargeShield.png" sourcerect="0,0,288,836" origin="0.5,0.5" color="40,160,255,255" />
+    <Body width="1" height="1" density="1" gravityscale="0" />
+    <GeneratedBarrier>
+      <StatusEffect type="OnDamaged" target="This">
+        <Sound file="%ModDir%/卫戍者/音效/Armor.ogg" range="2000" />
+      </StatusEffect>
+      <StatusEffect type="OnBroken" target="This">
+        <Sound file="%ModDir%/卫戍者/音效/ArmorBreak.ogg" range="2000" />
+      </StatusEffect>
+    </GeneratedBarrier>
+  </Item>
+</Items>

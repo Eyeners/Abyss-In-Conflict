@@ -16,6 +16,8 @@ namespace AIC.Components
         [Serialize("", IsPropertySaveable.No)] public string ProjectileIdentifier { get; set; }
         [Serialize("", IsPropertySaveable.No)] public string AlternateProjectile { get; set; }
         [Serialize("", IsPropertySaveable.No)] public string AlternateAttachmentTag { get; set; }
+        [Serialize(0, IsPropertySaveable.No)] public int BatterySlot { get; set; }
+        private float shotReload;
 #if CLIENT
         private static readonly Action<RangedWeapon, float> SetReloadTimer =
             AccessTools.MethodDelegate<Action<RangedWeapon, float>>(AccessTools.PropertySetter(typeof(RangedWeapon), "ReloadTimer"));
@@ -24,35 +26,54 @@ namespace AIC.Components
         public override bool Use(float dt, Character character = null)
         {
             if (GameMain.NetworkMember?.IsClient == true || character == null || character.Removed || Entity.Spawner == null) return false;
+            var inventory = Item.OwnInventory;
+            if (inventory == null) return false;
+            PrismOverchargeModule overcharge = null;
+            foreach (var attachment in inventory.AllItems)
+                if (!attachment.Removed && attachment.GetComponent<PrismOverchargeModule>() is { } module) { overcharge = module; break; }
             string projectileId = ProjectileIdentifier;
-            if (!string.IsNullOrEmpty(AlternateAttachmentTag) && Item.OwnInventory != null)
-                foreach (var attachment in Item.OwnInventory.AllItems)
+            if (overcharge != null) projectileId = overcharge.ProjectileIdentifier;
+            else if (!string.IsNullOrEmpty(AlternateAttachmentTag))
+                foreach (var attachment in inventory.AllItems)
                     if (attachment.HasTag(AlternateAttachmentTag.ToIdentifier())) { projectileId = AlternateProjectile; break; }
             var prefab = ItemPrefab.Find(null, projectileId.ToIdentifier());
-            if (prefab == null || Item.OwnInventory == null) return false;
-            Item battery = null;
-            foreach (var cell in Item.OwnInventory.AllItems)
-                if (!cell.Removed && cell.HasTag("mobilebattery".ToIdentifier()) && cell.Condition >= Math.Max(0, BatteryCost)) { battery = cell; break; }
-            if (battery == null || !base.Use(dt, character)) return false;
-            battery.Condition = Math.Max(0, battery.Condition - Math.Max(0, BatteryCost));
+            if (prefab == null) return false;
+            var battery = inventory.GetItemAt(BatterySlot);
+            if (battery == null || battery.Removed || !battery.HasTag("mobilebattery".ToIdentifier())) return false;
+            float energy = EnergyToSpend(battery.Condition, BatteryCost, overcharge != null);
+            if (energy < 0) return false;
+            // Let native reload/skill/quality processing see the installed penalty,
+            // without permanently changing the serialized weapon's base reload.
+            float originalReload = Reload;
+            bool fired;
+            try { Reload = originalReload + Math.Max(0, overcharge?.ReloadPenalty ?? 0); fired = base.Use(dt, character); }
+            finally { Reload = originalReload; }
+            if (!fired) return false;
+            shotReload = ReloadTimer;
+            battery.Condition = overcharge != null ? 0 : Math.Max(0, battery.Condition - energy);
             var sub = Item.Submarine;
             var muzzle = Item.SimPosition + TransformedBarrelPos;
             var aimSource = character.AnimController.AimSourceSimPos;
             float angle = Item.body.Rotation + (Item.body.Dir < 0 ? MathHelper.Pi : 0);
             float multiplier = (1 + Item.GetQualityModifier(Quality.StatType.FirepowerMultiplier)
                 + character.GetStatValue(StatTypes.RangedAttackMultiplier)) * WeaponDamageModifier;
+            // XML overcharge coefficients are per absolute energy point. Capture
+            // now: swapping/recharging the cell before spawn cannot alter this shot.
+            if (overcharge != null) multiplier *= energy;
             var ignored = new List<Body>();
             foreach (var limb in character.AnimController.Limbs)
                 if (limb.body != null && !limb.IsSevered) ignored.Add(limb.body.FarseerBody);
             var session = GameMain.GameSession;
+            var trackShot = InvisibleKiller.DeferProjectile();
             Entity.Spawner.AddItemToSpawnQueue(prefab, FarseerPhysics.ConvertUnits.ToDisplayUnits(muzzle), sub, onSpawned: spawned =>
             {
-                if (spawned.Removed) return;
+                if (spawned.Removed) { trackShot?.Invoke(null); return; }
                 if (GameMain.GameSession != session || Item.Removed || character.Removed || sub?.Removed == true)
-                { Entity.Spawner.AddItemToRemoveQueue(spawned); return; }
+                { trackShot?.Invoke(null); Entity.Spawner.AddItemToRemoveQueue(spawned); return; }
                 var projectile = spawned.GetComponent<Projectile>();
                 projectile.Launcher = Item;
                 projectile.Attacker = character;
+                trackShot?.Invoke(projectile);
                 projectile.Shoot(character, aimSource, muzzle, angle, ignored, true, multiplier, 0);
             });
 #if SERVER
@@ -60,13 +81,27 @@ namespace AIC.Components
 #endif
             return true;
         }
+        internal static float EnergyToSpend(float remaining, float cost, bool overcharge)
+        {
+            if (!float.IsFinite(remaining) || remaining <= 0) return -1;
+            if (overcharge) return remaining;
+            cost = Math.Max(0, cost);
+            return remaining >= cost ? cost : -1;
+        }
 #if CLIENT
         public void ClientEventRead(IReadMessage msg, float sendingTime)
-        { PlaySound(ActionType.OnUse); SetReloadTimer(this, Reload); IsActive = true; }
+        { PlaySound(ActionType.OnUse); SetReloadTimer(this, Math.Max(0, msg.ReadSingle())); IsActive = true; }
 #endif
 #if SERVER
-        public void ServerEventWrite(IWriteMessage msg, Client client, NetEntityEvent.IData extraData = null) { }
+        public void ServerEventWrite(IWriteMessage msg, Client client, NetEntityEvent.IData extraData = null) => msg.WriteSingle(shotReload);
 #endif
+    }
+
+    internal sealed class PrismOverchargeModule : ItemComponent
+    {
+        [Serialize(0.5f, IsPropertySaveable.No)] public float ReloadPenalty { get; set; }
+        [Serialize("aic_prism_overcharge", IsPropertySaveable.No)] public string ProjectileIdentifier { get; set; }
+        public PrismOverchargeModule(Item item, ContentXElement element) : base(item, element) { }
     }
 
     internal sealed class PrismSplit : ItemComponent
@@ -99,7 +134,7 @@ namespace AIC.Components
                 foreach (var container in launcher.GetComponents<ItemContainer>())
                     foreach (var attachment in container.Inventory.AllItems)
                         if (attachment.HasTag("aic_prism_focus".ToIdentifier())) focused = true;
-            float multiplier = source.Attack?.DamageMultiplier ?? 1;
+            float multiplier = InvisibleKiller.BaseShotMultiplier(source.Attack);
             var sub = Item.Submarine;
             Vector2 point = Item.Position;
             var session = GameMain.GameSession;
@@ -132,14 +167,16 @@ namespace AIC.Components
                     direction = PrismGeometry.Branch(incoming, normal, surface, i, count, Rand.Range(0f, 1f), SurfaceSpread, SurfaceAngleLimit);
                 float heading = (float)Math.Atan2(direction.Y, direction.X);
                 Vector2 position = point + (surface ? normal : direction) * 2;
+                var trackBranch = InvisibleKiller.DeferProjectile(source);
                 Entity.Spawner.AddItemToSpawnQueue(prefab, position, sub, onSpawned: spawned =>
                 {
-                    if (spawned.Removed) return;
+                    if (spawned.Removed) { trackBranch?.Invoke(null); return; }
                     if (GameMain.GameSession != session || sub?.Removed == true)
-                    { Entity.Spawner.AddItemToRemoveQueue(spawned); return; }
+                    { trackBranch?.Invoke(null); Entity.Spawner.AddItemToRemoveQueue(spawned); return; }
                     var projectile = spawned.GetComponent<Projectile>();
                     projectile.Launcher = launcher?.Removed == false ? launcher : null;
                     projectile.Attacker = user?.Removed == false ? user : null;
+                    trackBranch?.Invoke(projectile);
                     projectile.Shoot(projectile.Attacker, spawned.SimPosition, spawned.SimPosition, heading, ignored, true, multiplier, 0);
                 });
             }

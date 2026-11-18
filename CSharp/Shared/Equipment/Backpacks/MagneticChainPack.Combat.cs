@@ -19,14 +19,14 @@ namespace AIC.Components
         private static readonly Identifier GrabReleaseId = "aic_ground_adhesion_release".ToIdentifier();
         private sealed class CombatArm
         {
-            internal byte Phase; // 0 rest, 1 outgoing, 2 returning, 3 holding
+            internal byte Phase; // 0 rest, 1 outgoing, 2 returning, 3 holding, 4 time-frozen outgoing tip
             internal Vector2 Start, End;
             internal Submarine Sub;
             internal double Born;
             internal float Duration, Travel;
             internal bool Powered;
             internal Vector2 Offset => Sub?.Position ?? Vector2.Zero;
-            internal Vector2 Position(float age) => Vector2.Lerp(Start, End, MathHelper.Clamp(age / Math.Max(0.01f, Duration), 0, 1)) + Offset;
+            internal Vector2 Position(float age) => (Phase == 4 ? Start : Vector2.Lerp(Start, End, MathHelper.Clamp(age / Math.Max(0.01f, Duration), 0, 1))) + Offset;
         }
         private readonly CombatArm[] arms = { new(), new(), new() };
         private readonly HashSet<PhysicsBody> grabbedBodies = new();
@@ -67,7 +67,7 @@ namespace AIC.Components
             if (index == 0) { grabOwner = c; aiGrab = c.IsAIControlled; }
             var arm = arms[index];
             Vector2 direction = cursor - c.WorldPosition;
-            if (direction.LengthSquared() < 1) direction = Vector2.UnitX * c.AnimController.Dir;
+            if (direction.LengthSquared() < 1) direction = MovementState.Frame(c).Right * c.AnimController.Dir;
             direction.Normalize();
             arm.Sub = c.Submarine;
             arm.Start = c.WorldPosition - arm.Offset;
@@ -101,6 +101,7 @@ namespace AIC.Components
             if (!CombatValid(c) || !float.IsFinite(cursor.X) || !float.IsFinite(cursor.Y)) return;
             if (kind == 0)
             {
+                if (arms[0].Phase == 4) return;
                 if (Timing.TotalTime < nextGrab || Timing.TotalTime < armDisabledUntil[0]) return;
                 nextGrab = Timing.TotalTime + 0.3;
                 if (arms[0].Phase != 0)
@@ -122,7 +123,7 @@ namespace AIC.Components
         private void UpdateCombat(Character c, float dt)
         {
 #if CLIENT
-            bool q = PlayerInput.KeyDown(Keys.Q);
+            bool q = SkillWheel.QDown(Item, "chain");
             if (c == Character.Controlled && CombatValid(c) && GUI.KeyboardDispatcher.Subscriber == null && !GUI.InputBlockingMenuOpen)
             {
                 void Send(byte kind)
@@ -173,8 +174,14 @@ namespace AIC.Components
             {
                 var arm = arms[i];
                 if (arm.Phase == 0) continue;
+                if (arm.Phase == 4)
+                {
+                    if (ChrononStasis.KeepsAny(arm.Start + arm.Offset)) continue;
+                    arm.Phase = 1; arm.Born = Timing.TotalTime; arm.Travel = 0; Changed();
+                }
                 float age = (float)(Timing.TotalTime - arm.Born);
-                if (arm.Phase == 3) { DragTarget(c, dt); continue; }
+                if (arm.Phase == 3)
+                { if (grabbed == null || !ChrononStasis.KeepsAny(grabbed.WorldPosition)) DragTarget(c, dt); continue; }
                 if (arm.Phase == 2)
                 {
                     if (age >= arm.Duration) { arm.Phase = 0; Changed(); }
@@ -208,6 +215,14 @@ namespace AIC.Components
                             nearest = distance; point = closest; hitLimb = limb;
                         }
                     }
+                }
+                if (ChrononStasis.Boundary(from, to, out var stopped)
+                    && ((hit == null && hitLimb == null) || Vector2.DistanceSquared(from, stopped) <= Vector2.DistanceSquared(from, point)))
+                {
+                    arm.Start = stopped - arm.Offset;
+                    arm.Duration = Math.Max(0.01f, Vector2.Distance(arm.Start, arm.End) / TipSpeed);
+                    arm.Travel = 0; arm.Born = Timing.TotalTime; arm.Phase = 4; Changed();
+                    continue;
                 }
                 if (hit != null || hitLimb != null)
                 {
@@ -377,6 +392,7 @@ namespace AIC.Components
         {
             var arm = arms[index]; point = default;
             if (arm.Phase == 0) return false;
+            if (arm.Phase == 4) { point = arm.Start + (arm.Sub?.DrawPosition ?? Vector2.Zero); return true; }
             if (index == 0 && arm.Phase == 3 && grabbed != null && !grabbed.Removed)
             { point = grabbed.DrawPosition; return true; }
             float age = (float)(Timing.TotalTime - arm.Born);

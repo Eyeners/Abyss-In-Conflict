@@ -48,7 +48,7 @@ namespace AIC.Components
             if (!Authority || pilot != null || cooldown > 0 || !Valid(c) || !c.AllowInput || !c.CanRun
                 || !(c.IsKeyDown(InputType.Run) || c.ForceRun)
                 || !(c.IsKeyDown(InputType.Left) || c.IsKeyDown(InputType.Right))) return;
-            float speed = c.AnimController.Collider.LinearVelocity.X;
+            float speed = MovementState.Along(c, c.AnimController.Collider.LinearVelocity);
             if (Math.Abs(speed) < Math.Max(0.1f, MinimumSpeed)) return;
             pilot = c; direction = Math.Sign(speed);
             remaining = Math.Max(0.1f, Duration);
@@ -87,22 +87,24 @@ namespace AIC.Components
         {
             if (!Sliding) return;
             float blend = MathHelper.Clamp((Math.Max(0.1f, Duration)-remaining)/0.12f, 0, 1);
-            Vector2 root = new Vector2(a.Collider.SimPosition.X, a.FloorY);
+            var frame = MovementState.Frame(a.Character);
+            Vector2 root = Math.Abs(frame.Angle) < 0.01f ? new Vector2(a.Collider.SimPosition.X, a.FloorY)
+                : a.Collider.SimPosition - frame.Up * (a.Collider.Height * 0.5f + a.Collider.Radius);
             foreach (var p in pose)
             {
                 var l = p.Limb;
                 if (l.Removed || l.IsSevered) continue;
-                var target = root + new Vector2(p.Offset.X*direction, p.Offset.Y)*scale;
+                var target = root + frame.World(new Vector2(p.Offset.X*direction, p.Offset.Y))*scale;
                 // Lower the seated body while keeping feet at their existing floor targets.
                 float dropWeight = l.type == LimbType.LeftFoot || l.type == LimbType.RightFoot ? 0
                     : l.type == LimbType.LeftLeg || l.type == LimbType.RightLeg ? 0.25f
                     : l.type == LimbType.LeftThigh || l.type == LimbType.RightThigh ? 0.65f : 1;
-                target.Y -= Math.Max(0, HipDrop)*scale*dropWeight;
+                target -= frame.Up * (Math.Max(0, HipDrop)*scale*dropWeight);
                 l.PullJointWorldAnchorA = l.SimPosition;
                 l.PullJointWorldAnchorB = Vector2.Lerp(l.SimPosition, target, blend);
                 l.PullJointMaxForce = Math.Max(1, l.Mass)*260;
                 l.PullJointEnabled = true;
-                l.body.SmoothRotate(p.Angle*direction, Math.Max(1, l.Mass)*55);
+                l.body.SmoothRotate(frame.Angle + p.Angle*direction, Math.Max(1, l.Mass)*55);
             }
         }
         private void ReleasePose()
@@ -161,14 +163,15 @@ namespace AIC.Components
             if (!Authority) return;
             var body = pilot.AnimController.Collider;
             var velocity = body.LinearVelocity;
-            float speed = velocity.X*direction;
+            var axis = MovementState.Frame(pilot).Right;
+            float speed = Vector2.Dot(velocity, axis)*direction;
             if (speed <= 0) return;
             // Only subtract momentum. A wall/impact can reduce speed without it being replenished.
             float loss = Math.Min(speed, Math.Max(0, Deceleration)*dt);
-            body.LinearVelocity = new Vector2(velocity.X-direction*loss, velocity.Y);
+            body.LinearVelocity = velocity - axis * (direction*loss);
             foreach (var limb in pilot.AnimController.Limbs)
                 if (!limb.Removed && !limb.IsSevered && limb.body != null && limb.body != body)
-                    limb.body.LinearVelocity -= new Vector2(direction*loss, 0);
+                    limb.body.LinearVelocity -= axis * (direction*loss);
         }
         protected override void RemoveComponentSpecific() { Stop(); base.RemoveComponentSpecific(); }
 #if CLIENT

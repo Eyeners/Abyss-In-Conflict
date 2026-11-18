@@ -13,13 +13,53 @@ namespace AIC.Components
     // Resamples the completed scene through a displaced UV mesh. No opaque beam sprite.
     public sealed class SonicRefraction : IAssemblyPlugin
     {
+        private static readonly VertexPositionColorTexture[] vortexMesh = new VertexPositionColorTexture[64 * 12 * 6];
+        private static void DrawVortexShields(GameScreen screen, GraphicsDevice graphics, Viewport viewport)
+        {
+            foreach (var field in VortexShieldPack.Fields)
+            {
+                if (!field.Running || field.Item.Removed) continue;
+                var sub = field.Item.Submarine;
+                Vector2 world = field.Centre + (sub == null ? Vector2.Zero : sub.DrawPosition - sub.Position);
+                Vector2 centre = screen.Cam.WorldToScreen(world);
+                Vector2 x = screen.Cam.WorldToScreen(world + field.Normal * field.HalfWidth) - centre;
+                Vector2 y = screen.Cam.WorldToScreen(world + field.Side * field.HalfHeight) - centre;
+                float time = (float)(Timing.TotalTime % 10000);
+                VertexPositionColorTexture Vertex(float a, float r)
+                {
+                    Vector2 pos = centre + x * ((float)Math.Cos(a) * r) + y * ((float)Math.Sin(a) * r);
+                    // A counterclockwise texture flow in world space; modulation breaks up the spiral.
+                    float twist = -(1 - r) * (1 - r) * (1.8f + .25f * (float)Math.Sin(time * 1.7f))
+                        + .16f * (1 - r) * (float)Math.Sin(3 * a - time * 2.3f + r * 12);
+                    float pulse = 1 + .08f * (1 - r) * (float)Math.Sin(5 * a - time * 3.1f + r * 9);
+                    Vector2 sample = centre + (x * (float)Math.Cos(a + twist) + y * (float)Math.Sin(a + twist)) * (r * pulse);
+                    return new VertexPositionColorTexture(new Vector3(pos, 0), Color.White,
+                        new Vector2(sample.X / viewport.Width, sample.Y / viewport.Height));
+                }
+                int index = 0;
+                for (int s = 0; s < 64; s++)
+                    for (int b = 0; b < 12; b++)
+                    {
+                        float a = s * MathHelper.TwoPi / 64, next = (s + 1) * MathHelper.TwoPi / 64;
+                        float r = b / 12f, outer = (b + 1) / 12f;
+                        var v0 = Vertex(a, r); var v1 = Vertex(next, r);
+                        var v2 = Vertex(a, outer); var v3 = Vertex(next, outer);
+                        vortexMesh[index++] = v0; vortexMesh[index++] = v1; vortexMesh[index++] = v2;
+                        vortexMesh[index++] = v2; vortexMesh[index++] = v1; vortexMesh[index++] = v3;
+                    }
+                foreach (var pass in effect.CurrentTechnique.Passes)
+                { pass.Apply(); graphics.DrawUserPrimitives(PrimitiveType.TriangleList, vortexMesh, 0, index / 3); }
+            }
+        }
         private const float Lifetime = 0.45f;
         private const float HalfWidth = 36f;
         private const float Displacement = 16f;
         private sealed record Wave(Vector2 Start, Vector2 End, double Born, bool Ring = false,
             int ShieldDirection = 0, float ShieldStrength = 0, float RingLifetime = 0.9f, float RingStrength = 90f,
             float[] FanReach = null, Vector2? VortexEnd = null, bool Ground = false, bool Teleport = false,
-            float GroundScale = 1f, float GroundStrength = 1f, EffectAnchor Anchor = default, bool Rift = false, bool VortexGlow = false, bool Stasis = false, bool Freeze = false, bool Preview = false, bool Mirror = false, int PreviewOwner = 0)
+            float GroundScale = 1f, float GroundStrength = 1f, EffectAnchor Anchor = default, bool Rift = false, bool VortexGlow = false, bool Stasis = false, bool Freeze = false, bool Preview = false, bool Mirror = false, int PreviewOwner = 0,
+            float MirrorStrength = 1f, float ShieldAngle = 0, int ZeroOwner = 0,
+            Vector2 ZeroDirection = default, bool ZeroTrail = false, bool ZeroField = false, float ZeroAssembly = 0)
         {
             internal Vector2 WorldStart => Start + Anchor.DrawOffset;
             internal Vector2 WorldEnd => End + Anchor.DrawOffset;
@@ -89,11 +129,51 @@ namespace AIC.Components
             waves.Add(new Wave(centre, new Vector2(radius, 0), Timing.TotalTime, true,
                 RingLifetime: duration + 0.45f, RingStrength: 32f, Anchor: EffectAnchor.At(centre), Stasis: true, Freeze: freeze));
         }
-        internal static void AddShield(Vector2 centre, Vector2 radii, int direction, float speed)
+        private sealed class ZeroVisual
+        {
+            internal Vector2 Previous;
+            internal Submarine Sub;
+            internal float TrailTimer;
+            internal float Assembly;
+        }
+        private static readonly Dictionary<int, ZeroVisual> zeroVisuals = new();
+        internal static void EndTimeZero(int id)
+        {
+            zeroVisuals.Remove(id);
+            for (int i = waves.Count - 1; i >= 0; i--)
+                if (waves[i].ZeroOwner == id)
+                    waves[i] = waves[i] with { ZeroOwner = 0,
+                        RingLifetime = (float)(Timing.TotalTime - waves[i].Born) + 0.45f };
+        }
+        internal static void UpdateTimeZero(int id, Vector2 centre, float radius, float age, float dt)
+        {
+            var sub = Entity.FindEntityByID((ushort)id) is Item item ? (item.ParentInventory?.Owner as Character)?.Submarine : null;
+            Vector2 local = centre - (sub?.Position ?? Vector2.Zero);
+            if (!zeroVisuals.TryGetValue(id, out var state))
+                zeroVisuals[id] = state = new ZeroVisual { Previous = local, Sub = sub };
+            Vector2 delta = state.Sub == sub ? local - state.Previous : Vector2.Zero;
+            state.Previous = local; state.Sub = sub;
+            Vector2 direction = delta.LengthSquared() > dt * dt * 100 ? Vector2.Normalize(delta) : Vector2.Zero;
+            state.Assembly = direction == Vector2.Zero ? 0 : Math.Min(1, state.Assembly + dt / 0.55f);
+            waves.RemoveAll(w => w.ZeroOwner == id);
+            waves.Add(new Wave(centre, new Vector2(radius, 0), Timing.TotalTime - age, true,
+                RingLifetime: age + 0.6f, RingStrength: 32, Anchor: new EffectAnchor(sub, sub?.Position ?? Vector2.Zero),
+                Stasis: true, Freeze: true, ZeroOwner: id, ZeroDirection: direction, ZeroField: true, ZeroAssembly: state.Assembly));
+            state.TrailTimer -= dt;
+            if (direction != Vector2.Zero && state.TrailTimer <= 0)
+            {
+                state.TrailTimer = 0.08f;
+                waves.Add(new Wave(centre, new Vector2(radius, 0), Timing.TotalTime, true,
+                    RingLifetime: 0.8f, Anchor: new EffectAnchor(sub, sub?.Position ?? Vector2.Zero), ZeroDirection: direction, ZeroTrail: true));
+            }
+        }
+        internal static void AddShield(Vector2 centre, Vector2 radii, int direction, float speed, float angle = 0)
             => waves.Add(new Wave(centre, radii, Timing.TotalTime, true, direction,
-                6f + 24f * Math.Clamp(speed / 10f, 0f, 1f)));
+                6f + 24f * Math.Clamp(speed / 10f, 0f, 1f), ShieldAngle: angle));
         internal static void AddMirrorSurface(Vector2 start, Vector2 end)
             => waves.Add(new Wave(start, end, Timing.TotalTime, Mirror: true));
+        internal static void AddCamouflageSurface(Vector2 start, Vector2 end, float strength)
+            => waves.Add(new Wave(start, end, Timing.TotalTime, Mirror: true, MirrorStrength: strength * 0.35f));
         internal static void AddRing(Vector2 centre, float radius)
             => waves.Add(new Wave(centre, new Vector2(radius, 0), Timing.TotalTime, true));
         internal static void AddRiftExplosion(Vector2 centre)
@@ -126,7 +206,7 @@ namespace AIC.Components
         {
             VortexTextureVisual.Clear();
             FoehnDashAfterimages.Clear();
-            harmony?.UnpatchSelf(); waves.Clear(); effect?.Dispose(); effect = null;
+            harmony?.UnpatchSelf(); waves.Clear(); zeroVisuals.Clear(); effect?.Dispose(); effect = null;
             composite?.Dispose(); composite = null; copyBatch?.Dispose(); copyBatch = null;
         }
         private static IEnumerable<CodeInstruction> Inject(IEnumerable<CodeInstruction> instructions)
@@ -163,11 +243,14 @@ namespace AIC.Components
             waves.RemoveAll(w => w.Mirror || w.ShieldDirection != 0 || Timing.TotalTime - w.Born >= (w.Ring ? w.RingLifetime : Lifetime) || Timing.TotalTime < w.Born);
             foreach (var charge in FoehnCharge.Visible) charge.QueueShieldRefraction();
             ReflectionShield.QueueSurfaces();
+            OpticalCamouflageAI.QueueSurfaces();
             bool railBeams = RailThreadRenderer.HasBeams;
             bool dashTrails = FoehnDashAfterimages.Active;
+            bool spearTrails = SpearlauncherTrail.Active;
             bool tsunamiCharge = TsunamiCharge.Visible.Exists(c => c.HasSparks);
             bool riftNodes = RiftCascadeDrawing.Active;
-            if (waves.Count == 0 && !railBeams && !riftNodes && !tsunamiCharge && !dashTrails && !ChrononStasis.Visible && !ReflectionShield.Visible) return;
+            bool vortexShields = VortexShieldPack.Visible;
+            if (waves.Count == 0 && !railBeams && !riftNodes && !tsunamiCharge && !dashTrails && !spearTrails && !ChrononStasis.Visible && !ReflectionShield.Visible && !vortexShields) return;
             var texture = sceneField.GetValue(__instance) as Texture2D;
             if (texture == null) return;
             long started = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -197,8 +280,11 @@ namespace AIC.Components
                 graphics.DepthStencilState = DepthStencilState.None;
                 graphics.RasterizerState = RasterizerState.CullNone;
                 graphics.SamplerStates[0] = SamplerState.LinearClamp;
+                if (vortexShields) DrawVortexShields(__instance, graphics, viewport);
                 foreach (var wave in waves)
                 {
+                    if (wave.ZeroTrail)
+                    { DrawZeroFacets(wave, __instance, graphics, viewport); continue; }
                     if (wave.VortexEnd is Vector2 vortexTarget && wave.VortexGlow)
                     {
                         VortexTextureVisual.Draw(wave.WorldStart, vortexTarget + wave.Anchor.DrawOffset,
@@ -225,6 +311,7 @@ namespace AIC.Components
                     {
                         DrawRing(wave, __instance, graphics, viewport);
                         if (wave.Freeze) DrawStasisFacets(wave, __instance, graphics, viewport);
+                        if (wave.ZeroDirection != Vector2.Zero) DrawZeroFacets(wave, __instance, graphics, viewport);
                         continue;
                     }
                     Vector2 start = __instance.Cam.WorldToScreen(wave.WorldStart);
@@ -286,11 +373,13 @@ namespace AIC.Components
                             __instance, graphics, effect, viewport, true);
                 if (railBeams) RailThreadRenderer.Draw(__instance, graphics, effect);
                 if (riftNodes) RiftCascadeDrawing.Draw(__instance, graphics, effect);
-                if (dashTrails || ChrononStasis.Visible || ReflectionShield.Visible)
+                if (spearTrails) SpearlauncherTrail.Draw(__instance, graphics, effect);
+                if (dashTrails || ChrononStasis.Visible || ReflectionShield.Visible || vortexShields)
                 {
                     copyBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied);
                     FoehnDashAfterimages.Draw(copyBatch, __instance.Cam);
                     ChrononStasis.DrawAll(copyBatch, __instance.Cam);
+                    VortexShieldPack.DrawAll(copyBatch, __instance.Cam);
                     ReflectionShield.DrawImpacts(copyBatch, __instance.Cam);
                     copyBatch.End();
                 }
@@ -418,7 +507,7 @@ namespace AIC.Components
                 Vector2 pos = Vector2.Lerp(start, end, u) + normal * (v * 6 * zoom);
                 float envelope = (1 - v * v) * (float)Math.Sin(MathHelper.Pi * u);
                 float shimmer = 0.75f + 0.25f * (float)Math.Sin(u * 19 - Timing.TotalTime * 4);
-                Vector2 sample = pos + normal * (3 * zoom * envelope * shimmer);
+                Vector2 sample = pos + normal * (3 * zoom * envelope * shimmer * wave.MirrorStrength);
                 return new VertexPositionColorTexture(new Vector3(pos, 0), Color.White,
                     new Vector2(sample.X / viewport.Width, sample.Y / viewport.Height));
             }
@@ -439,8 +528,118 @@ namespace AIC.Components
             foreach (var pass in effect.CurrentTechnique.Passes)
             { pass.Apply(); graphics.DrawUserPrimitives(PrimitiveType.TriangleList, vertices, 0, count / 3); }
         }
+        private static void DrawZeroFacets(Wave wave, GameScreen screen, GraphicsDevice graphics, Viewport viewport)
+        {
+            if (!wave.ZeroTrail) { DrawAssemblingFront(wave, screen, graphics, viewport); return; }
+            // A packed leading crescent, plus short-lived wake samples anchored to the submarine.
+            // Both resample the scene texture, using the existing refraction pass rather than sprites.
+            bool trail = wave.ZeroTrail;
+            int pieces = 22;
+            float elapsed = (float)(Timing.TotalTime - wave.Born);
+            float life = trail ? Math.Clamp(elapsed / wave.RingLifetime, 0, 1) : 0;
+            float fade = trail ? 1 - life : Math.Clamp(elapsed / 0.18f, 0, 1);
+            Vector2 axis = new Vector2(wave.ZeroDirection.X, -wave.ZeroDirection.Y);
+            float heading = MathF.Atan2(axis.Y, axis.X) + (trail ? MathHelper.Pi : 0);
+            float zoom = screen.Cam.Zoom;
+            Vector2 centre = screen.Cam.WorldToScreen(wave.WorldStart);
+            if (vertices.Length < pieces * 3) vertices = new VertexPositionColorTexture[pieces * 3];
+            for (int i = 0; i < pieces; i++)
+            {
+                int row = trail ? 0 : i / 40;
+                float u = trail ? (i + 0.5f) / pieces : (i % 40 + 0.5f) / 40;
+                float angle = heading + (u - 0.5f) * (trail ? 2.5f + life * 1.4f : 2.6f);
+                Vector2 radial = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+                float r = wave.End.X + (trail ? life * (35 + i % 5 * 20) : (row - 1) * 11);
+                Vector2 pos = centre + radial * (r * zoom);
+                float size = (trail ? (8 + i % 4 * 3) * (1 + life) : 7 + i % 3 * 2) * zoom;
+                Vector2 shift = new Vector2(MathF.Sin(i * 3.1f + elapsed * 2), MathF.Cos(i * 4.7f - elapsed)) * (12 * zoom * fade);
+                for (int j = 0; j < 3; j++)
+                {
+                    float a = angle + i * 1.7f + j * MathHelper.TwoPi / 3;
+                    Vector2 p = pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * size;
+                    Vector2 uv = p + shift;
+                    vertices[i * 3 + j] = new VertexPositionColorTexture(new Vector3(p, 0), Color.White,
+                        new Vector2(uv.X / viewport.Width, uv.Y / viewport.Height));
+                }
+            }
+            foreach (var pass in effect.CurrentTechnique.Passes)
+            { pass.Apply(); graphics.DrawUserPrimitives(PrimitiveType.TriangleList, vertices, 0, pieces); }
+        }
+        private static void DrawAssemblingFront(Wave wave, GameScreen screen, GraphicsDevice graphics, Viewport viewport)
+        {
+            const int cells = 12, triangles = cells * 2;
+            float join = MathHelper.SmoothStep(0, 1, wave.ZeroAssembly);
+            float zoom = screen.Cam.Zoom;
+            Vector2 centre = screen.Cam.WorldToScreen(wave.WorldStart);
+            float heading = MathF.Atan2(-wave.ZeroDirection.Y, wave.ZeroDirection.X);
+            if (vertices.Length < triangles * 3) vertices = new VertexPositionColorTexture[triangles * 3];
+            int index = 0;
+            for (int i = 0; i < cells; i++)
+            {
+                float angle = heading + ((i + 0.5f) / cells - 0.5f) * 2.6f;
+                Vector2 radial = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+                Vector2 middle = centre + radial * (wave.End.X * zoom);
+                Vector2 offset = radial * ((1 - join) * (28 + i % 3 * 14) * zoom);
+                float scale = MathHelper.Lerp(0.45f, 0.98f, join);
+                Vector2 Corner(float a, float r)
+                {
+                    Vector2 p = centre + new Vector2(MathF.Cos(a), MathF.Sin(a)) * (r * zoom);
+                    return middle + (p - middle) * scale + offset;
+                }
+                float half = 1.3f / cells;
+                Vector2 a = Corner(angle - half, wave.End.X - 30), b = Corner(angle + half, wave.End.X - 30);
+                Vector2 c = Corner(angle + half, wave.End.X + 24), d = Corner(angle - half, wave.End.X + 24);
+                void Triangle(Vector2 p, Vector2 q, Vector2 r, int seed)
+                {
+                    Vector2 shift = new Vector2(MathF.Sin(seed * 3.1f), MathF.Cos(seed * 4.7f)) * (9 * zoom);
+                    void Vertex(Vector2 v) => vertices[index++] = new VertexPositionColorTexture(new Vector3(v, 0), Color.White,
+                        new Vector2((v.X + shift.X) / viewport.Width, (v.Y + shift.Y) / viewport.Height));
+                    Vertex(p); Vertex(q); Vertex(r);
+                }
+                Triangle(a, b, c, i * 2); Triangle(a, c, d, i * 2 + 1);
+            }
+            foreach (var pass in effect.CurrentTechnique.Passes)
+            { pass.Apply(); graphics.DrawUserPrimitives(PrimitiveType.TriangleList, vertices, 0, triangles); }
+        }
+        private static void DrawAnchoredInterior(Wave wave, GameScreen screen, GraphicsDevice graphics, Viewport viewport)
+        {
+            const float spacing = 85;
+            Vector2 origin = wave.Anchor.Submarine?.DrawPosition ?? Vector2.Zero;
+            Vector2 local = wave.WorldStart - origin;
+            float radius = wave.End.X * 0.87f;
+            int minX = (int)MathF.Floor((local.X - radius) / spacing), maxX = (int)MathF.Ceiling((local.X + radius) / spacing);
+            int minY = (int)MathF.Floor((local.Y - radius) / spacing), maxY = (int)MathF.Ceiling((local.Y + radius) / spacing);
+            int capacity = (maxX - minX + 1) * (maxY - minY + 1) * 3;
+            if (vertices.Length < capacity) vertices = new VertexPositionColorTexture[capacity];
+            int index = 0;
+            float elapsed = (float)(Timing.TotalTime - wave.Born);
+            float fade = Math.Clamp(elapsed / 0.18f, 0, 1) * Math.Clamp((wave.RingLifetime - elapsed) / 0.45f, 0, 1);
+            for (int x = minX; x <= maxX; x++)
+                for (int y = minY; y <= maxY; y++)
+                {
+                    float seed = x * 12.9898f + y * 78.233f;
+                    Vector2 p = new Vector2(x * spacing + MathF.Sin(seed) * 20, y * spacing + MathF.Cos(seed * 1.7f) * 20);
+                    float distance = Vector2.Distance(p, local);
+                    if (distance >= radius) continue;
+                    float edge = Math.Clamp((radius - distance) / 25, 0, 1);
+                    Vector2 centre = screen.Cam.WorldToScreen(p + origin);
+                    float size = (12 + 9 * (0.5f + 0.5f * MathF.Sin(seed * 3))) * screen.Cam.Zoom;
+                    Vector2 shift = new Vector2(MathF.Sin(seed * 3), MathF.Cos(seed * 5)) * (7 * screen.Cam.Zoom * fade * edge);
+                    for (int j = 0; j < 3; j++)
+                    {
+                        float a = seed + j * MathHelper.TwoPi / 3;
+                        Vector2 v = centre + new Vector2(MathF.Cos(a), MathF.Sin(a)) * size;
+                        vertices[index++] = new VertexPositionColorTexture(new Vector3(v, 0), Color.White,
+                            new Vector2((v.X + shift.X) / viewport.Width, (v.Y + shift.Y) / viewport.Height));
+                    }
+                }
+            if (index == 0) return;
+            foreach (var pass in effect.CurrentTechnique.Passes)
+            { pass.Apply(); graphics.DrawUserPrimitives(PrimitiveType.TriangleList, vertices, 0, index / 3); }
+        }
         private static void DrawStasisFacets(Wave wave, GameScreen screen, GraphicsDevice graphics, Viewport viewport)
         {
+            if (wave.ZeroField) { DrawAnchoredInterior(wave, screen, graphics, viewport); return; }
             const int pieces = 42;
             float elapsed = (float)(Timing.TotalTime - wave.Born);
             float fade = Math.Clamp(elapsed / 0.18f, 0, 1) * Math.Clamp((wave.RingLifetime - elapsed) / 0.45f, 0, 1);
@@ -575,7 +774,9 @@ namespace AIC.Components
                     float shell = t <= peakT
                         ? MathHelper.Lerp(shieldInner, peakRadius, t / peakT)
                         : MathHelper.Lerp(peakRadius, shieldOuter, (t - peakT) / (1 - peakT));
-                    pos = centre + new Vector2(radial.X * wave.End.X, radial.Y * wave.End.Y) * (shell * zoom);
+                    var rotation = Matrix.CreateRotationZ(-wave.ShieldAngle);
+                    pos = centre + Vector2.Transform(new Vector2(radial.X * wave.End.X, radial.Y * wave.End.Y), rotation) * (shell * zoom);
+                    radial = Vector2.Transform(radial, rotation);
                     strength *= (float)Math.Sin(MathHelper.Pi * sector / sectors);
                 }
                 // Sample farther out to pull the visible scene inward.

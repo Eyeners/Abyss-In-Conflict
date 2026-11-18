@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
-  <Item name="闪避斗篷" identifier="aic_evasion_cloak" category="Equipment" tags="smallitem,clothing" fireproof="true" cargocontaineridentifier="metalcrate" description="" scale="0.5" impactsoundtag="impact_soft" subcategory="Abyss In Conflict">
+  <Item name="闪避斗篷" identifier="aic_evasion_cloak" category="Equipment" tags="smallitem,clothing,aic_faction_unaffiliated" fireproof="true" cargocontaineridentifier="metalcrate" description="移动时提供20%至60%的射弹闪避。静止1.5秒启动光学隐身，开始移动时透明轮廓短暂增强折射，受击或开火时短暂显形；迷彩状态下受击会产生短暂的电子故障闪烁。近距离持续观察会识破伪装。" scale="0.5" impactsoundtag="impact_soft" subcategory="Abyss In Conflict">
     <PreferredContainer primary="crewcab" />
     <Deconstruct time="1">
       <Item identifier="organicfiber" amount="2" />
@@ -19,5 +19,6 @@
       <sprite name="Cultist Left Upper Arm" texture="%ModDir%/Items/Equipment/evasion_cloak.png" limb="LeftForearm" hidelimb="true" inherittexturescale="true" inheritorigin="false" inheritsourcerect="false" sourcerect="311,146,29,80" canbehiddenbyotherwearables="false" hideotherwearables="true" />
       <StatusEffect type="OnWearing" target="Character" HideFace="true" setvalue="true" />
     </Wearable>
+    <OpticalCamouflage stationarydelay="1.5" recognitiontime="3" closerecognitiontime="0.75" hitglitch="true" />
   </Item>
 </Items>
