@@ -10,7 +10,7 @@ local MELEE_USE_DISTANCE_SQUARED = 150 * 150
 local MELEE_HAND_PHASE = 0.9
 
 local pendingTransformations = {}
-local pendingSeveredConversions = {}
+local severedSnapshot = {}
 local protocolUnits = {}
 local meleeStates = {}
 
@@ -167,27 +167,84 @@ local function HasSeveredLimb(character)
     return false
 end
 
-local function QueueSeveredProtocolUnit(character, affliction)
-    print("[AIC RevengeProtocol] queued severed conversion")
-    pendingSeveredConversions[#pendingSeveredConversions + 1] = {
-        character = character,
-        affliction = affliction,
-        expiresAt = Timer.GetTime() + 2
-    }
+-- Vanilla's husk conversion aborts when any limb joint is severed:
+-- AfflictionHusk.CharacterDead() returns early in that case, which is why the
+-- severed state never produced a protocol unit, while the intact state did.
+-- Nothing in the Lua API can perform that conversion itself (Character.TurnIntoHusk
+-- only applies husk infection; it does not transform the character), so the native
+-- routine is allowed to run: clear the severed flags for the duration of Character.Kill,
+-- then restore them once the native handler has started its conversion coroutine.
+local function IsProtocolDeath(character)
+    return character ~= nil and
+        not character.Removed and
+        GetProtocolStrength(character) >= TRANSFORM_THRESHOLD
 end
 
-local function ProcessSeveredProtocolUnits()
-    local now = Timer.GetTime()
-    for index = #pendingSeveredConversions, 1, -1 do
-        local entry = pendingSeveredConversions[index]
-        if entry.expiresAt <= now or entry.character == nil or entry.character.Removed then
-            table.remove(pendingSeveredConversions, index)
-        elseif entry.affliction ~= nil then
-            table.remove(pendingSeveredConversions, index)
-            print("[AIC RevengeProtocol] converting queued severed character")
-            entry.character.TurnIntoHusk(entry.affliction, false)
+local function ClearSeveredJoints(character)
+    local controller = character.AnimController
+    if controller == nil or controller.LimbJoints == nil then
+        return
+    end
+    local cleared = {}
+    for joint in controller.LimbJoints do
+        if joint.IsSevered then
+            joint.IsSevered = false
+            cleared[#cleared + 1] = joint
         end
     end
+    if #cleared > 0 then
+        severedSnapshot[character] = cleared
+        print("[AIC RevengeProtocol] permitting severed husk conversion")
+    end
+end
+
+local function RestoreSeveredJoints(character)
+    local cleared = severedSnapshot[character]
+    if cleared == nil then
+        return
+    end
+    severedSnapshot[character] = nil
+    for index = 1, #cleared do
+        cleared[index].IsSevered = true
+    end
+end
+
+local killSignature = { "Barotrauma.CauseOfDeathType", "Barotrauma.Affliction", "System.Boolean", "System.Boolean" }
+
+local permitOk, permitError = pcall(function()
+    Hook.Patch(
+        "AIC.RevengeProtocol.PermitSeveredHusk",
+        "Barotrauma.Character",
+        "Kill",
+        killSignature,
+        function(instance, ptable)
+            if IsProtocolDeath(instance) then
+                ClearSeveredJoints(instance)
+            end
+        end,
+        Hook.HookMethodType.Before
+    )
+end)
+if not permitOk then
+    print("[AIC RevengeProtocol] severed-conversion patch failed: " .. tostring(permitError))
+else
+    print("[AIC RevengeProtocol] severed-conversion patch applied")
+end
+
+local restoreOk, restoreError = pcall(function()
+    Hook.Patch(
+        "AIC.RevengeProtocol.RestoreSeveredHusk",
+        "Barotrauma.Character",
+        "Kill",
+        killSignature,
+        function(instance, ptable)
+            RestoreSeveredJoints(instance)
+        end,
+        Hook.HookMethodType.After
+    )
+end)
+if not restoreOk then
+    print("[AIC RevengeProtocol] severed-restore patch failed: " .. tostring(restoreError))
 end
 
 Hook.Add("character.death", "AIC.RevengeProtocol.RecordTeam", function(character)
@@ -210,21 +267,7 @@ Hook.Add("character.death", "AIC.RevengeProtocol.RecordTeam", function(character
         expiresAt = now + PENDING_LIFETIME
     }
     pendingTransformations[#pendingTransformations + 1] = transformation
-    if HasSeveredLimb(character) then
-        QueueSeveredProtocolUnit(character, AfflictionPrefab.Prefabs[PROTOCOL_AFFLICTION])
-    end
 end)
-
-Hook.Patch(
-    "AIC.RevengeProtocol.ProcessSevered",
-    "Barotrauma.Character",
-    "UpdateAll",
-    { "System.Single", "Barotrauma.Camera" },
-    function()
-        ProcessSeveredProtocolUnits()
-    end,
-    Hook.HookMethodType.After
-)
 
 Hook.Add("character.created", "AIC.RevengeProtocol.RestoreTeam", function(character)
     local isProtocolUnit = IsProtocolUnit(character)
@@ -287,6 +330,7 @@ Hook.Patch(
 
 Hook.Add("roundEnd", "AIC.RevengeProtocol.ClearPending", function()
     pendingTransformations = {}
+    severedSnapshot = {}
     protocolUnits = {}
     meleeStates = {}
 end)
