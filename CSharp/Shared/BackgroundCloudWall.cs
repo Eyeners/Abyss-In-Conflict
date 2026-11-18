@@ -100,9 +100,12 @@ namespace AIC.Components
             float offset = (float)(now * speed) % tileWidth;
             if (offset < 0f) { offset += tileWidth; }
 
-            float left = rect.X;
-            float right = rect.Right;
-            float top = -rect.Bottom;      // 世界 Y 向上，屏幕 Y 向下
+            // 结构的 Rect 在潜艇坐标系里（原版 Structure.Draw 也是这么换到屏幕坐标）：
+            //   屏幕位置 = (rect.X + sub.DrawPosition.X, -(rect.Y + sub.DrawPosition.Y))
+            Vector2 subOffset = __instance.Submarine?.DrawPosition ?? Vector2.Zero;
+            float left = rect.X + subOffset.X;
+            float right = left + rect.Width;
+            float top = -(rect.Y + subOffset.Y);
             float depth = __instance.GetDrawDepth();
 
             for (float x = left - offset; x < right; x += tileWidth)

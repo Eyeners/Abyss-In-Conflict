@@ -9,7 +9,7 @@
       aic_alpha        0~255 透明度
   -->
   <structure name="背景云层（远）" identifier="aic_cloudwall_far"
-             allowattachitems="false" width="16" height="16"
+             allowattachitems="false" body="false" width="16" height="16"
              resizehorizontal="true" resizevertical="true"
              category="Decorative" subcategory="背景云层" tags="backgroundwall,aic_cloudwall"
              aic_scrollspeed="6" aic_alpha="190">
@@ -17,7 +17,7 @@
   </structure>
 
   <structure name="背景云层（近）" identifier="aic_cloudwall_near"
-             allowattachitems="false" width="16" height="16"
+             allowattachitems="false" body="false" width="16" height="16"
              resizehorizontal="true" resizevertical="true"
              category="Decorative" subcategory="背景云层" tags="backgroundwall,aic_cloudwall"
              aic_scrollspeed="18" aic_alpha="235">
