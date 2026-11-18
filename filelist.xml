@@ -121,4 +121,5 @@
   <Item file="%ModDir%/Items/reflection_shield.xml" />
   <Item file="%ModDir%/Items/chronon_pack.xml" />
   <Item file="%ModDir%/Items/vortex_shield_pack.xml" />
+  <Item file="%ModDir%/Items/Environment/background_tree_test.xml" />
 </contentpackage>

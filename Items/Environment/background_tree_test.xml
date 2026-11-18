@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <!--
+    背景摆动 / 视差测试物。
+    贴图是程序生成的占位树，只用于验证 CSharp/Shared/BackgroundSway.cs 的表现：
+    - 镜头移动时按 ParallaxDepth 产生视差
+    - 随时间按 Amplitude/Frequency 左右摆动，根部固定
+    正式内容请换成真正的后景美术后替换 texture/sourcerect。
+  -->
+  <Item name="背景树（摆动测试）" identifier="aic_bg_tree_test" category="Machine" subcategory="背景装饰"
+        tags="aic_background_test" scale="1" health="2000"
+        description="测试用背景树：镜头移动时产生视差，随时间左右摆动。">
+    <Sprite texture="%ModDir%/Items/Environment/bg_tree_test.png" sourcerect="0,0,180,420" depth="0.95" origin="0.5,1" />
+    <Body width="70" height="40" bodytype="Static" />
+    <BackgroundSway ParallaxDepth="800" Amplitude="12" Frequency="0.45" Slices="14" AnchorFraction="0.20" />
+  </Item>
+</Items>

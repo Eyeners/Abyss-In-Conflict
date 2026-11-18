@@ -3,6 +3,7 @@ using Barotrauma;
 using Barotrauma.Items.Components;
 #if CLIENT
 using System.Collections.Generic;
+using System.Reflection;
 using Barotrauma.LuaCs;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
@@ -160,13 +161,49 @@ namespace AIC.Components
         private static bool HasForeignParallax(Item item)
         {
             List<ItemComponent> components = item.Components;
-            if (components == null) { return false; }
-            for (int i = 0; i < components.Count; i++)
+            if (components != null)
             {
-                ItemComponent component = components[i];
-                if (component != null && component.GetType().Name == "ParallaxController") { return true; }
+                for (int i = 0; i < components.Count; i++)
+                {
+                    ItemComponent component = components[i];
+                    if (component != null && component.GetType().Name == "ParallaxController") { return true; }
+                }
             }
-            return false;
+            return IsLinkedBySetParallax(item.ID);
+        }
+
+        private static MethodInfo setDepthLookup;
+        private static bool setLookupResolved;
+
+        /// <summary>
+        /// SET 燃烬的视差是「控制器物品连线目标物品」实现的，深度表挂在它的静态 ParallaxManager 上。
+        /// 这里反射查一次：命中的物品交给 SET 画，避免同一棵树被画两遍。
+        /// </summary>
+        private static bool IsLinkedBySetParallax(int entityId)
+        {
+            if (!setLookupResolved)
+            {
+                setLookupResolved = true;
+                foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    Type type = null;
+                    try { type = assembly.GetType("SETBurningAsh.Parallax.ParallaxManager", false); }
+                    catch { type = null; }
+                    if (type == null) { continue; }
+                    setDepthLookup = type.GetMethod("TryGetParallaxDepth", BindingFlags.Public | BindingFlags.Static);
+                    if (setDepthLookup != null) { break; }
+                }
+            }
+            if (setDepthLookup == null) { return false; }
+            try
+            {
+                object[] arguments = { entityId, 0f };
+                return (bool)setDepthLookup.Invoke(null, arguments);
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 #endif
