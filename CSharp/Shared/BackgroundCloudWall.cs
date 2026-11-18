@@ -24,8 +24,6 @@ namespace AIC.Components
     public sealed class BackgroundCloudWall : IAssemblyPlugin
     {
         private Harmony harmony;
-        private static readonly HashSet<int> drawnThisFrame = new HashSet<int>();
-        private static double lastDrawTime = -1;
 
         public void Initialize()
         {
@@ -78,14 +76,10 @@ namespace AIC.Components
             Rectangle rect = __instance.Rect;
             if (rect.Width <= 0 || rect.Height <= 0) { return true; }
 
-            // 同一帧可能被 back/front 两个 pass 各调一次，只画一次，另一趟仍然跳过原版绘制
+            // 每帧可能被多个绘制通道各调一次；这里每次都画，不再用 TotalTime 去重。
+            // TotalTime 是逻辑帧（固定步长）刷新的，渲染帧率更高时连续两帧会拿到同一个值，
+            // 去重会把第二帧整层跳过，表现就是整块云层闪烁。
             double now = Timing.TotalTime;
-            if (now != lastDrawTime)
-            {
-                lastDrawTime = now;
-                drawnThisFrame.Clear();
-            }
-            if (!drawnThisFrame.Add(__instance.ID)) { return false; }
 
             ContentXElement config = __instance.Prefab.ConfigElement;
             float speed = ParseFloat(config, "aic_scrollspeed", 12f);
