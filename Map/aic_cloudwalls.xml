@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<prefabs>
+  <!--
+    滚动云层背景（结构）。
+    用法：编辑器 → 结构(Decorative / 背景云层) 放置后拖动边缘，区域内部会横向平铺云层并自动向左滚动。
+    贴图是左右无缝的 2048 宽条带；C# 侧见 CSharp/Shared/BackgroundCloudWall.cs。
+    可调属性：
+      aic_scrollspeed  每秒向左滚动像素（世界单位）
+      aic_alpha        0~255 透明度
+  -->
+  <structure name="背景云层（远）" identifier="aic_cloudwall_far"
+             allowattachitems="false" width="16" height="16"
+             resizehorizontal="true" resizevertical="true"
+             category="Decorative" subcategory="背景云层" tags="backgroundwall,aic_cloudwall"
+             aic_scrollspeed="6" aic_alpha="190">
+    <sprite texture="%ModDir%/Map/cloud_strip_far.png" depth="0.95" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="背景云层（近）" identifier="aic_cloudwall_near"
+             allowattachitems="false" width="16" height="16"
+             resizehorizontal="true" resizevertical="true"
+             category="Decorative" subcategory="背景云层" tags="backgroundwall,aic_cloudwall"
+             aic_scrollspeed="18" aic_alpha="235">
+    <sprite texture="%ModDir%/Map/cloud_strip_near.png" depth="0.98" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+</prefabs>
