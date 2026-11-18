@@ -107,8 +107,9 @@ namespace AIC.Components
             Rectangle source = sprite.SourceRect;
             float aspect = source.Height / (float)MathF.Max(1, source.Width);
 
-            // 固定平铺尺寸：不随结构大小缩放，拉大区域只会多铺几块
-            float tileWidth = MathF.Max(16f, ParseFloat(config, "aic_tilewidth", 1024f));
+            // 固定平铺尺寸：不随结构大小缩放，拉大区域只会多铺几块。
+            // 默认用贴图原始宽度（1:1 世界像素），这样放下去就是原图的自然大小。
+            float tileWidth = MathF.Max(16f, ParseFloat(config, "aic_tilewidth", source.Width));
             float tileHeight = MathF.Max(16f, tileWidth * aspect);
 
             // 极端情况下限制一下单结构平铺数量
