@@ -12,15 +12,15 @@
              allowattachitems="false" body="false" width="16" height="16"
              resizehorizontal="true" resizevertical="true"
              category="Decorative" subcategory="背景云层" tags="backgroundwall,aic_cloudwall"
-             aic_scrollspeed="6" aic_alpha="190" aic_tilewidth="2048">
-    <sprite texture="%ModDir%/Map/cloud_strip_far.png" sourcerect="0,0,2048,512" depth="0.95" premultiplyalpha="false" origin="0.5,0.5" />
+             aic_scrollspeed="18" aic_alpha="255" aic_tilewidth="4096">
+    <sprite texture="%ModDir%/Map/cloud_strip_far.png" sourcerect="0,0,2048,512" depth="0.999" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 
   <structure name="背景云层（近）" identifier="aic_cloudwall_near"
              allowattachitems="false" body="false" width="16" height="16"
              resizehorizontal="true" resizevertical="true"
              category="Decorative" subcategory="背景云层" tags="backgroundwall,aic_cloudwall"
-             aic_scrollspeed="18" aic_alpha="235" aic_tilewidth="2048">
-    <sprite texture="%ModDir%/Map/cloud_strip_near.png" sourcerect="0,0,2048,512" depth="0.98" premultiplyalpha="false" origin="0.5,0.5" />
+             aic_scrollspeed="32" aic_alpha="235" aic_tilewidth="4096">
+    <sprite texture="%ModDir%/Map/cloud_strip_near.png" sourcerect="0,0,2048,512" depth="0.998" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 </prefabs>

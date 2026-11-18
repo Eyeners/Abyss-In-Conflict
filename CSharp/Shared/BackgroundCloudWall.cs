@@ -132,7 +132,9 @@ namespace AIC.Components
             int rightPx = leftPx + Math.Max(1, (int)MathF.Round(rect.Width));
             int bottomPx = topPx + Math.Max(1, (int)MathF.Round(rect.Height));
 
-            int columns = Math.Max(1, (int)MathF.Ceiling(rect.Width / tileWidth));
+            // 多铺一列：滚动偏移会让整排图案左移，只铺 ceil(W/tileW) 列时
+            // 最右边会空出一条（最多一个 tile 宽）。多了这一列就从右侧补回来，形成环绕。
+            int columns = Math.Max(1, (int)MathF.Ceiling(rect.Width / tileWidth) + 1);
             int rows = Math.Max(1, (int)MathF.Ceiling(rect.Height / tileHeight));
 
             for (int column = 0; column < columns; column++)
