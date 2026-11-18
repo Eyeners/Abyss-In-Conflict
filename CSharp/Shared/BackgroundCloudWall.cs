@@ -24,6 +24,21 @@ namespace AIC.Components
     public sealed class BackgroundCloudWall : IAssemblyPlugin
     {
         private Harmony harmony;
+        private static int callLog;
+
+        /// <summary>前 40 次绘制调用的诊断记录，用来确认每帧被哪几条绘制通道各调了一次。</summary>
+        private static void LogCall(Structure structure, SpriteBatch batch, bool editing, bool back)
+        {
+            if (callLog >= 40) { return; }
+            callLog++;
+            try
+            {
+                Log("call#" + callLog + " back=" + back + " editing=" + editing
+                    + " batch=" + batch?.GetHashCode() + " screen=" + (Screen.Selected?.GetType().Name ?? "-")
+                    + " id=" + structure?.ID + " rect=" + structure?.Rect);
+            }
+            catch { }
+        }
 
         public void Initialize()
         {
@@ -73,18 +88,13 @@ namespace AIC.Components
             Texture2D texture = sprite?.Texture;
             if (texture == null) { return true; }
 
-            // GameScreen.DrawMap 每帧会先跑几趟 DrawBack（背层/光照缓冲），最后才用 DrawFront
-            // 在主画面画一次（back=false）。背层那几趟里画云层会被写进光照缓冲，
-            // 光照缓冲不是每帧重建，表现就是整块云层一明一灭地闪。
-            // 这里只让主画面那一趟画，背层通道直接跳过原版 sprite。
-            if (back) { return false; }
-
             Rectangle rect = __instance.Rect;
             if (rect.Width <= 0 || rect.Height <= 0) { return true; }
 
-            // 每帧可能被多个绘制通道各调一次；这里每次都画，不再用 TotalTime 去重。
-            // TotalTime 是逻辑帧（固定步长）刷新的，渲染帧率更高时连续两帧会拿到同一个值，
-            // 去重会把第二帧整层跳过，表现就是整块云层闪烁。
+            LogCall(__instance, spriteBatch, editing, back);
+
+            // 原版结构在每个绘制通道里都会画；这里同样每次都画，不做去重。
+            // （用 Timing.TotalTime 去重会把同一逻辑帧里的第二次渲染整层跳过，表现为整块闪。）
             double now = Timing.TotalTime;
 
             ContentXElement config = __instance.Prefab.ConfigElement;
@@ -95,15 +105,16 @@ namespace AIC.Components
             tint = new Color(tint.R, tint.G, tint.B, (byte)(tint.A * alpha / 255f));
 
             Rectangle source = sprite.SourceRect;
-            float tileHeight = rect.Height;
-            float tileWidth = MathF.Max(1f, tileHeight * source.Width / MathF.Max(1f, source.Height));
+            float aspect = source.Height / (float)MathF.Max(1, source.Width);
 
-            // 区域特别宽时限制平铺段数，避免一帧几百次 draw call
-            const float MaxTiles = 96f;
-            if (rect.Width / tileWidth > MaxTiles)
-            {
-                tileWidth = rect.Width / MaxTiles;
-            }
+            // 固定平铺尺寸：不随结构大小缩放，拉大区域只会多铺几块
+            float tileWidth = MathF.Max(16f, ParseFloat(config, "aic_tilewidth", 1024f));
+            float tileHeight = MathF.Max(16f, tileWidth * aspect);
+
+            // 极端情况下限制一下单结构平铺数量
+            const float MaxTilesPerAxis = 64f;
+            if (rect.Width / tileWidth > MaxTilesPerAxis) { tileWidth = rect.Width / MaxTilesPerAxis; }
+            if (rect.Height / tileHeight > MaxTilesPerAxis) { tileHeight = rect.Height / MaxTilesPerAxis; }
 
             float offset = (float)(now * speed) % tileWidth;
             if (offset < 0f) { offset += tileWidth; }
@@ -112,37 +123,53 @@ namespace AIC.Components
             //   屏幕位置 = (rect.X + sub.DrawPosition.X, -(rect.Y + sub.DrawPosition.Y))
             Vector2 subOffset = __instance.Submarine?.DrawPosition ?? Vector2.Zero;
             float left = rect.X + subOffset.X;
-            float right = left + rect.Width;
             float top = -(rect.Y + subOffset.Y);
-            // 用贴图自带的固定深度：两个云层深度不同，不会像 GetDrawDepth() 那样在同一位置打平而互相闪烁
             float depth = sprite.Depth;
 
-            // 按整数像素边界逐段推进：相邻两段共用同一个边界，
-            // 不会因为各自四舍五入而在接缝处留下 1px 空隙（拉大后表现为闪烁的细线）
-            int cursorX = (int)MathF.Round(left);
+            int leftPx = (int)MathF.Round(left);
             int topPx = (int)MathF.Round(top);
-            int heightPx = Math.Max(1, (int)MathF.Round(tileHeight));
+            int rightPx = leftPx + Math.Max(1, (int)MathF.Round(rect.Width));
+            int bottomPx = topPx + Math.Max(1, (int)MathF.Round(rect.Height));
 
-            for (float x = left - offset; x < right; x += tileWidth)
+            int columns = Math.Max(1, (int)MathF.Ceiling(rect.Width / tileWidth));
+            int rows = Math.Max(1, (int)MathF.Ceiling(rect.Height / tileHeight));
+
+            for (int column = 0; column < columns; column++)
             {
-                float segmentEnd = MathF.Min(x + tileWidth, right);
-                int segmentEndX = (int)MathF.Round(segmentEnd);
-                if (segmentEndX <= cursorX) { continue; }
+                float cellLeft = left - offset + column * tileWidth;
+                float cellRight = cellLeft + tileWidth;
+                int x0 = Math.Max(leftPx, (int)MathF.Round(cellLeft));
+                int x1 = Math.Min(rightPx, (int)MathF.Round(cellRight));
+                if (x1 <= x0) { continue; }
 
-                float u0 = (cursorX - x) / tileWidth;
-                float u1 = (segmentEndX - x) / tileWidth;
+                float u0 = (x0 - cellLeft) / tileWidth;
+                float u1 = (x1 - cellLeft) / tileWidth;
                 int srcX = source.X + (int)MathF.Floor(u0 * source.Width);
                 int srcW = Math.Max(1, (int)MathF.Ceiling((u1 - u0) * source.Width));
                 if (srcX + srcW > source.Right) { srcW = source.Right - srcX; }
                 if (srcW <= 0) { continue; }
 
-                spriteBatch.Draw(
-                    texture,
-                    new Rectangle(cursorX, topPx, segmentEndX - cursorX, heightPx),
-                    new Rectangle(srcX, source.Y, srcW, source.Height),
-                    tint, 0f, Vector2.Zero, SpriteEffects.None, depth);
+                for (int row = 0; row < rows; row++)
+                {
+                    float cellTop = top + row * tileHeight;
+                    float cellBottom = cellTop + tileHeight;
+                    int y0 = Math.Max(topPx, (int)MathF.Round(cellTop));
+                    int y1 = Math.Min(bottomPx, (int)MathF.Round(cellBottom));
+                    if (y1 <= y0) { continue; }
 
-                cursorX = segmentEndX;
+                    float v0 = (y0 - cellTop) / tileHeight;
+                    float v1 = (y1 - cellTop) / tileHeight;
+                    int srcY = source.Y + (int)MathF.Floor(v0 * source.Height);
+                    int srcH = Math.Max(1, (int)MathF.Ceiling((v1 - v0) * source.Height));
+                    if (srcY + srcH > source.Bottom) { srcH = source.Bottom - srcY; }
+                    if (srcH <= 0) { continue; }
+
+                    spriteBatch.Draw(
+                        texture,
+                        new Rectangle(x0, y0, x1 - x0, y1 - y0),
+                        new Rectangle(srcX, srcY, srcW, srcH),
+                        tint, 0f, Vector2.Zero, SpriteEffects.None, depth);
+                }
             }
 
             return false;
