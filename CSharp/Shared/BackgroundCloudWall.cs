@@ -254,9 +254,10 @@ namespace AIC.Components
 
         private static bool IsCloudWallIdentifier(string identifier)
         {
-            // 只接管滚动云层。天空/沙地/云海这些静态背景交给原版 Structure.Draw：
-            // 原版的深度、材质缩放和光照处理是稳的，自己画反而会闪。
-            return identifier.StartsWith("aic_cloudwall", StringComparison.OrdinalIgnoreCase);
+            // 会滚动的层走自绘（需要按时间偏移平铺）；静态背景层交给原版 Structure.Draw。
+            return identifier.StartsWith("aic_cloudwall", StringComparison.OrdinalIgnoreCase)
+                || identifier.StartsWith("aic_cloudsea", StringComparison.OrdinalIgnoreCase)
+                || identifier.StartsWith("aic_cloud_fg", StringComparison.OrdinalIgnoreCase);
         }
 
         private static float ParseFloat(ContentXElement element, string name, float fallback)
