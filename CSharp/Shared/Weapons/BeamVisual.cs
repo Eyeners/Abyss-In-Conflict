@@ -33,6 +33,18 @@ namespace AIC.Components
         [Serialize(0f, IsPropertySaveable.Yes)] public float BeamStartOffset { get; set; } = 0f;
 
 #if CLIENT
+        internal static void Log(string message)
+        {
+            try
+            {
+                System.IO.File.AppendAllText(
+                    System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_beam.log"),
+                    DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine);
+            }
+            catch { }
+        }
+
+        private static int logCount;
         private static Harmony harmony;
         private static Texture2D pixel;
         private double lastUse = -999.0;
@@ -45,6 +57,7 @@ namespace AIC.Components
         {
             IsActive = true;
 #if CLIENT
+            Log("ctor item=" + (item?.Prefab?.Identifier.Value ?? "null"));
             EnsurePatched();
 #endif
         }
@@ -55,6 +68,8 @@ namespace AIC.Components
         private static void EnsurePatched()
         {
             if (harmony != null) { return; }
+            try
+            {
             harmony = new Harmony("aic.beamvisual");
 
             // 客户端视觉路径：参数里直接带着这一帧的射线起点/终点
@@ -72,6 +87,13 @@ namespace AIC.Components
                 AccessTools.Method(typeof(Item), nameof(Item.Draw),
                     new[] { typeof(SpriteBatch), typeof(bool), typeof(bool), typeof(Color?), typeof(float?), typeof(float?) }),
                 postfix: new HarmonyMethod(typeof(BeamVisual), nameof(ItemDrawPostfix)));
+            Log("patched ok");
+            }
+            catch (Exception e)
+            {
+                Log("patch failed: " + e);
+                LuaCsLogger.LogError("[AIC BeamVisual] patch failed: " + e.Message);
+            }
         }
 
         private static void UseProjSpecificPostfix(RepairTool __instance, Vector2 raystart, Vector2 rayEnd)
@@ -82,13 +104,20 @@ namespace AIC.Components
             beam.rayStart = raystart;
             beam.rayEnd = rayEnd;
             beam.hasRay = true;
+            Log("ray item=" + (__instance.Item?.Prefab?.Identifier.Value ?? "?") + " start=" + raystart + " end=" + rayEnd);
         }
 
         private static void HoldableDrawPostfix(Holdable __instance, SpriteBatch spriteBatch)
         {
             Item item = __instance?.Item;
             if (item == null) { return; }
-            item.GetComponent<BeamVisual>()?.DrawBeam(spriteBatch, item.GetDrawDepth() + 0.001f);
+            BeamVisual beam = item.GetComponent<BeamVisual>();
+            if (beam != null && logCount < 8)
+            {
+                logCount++;
+                Log("holdable draw item=" + (item.Prefab?.Identifier.Value ?? "?"));
+            }
+            beam?.DrawBeam(spriteBatch, item.GetDrawDepth() + 0.001f);
         }
 
         private static void ItemDrawPostfix(Item __instance, SpriteBatch spriteBatch, bool editing, bool back)
@@ -102,7 +131,9 @@ namespace AIC.Components
         private void DrawBeam(SpriteBatch spriteBatch, float depth)
         {
             if (Item == null || Item.Removed) { return; }
-            if (Timing.TotalTime - lastUse > Math.Max(0.05, BeamFadeTime)) { return; }
+            double age = Timing.TotalTime - lastUse;
+            if (logCount < 8) { logCount++; Log("draw attempt item=" + (Item.Prefab?.Identifier.Value ?? "?") + " age=" + age.ToString("F2") + " hasRay=" + hasRay); }
+            if (age > Math.Max(0.05, BeamFadeTime)) { return; }
 
             Vector2 origin;
             Vector2 end;
