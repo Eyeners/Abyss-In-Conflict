@@ -46,7 +46,7 @@ namespace AIC.Components
         /// 直接关掉光照渲染（等价于控制台 lights 指令）：整屏均匀全亮、没有明暗，
         /// 背景层也不会被光照贴图乘成过曝。只在该潜艇内生效，离开自动恢复。
         /// </summary>
-        [Serialize(false, IsPropertySaveable.Yes)] public bool DisableLighting { get; set; }
+        [Serialize(true, IsPropertySaveable.Yes)] public bool DisableLighting { get; set; }
 
 #if CLIENT
         private double nextApply;
@@ -78,6 +78,14 @@ namespace AIC.Components
         public override void Update(float deltaTime, Camera cam)
         {
             Apply();
+#if CLIENT
+            // 兜底：即使 DrawBack 的 prefix 没跑到，角色在艇内时也保持光照关闭
+            if (DisableLighting && Item != null && !Item.Removed && Item.Submarine != null
+                && Character.Controlled?.Submarine == Item.Submarine)
+            {
+                GameMain.LightManager.LightingEnabled = false;
+            }
+#endif
         }
 
         private void Apply()

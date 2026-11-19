@@ -14,7 +14,7 @@
   <structure name="蓝天" identifier="aic_sky_blue"
              allowattachitems="false" body="false" width="16" height="16"
              resizehorizontal="true" resizevertical="true"
-             texturescale="7,7"
+             texturescale="5,5"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
     <sprite texture="%ModDir%/Map/sky_blue.png" sourcerect="0,0,2048,512" depth="0.90" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
