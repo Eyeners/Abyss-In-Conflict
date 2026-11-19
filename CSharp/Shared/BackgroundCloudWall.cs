@@ -114,10 +114,26 @@ namespace AIC.Components
             Rectangle source = sprite.SourceRect;
             float aspect = source.Height / (float)MathF.Max(1, source.Width);
 
-            // 固定平铺尺寸：不随结构大小缩放，拉大区域只会多铺几块。
-            // 默认用贴图原始宽度（1:1 世界像素），这样放下去就是原图的自然大小。
-            float tileWidth = MathF.Max(16f, ParseFloat(config, "aic_tilewidth", source.Width));
-            float tileHeight = MathF.Max(16f, tileWidth * aspect);
+            // 平铺尺寸以「原版结构的贴图尺寸」为基准：source * TextureScale * Scale。
+            // 这样编辑器里调整材质缩放（texturescale）或结构缩放（scale）时，背景层会跟着变。
+            // aic_tilescale 在这个基准上再乘倍数；aic_tilewidth 则直接指定世界宽度（两者二选一）。
+            float nativeWidth = source.Width * __instance.TextureScale.X * MathF.Max(0.01f, __instance.Scale);
+            float nativeHeight = source.Height * __instance.TextureScale.Y * MathF.Max(0.01f, __instance.Scale);
+            float tileScale = MathF.Max(0.01f, ParseFloat(config, "aic_tilescale", 1f));
+            float explicitWidth = ParseFloat(config, "aic_tilewidth", 0f);
+
+            float tileWidth;
+            float tileHeight;
+            if (explicitWidth > 0f)
+            {
+                tileWidth = explicitWidth;
+                tileHeight = tileWidth * aspect;
+            }
+            else
+            {
+                tileWidth = MathF.Max(16f, nativeWidth * tileScale);
+                tileHeight = MathF.Max(16f, nativeHeight * tileScale);
+            }
 
             // 极端情况下限制一下单结构平铺数量
             const float MaxTilesPerAxis = 64f;
@@ -132,7 +148,9 @@ namespace AIC.Components
             Vector2 subOffset = __instance.Submarine?.DrawPosition ?? Vector2.Zero;
             float left = rect.X + subOffset.X;
             float top = -(rect.Y + subOffset.Y);
-            float depth = sprite.Depth;
+            // 用原版 Structure.GetDrawDepth() 算深度：它带上了 GetRealDepth（潜艇/船体层级），
+            // 这样和原版结构的遮挡关系一致，不会像之前直接取 sprite.Depth 那样插错层。
+            float depth = __instance.GetDrawDepth();
 
             int leftPx = (int)MathF.Round(left);
             int topPx = (int)MathF.Round(top);
