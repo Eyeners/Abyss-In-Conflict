@@ -157,8 +157,8 @@ namespace AIC.Components
             Texture2D beamTex = BeamTexture;
             if (beamTex != null)
             {
-                // 原版 tracer 粒子贴图：ParticleAtlas 里 1x68 的竖条，加法混合 + 紫色着色
-                Rectangle src = new Rectangle(144, 440, 1, 68);
+                // 原版核弹枪的蓝青色 tracer（ParticleAtlas 169,441 的 1x68 竖条），加法混合 + 紫色着色
+                Rectangle src = new Rectangle(169, 441, 1, 68);
                 float alpha = Math.Clamp(BeamA, 0, 255) / 255f;
                 Color tint = new Color(
                     (byte)Math.Clamp(BeamR, 0, 255),
