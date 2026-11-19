@@ -78,13 +78,6 @@ namespace AIC.Components
         public override void Update(float deltaTime, Camera cam)
         {
             Apply();
-#if CLIENT
-            if (DisableLighting && Item != null && !Item.Removed && Item.Submarine != null)
-            {
-                // 每帧跟着玩家位置开关：只有控制角色在这个潜艇里时才关闭光照渲染
-                GameMain.LightManager.LightingEnabled = Character.Controlled?.Submarine != Item.Submarine;
-            }
-#endif
         }
 
         private void Apply()
@@ -140,6 +133,30 @@ namespace AIC.Components
                 AccessTools.Method(typeof(Item), nameof(Item.Draw),
                     new[] { typeof(SpriteBatch), typeof(bool), typeof(bool), typeof(Color?), typeof(float?), typeof(float?) }),
                 prefix: new HarmonyMethod(typeof(HullAmbientZone), nameof(ItemDrawPrefix)));
+
+            // 在关卡绘制之前决定是否关闭光照渲染（等价 lights 指令），
+            // 这样自由镜头移到潜艇外也不会被光照贴图洗白。
+            harmony.Patch(
+                AccessTools.Method(typeof(Level), nameof(Level.DrawBack),
+                    new[] { typeof(GraphicsDevice), typeof(SpriteBatch), typeof(Camera) }),
+                prefix: new HarmonyMethod(typeof(HullAmbientZone), nameof(LevelDrawBackPrefix)));
+        }
+
+        private static void LevelDrawBackPrefix()
+        {
+            bool anyDisable = false;
+            bool disableHere = false;
+            Submarine sub = Character.Controlled?.Submarine;
+            for (int i = zones.Count - 1; i >= 0; i--)
+            {
+                HullAmbientZone zone = zones[i];
+                if (zone?.Item == null || zone.Item.Removed) { zones.RemoveAt(i); continue; }
+                if (!zone.DisableLighting) { continue; }
+                anyDisable = true;
+                if (sub != null && zone.Item.Submarine == sub) { disableHere = true; }
+            }
+            if (!anyDisable) { return; }
+            GameMain.LightManager.LightingEnabled = !disableHere;
         }
 
         /// <summary>
