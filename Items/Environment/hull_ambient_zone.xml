@@ -4,9 +4,11 @@
     区域环境光标记物：透明、不可见。
     C# 实现见 CSharp/Shared/HullAmbientZone.cs。
 
-    当前是「测试用」配置：开了 hull 环境光 + 全局环境光，关掉补光网格/区域平光/跟身光，
-    用来验证全局环境光能不能点亮手持物。
-    正式用时按注释切换即可（改完要重新放置物品，已放在潜艇里的旧物品不会自动更新属性）。
+    当前是「测试用」配置：
+      - hull 环境光开（背景整块平光）
+      - 手持物直接提亮开（brightenhelditems，本次要验证的）
+      - 其余补光模式全关，避免干扰
+    改完属性后需要重新放置物品；已放在潜艇里的旧物品不会自动更新。
   -->
   <Item name="区域环境光" identifier="aic_hull_ambient" category="Machine" subcategory="场景工具"
         scale="1" description="放置后把所在潜艇的 Hull 环境光设为指定颜色，并可选关闭全艇灯光阴影。">
@@ -22,10 +24,13 @@
         useflatlight="false"
         flatlightradius="4000" flatlightspacing="3500" flatlightrange="4500"
 
-        useglobalambient="true"
+        useglobalambient="false"
 
         usecharacterlight="false"
         characterlightrange="300" characterlightintensity="200"
+
+        brightenhelditems="true"
+        helditembrightness="255"
 
         disableshadowcasting="true" />
   </Item>

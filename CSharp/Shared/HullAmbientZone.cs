@@ -73,6 +73,17 @@ namespace AIC.Components
         /// <summary>跟身光强度 0~255。</summary>
         [Serialize(200, IsPropertySaveable.Yes)] public int CharacterLightIntensity { get; set; } = 200;
 
+        /// <summary>
+        /// 直接提高手持物亮度：引擎在渲染光照贴图时会把“角色手里的物品”画成纯黑色剪影
+        /// （LightManager.DrawCharacters → Item.Draw(..., Color.Black, ...)），
+        /// 所以补光/环境光都提不亮它们。这里把这个剪影颜色换成亮色，
+        /// 等于直接告诉光照贴图“这块是亮的”。
+        /// </summary>
+        [Serialize(true, IsPropertySaveable.Yes)] public bool BrightenHeldItems { get; set; } = true;
+
+        /// <summary>手持物提亮强度 0~255。</summary>
+        [Serialize(255, IsPropertySaveable.Yes)] public int HeldItemBrightness { get; set; } = 255;
+
         /// <summary>最极端：在潜艇内直接关闭光照渲染（等价于 lights 指令），零光照开销，但全艇失去明暗。</summary>
         [Serialize(false, IsPropertySaveable.Yes)] public bool DisableLighting { get; set; }
 
@@ -224,6 +235,38 @@ namespace AIC.Components
                 AccessTools.Method(typeof(Level), nameof(Level.DrawBack),
                     new[] { typeof(GraphicsDevice), typeof(SpriteBatch), typeof(Camera) }),
                 postfix: new HarmonyMethod(typeof(HullAmbientZone), nameof(LevelDrawBackPostfix)));
+
+            // 手持物在光照贴图里是被画成纯黑剪影的，替换掉它才能让手持物亮起来
+            harmony.Patch(
+                AccessTools.Method(typeof(Item), nameof(Item.Draw),
+                    new[] { typeof(SpriteBatch), typeof(bool), typeof(bool), typeof(Color?), typeof(float?), typeof(float?) }),
+                prefix: new HarmonyMethod(typeof(HullAmbientZone), nameof(ItemDrawPrefix)));
+        }
+
+        /// <summary>只拦截光照贴图那一趟（back=true 且 overrideColor 是纯黑）的手持物剪影绘制。</summary>
+        private static void ItemDrawPrefix(Item __instance, bool back, ref Color? overrideColor)
+        {
+            if (!back || !overrideColor.HasValue || overrideColor.Value != Color.Black) { return; }
+            if (__instance?.ParentInventory?.Owner is not Character character) { return; }
+
+            Submarine sub = character.Submarine;
+            if (sub == null) { return; }
+
+            foreach (HullAmbientZone zone in zones)
+            {
+                if (zone?.Item == null || zone.Item.Removed || !zone.BrightenHeldItems) { continue; }
+                if (zone.Item.Submarine != sub) { continue; }
+
+                int brightness = Math.Clamp(zone.HeldItemBrightness, 0, 255);
+                if (brightness <= 0) { continue; }
+                Color color = zone.ZoneColor;
+                overrideColor = new Color(
+                    (byte)Math.Clamp(color.R * brightness / 255, 0, 255),
+                    (byte)Math.Clamp(color.G * brightness / 255, 0, 255),
+                    (byte)Math.Clamp(color.B * brightness / 255, 0, 255),
+                    (byte)255);
+                return;
+            }
         }
 
         /// <summary>
