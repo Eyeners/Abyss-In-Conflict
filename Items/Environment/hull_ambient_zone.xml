@@ -14,7 +14,7 @@
     <Sprite texture="%ModDir%/Items/Environment/transparent16.png" sourcerect="0,0,16,16" depth="0.9" origin="0.5,0.5" />
     <Body width="16" height="16" bodytype="Static" />
     <HullAmbientZone
-        r="235" g="240" b="255" a="255"
+        r="235" g="240" b="255" a="200"
         brightenhelditems="true"
         helditembrightness="255"
         disableshadowcasting="true" />

@@ -79,7 +79,7 @@ namespace AIC.Components
             if (__instance?.Prefab == null || spriteBatch == null) { return true; }
 
             string identifier = __instance.Prefab.Identifier.Value;
-            if (identifier == null || !identifier.StartsWith("aic_cloudwall", StringComparison.OrdinalIgnoreCase))
+            if (identifier == null || !IsCloudWallIdentifier(identifier))
             {
                 return true;
             }
@@ -102,7 +102,14 @@ namespace AIC.Components
             float alpha = Math.Clamp(ParseFloat(config, "aic_alpha", 255f), 0f, 255f);
 
             Color tint = __instance.SpriteColor;
-            tint = new Color(tint.R, tint.G, tint.B, (byte)(tint.A * alpha / 255f));
+            // aic_tint：整体亮度倍率 0~255。背景层在强环境光下会被光照贴图乘到接近满亮，
+            // 想压暗（避免过曝）就把它调低；和 aic_alpha 独立。
+            float tintScale = Math.Clamp(ParseFloat(config, "aic_tint", 255f), 0f, 255f) / 255f;
+            tint = new Color(
+                (byte)Math.Clamp(tint.R * tintScale, 0f, 255f),
+                (byte)Math.Clamp(tint.G * tintScale, 0f, 255f),
+                (byte)Math.Clamp(tint.B * tintScale, 0f, 255f),
+                (byte)(tint.A * alpha / 255f));
 
             Rectangle source = sprite.SourceRect;
             float aspect = source.Height / (float)MathF.Max(1, source.Width);
@@ -197,6 +204,15 @@ namespace AIC.Components
             }
 
             return false;
+        }
+
+        private static bool IsCloudWallIdentifier(string identifier)
+        {
+            return identifier.StartsWith("aic_cloudwall", StringComparison.OrdinalIgnoreCase)
+                || identifier.StartsWith("aic_sky", StringComparison.OrdinalIgnoreCase)
+                || identifier.StartsWith("aic_desert", StringComparison.OrdinalIgnoreCase)
+                || identifier.StartsWith("aic_cloudsea", StringComparison.OrdinalIgnoreCase)
+                || identifier.StartsWith("aic_cloud_fg", StringComparison.OrdinalIgnoreCase);
         }
 
         private static float ParseFloat(ContentXElement element, string name, float fallback)
