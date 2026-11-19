@@ -157,11 +157,18 @@ namespace AIC.Components
             Texture2D beamTex = BeamTexture;
             if (beamTex != null)
             {
-                // 直接用原版等离子束流贴图：亮芯在左端、向末端衰减，加法混合让黑色部分不参与
-                Rectangle src = new Rectangle(0, 470, 1024, 80);
+                // 原版 tracer 粒子贴图：ParticleAtlas 里 1x68 的竖条，加法混合 + 紫色着色
+                Rectangle src = new Rectangle(144, 440, 1, 68);
                 float alpha = Math.Clamp(BeamA, 0, 255) / 255f;
-                spriteBatch.Draw(beamTex, a, src, Color.White * alpha, rotation,
-                    new Vector2(0f, 40f), new Vector2(length / src.Width, BeamWidth / src.Height),
+                Color tint = new Color(
+                    (byte)Math.Clamp(BeamR, 0, 255),
+                    (byte)Math.Clamp(BeamG, 0, 255),
+                    (byte)Math.Clamp(BeamB, 0, 255),
+                    (byte)255) * alpha;
+
+                // 贴图长轴是 Y，旋转 -90° 让 +Y 对齐射线方向；origin 放在起点端
+                spriteBatch.Draw(beamTex, a, src, tint, rotation - MathHelper.PiOver2,
+                    new Vector2(0.5f, 0f), new Vector2(BeamWidth, length / src.Height),
                     SpriteEffects.None, 0f);
                 return;
             }
@@ -183,9 +190,7 @@ namespace AIC.Components
                 beamTextureTried = true;
                 try
                 {
-                    ContentPackage package = Item?.Prefab?.ConfigElement?.ContentPackage;
-                    if (package == null) { return beamTexture; }
-                    string path = System.IO.Path.Combine(package.Path, "卫戍者", "贴图", "等离子束流.png");
+                    string path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Content", "Particles", "ParticleAtlas.png");
                     if (!System.IO.File.Exists(path))
                     {
                         Log("beam texture missing: " + path);
