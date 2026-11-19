@@ -62,6 +62,17 @@ namespace AIC.Components
         [Serialize(3500f, IsPropertySaveable.Yes)] public float FlatLightSpacing { get; set; } = 3500f;
         [Serialize(4500f, IsPropertySaveable.Yes)] public float FlatLightRange { get; set; } = 4500f;
 
+        /// <summary>
+        /// 只给 sub 内的单位补光：每个角色挂一盏跟随的、无阴影的小光源，
+        /// 让角色本体和手里拿着的东西走正常光照路径，不再被 hull 平光“漏掉”。
+        /// </summary>
+        [Serialize(false, IsPropertySaveable.Yes)] public bool UseCharacterLight { get; set; }
+
+        [Serialize(300f, IsPropertySaveable.Yes)] public float CharacterLightRange { get; set; } = 300f;
+
+        /// <summary>跟身光强度 0~255。</summary>
+        [Serialize(200, IsPropertySaveable.Yes)] public int CharacterLightIntensity { get; set; } = 200;
+
         /// <summary>最极端：在潜艇内直接关闭光照渲染（等价于 lights 指令），零光照开销，但全艇失去明暗。</summary>
         [Serialize(false, IsPropertySaveable.Yes)] public bool DisableLighting { get; set; }
 
@@ -72,6 +83,7 @@ namespace AIC.Components
         private Submarine fillSub;
         private LightSourceParams flatParams;
         private bool flatParamsFailed;
+        private readonly Dictionary<Character, LightSource> characterLights = new Dictionary<Character, LightSource>();
         private static Harmony harmony;
         private static readonly List<HullAmbientZone> zones = new List<HullAmbientZone>();
 
@@ -105,6 +117,12 @@ namespace AIC.Components
         public override void Update(float deltaTime, Camera cam)
         {
             Apply();
+#if CLIENT
+            if (UseCharacterLight && Item != null && !Item.Removed && Item.Submarine != null)
+            {
+                UpdateCharacterLights(Item.Submarine);
+            }
+#endif
         }
 
         private void Apply()
@@ -117,6 +135,7 @@ namespace AIC.Components
             {
                 RemoveFillLights();
                 RemoveFlatLights();
+                RemoveCharacterLights();
                 return;
             }
 
@@ -161,6 +180,11 @@ namespace AIC.Components
             else if (!UseFlatLight)
             {
                 RemoveFlatLights();
+            }
+
+            if (!UseCharacterLight && characterLights.Count > 0)
+            {
+                RemoveCharacterLights();
             }
 
             if (!DisableShadowCasting) { return; }
@@ -329,6 +353,70 @@ namespace AIC.Components
                 manager?.RemoveLight(light);
             }
             flatLights.Clear();
+        }
+
+        /// <summary>每个角色身后挂一盏跟随的小光源，让角色和手持物进入正常光照路径。</summary>
+        private void UpdateCharacterLights(Submarine sub)
+        {
+            Color color = ZoneColor;
+            float intensity = Math.Clamp(CharacterLightIntensity, 0, 255) / 255f;
+            Color lightColor = new Color(
+                (byte)Math.Clamp((int)(color.R * intensity), 0, 255),
+                (byte)Math.Clamp((int)(color.G * intensity), 0, 255),
+                (byte)Math.Clamp((int)(color.B * intensity), 0, 255),
+                (byte)255);
+
+            LightManager manager = GameMain.LightManager;
+
+            // 先清理离开 sub / 已移除的角色
+            List<Character> stale = null;
+            foreach (KeyValuePair<Character, LightSource> pair in characterLights)
+            {
+                Character character = pair.Key;
+                if (character == null || character.Removed || character.Submarine != sub)
+                {
+                    (stale ??= new List<Character>()).Add(character);
+                    continue;
+                }
+                pair.Value.Position = character.WorldPosition;
+                pair.Value.Range = MathF.Max(50f, CharacterLightRange);
+                pair.Value.Color = lightColor;
+            }
+            if (stale != null)
+            {
+                foreach (Character character in stale)
+                {
+                    if (character != null && characterLights.TryGetValue(character, out LightSource light))
+                    {
+                        manager?.RemoveLight(light);
+                        characterLights.Remove(character);
+                    }
+                }
+            }
+
+            // 再给 sub 内的角色补灯
+            foreach (Character character in Character.CharacterList)
+            {
+                if (character == null || character.Removed || character.Submarine != sub) { continue; }
+                if (characterLights.ContainsKey(character)) { continue; }
+                var light = new LightSource(character.WorldPosition, MathF.Max(50f, CharacterLightRange), lightColor, sub, true)
+                {
+                    CastShadows = false
+                };
+                characterLights[character] = light;
+            }
+        }
+
+        private void RemoveCharacterLights()
+        {
+            if (characterLights.Count == 0) { return; }
+            LightManager manager = GameMain.LightManager;
+            foreach (LightSource light in characterLights.Values)
+            {
+                if (light == null) { continue; }
+                manager?.RemoveLight(light);
+            }
+            characterLights.Clear();
         }
 
         private void RemoveFillLights()

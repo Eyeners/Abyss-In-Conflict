@@ -10,6 +10,6 @@
         scale="1" description="放置后把所在潜艇的 Hull 环境光设为指定颜色，并可选关闭全艇灯光阴影。">
     <Sprite texture="%ModDir%/Items/Environment/transparent16.png" sourcerect="0,0,16,16" depth="0.9" origin="0.5,0.5" />
     <Body width="16" height="16" bodytype="Static" />
-    <HullAmbientZone r="235" g="240" b="255" a="255" usehullambient="true" usefilllights="true" fillradius="5000" fillspacing="900" fillrange="1200" useflatlight="false" flatlightradius="4000" flatlightspacing="3500" flatlightrange="4500" disableshadowcasting="true" />
+    <HullAmbientZone r="235" g="240" b="255" a="255" usehullambient="true" usefilllights="true" fillradius="5000" fillspacing="900" fillrange="1200" useflatlight="false" flatlightradius="4000" flatlightspacing="3500" flatlightrange="4500" usecharacterlight="false" characterlightrange="300" characterlightintensity="200" disableshadowcasting="true" />
   </Item>
 </Items>
