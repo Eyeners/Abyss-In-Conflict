@@ -49,7 +49,15 @@ namespace AIC.Components
                     AccessTools.Method(typeof(Structure), nameof(Structure.Draw),
                         new[] { typeof(SpriteBatch), typeof(bool), typeof(bool) }),
                     prefix: new HarmonyMethod(typeof(BackgroundCloudWall), nameof(DrawPrefix)));
-                Log("patched Structure.Draw");
+
+                // 带 damageEffect 的 4 参重载是真正的绘制实现。只打 3 参重载时，
+                // 走 4 参直调的那几趟会退回原版绘制 —— 表现就是背景在“正确缩放”和
+                // “原始贴图”之间来回闪。两个重载都要拦。
+                harmony.Patch(
+                    AccessTools.Method(typeof(Structure), nameof(Structure.Draw),
+                        new[] { typeof(SpriteBatch), typeof(bool), typeof(bool), typeof(Effect) }),
+                    prefix: new HarmonyMethod(typeof(BackgroundCloudWall), nameof(DrawPrefixWithEffect)));
+                Log("patched Structure.Draw (3-arg and 4-arg)");
             }
             catch (Exception e)
             {
@@ -72,6 +80,11 @@ namespace AIC.Components
                     DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine);
             }
             catch { /* 日志失败不影响绘制 */ }
+        }
+
+        private static bool DrawPrefixWithEffect(Structure __instance, SpriteBatch spriteBatch, bool editing, bool back, Effect damageEffect)
+        {
+            return DrawPrefix(__instance, spriteBatch, editing, back);
         }
 
         private static bool DrawPrefix(Structure __instance, SpriteBatch spriteBatch, bool editing, bool back)

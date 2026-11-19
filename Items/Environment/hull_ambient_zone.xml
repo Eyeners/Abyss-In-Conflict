@@ -17,6 +17,7 @@
         r="235" g="240" b="255" a="200"
         brightenhelditems="true"
         helditembrightness="255"
-        disableshadowcasting="true" />
+        disableshadowcasting="true"
+        disablelighting="true" />
   </Item>
 </Items>

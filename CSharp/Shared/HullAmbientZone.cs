@@ -42,6 +42,12 @@ namespace AIC.Components
 
         [Serialize(false, IsPropertySaveable.Yes)] public bool DisableShadowCasting { get; set; }
 
+        /// <summary>
+        /// 直接关掉光照渲染（等价于控制台 lights 指令）：整屏均匀全亮、没有明暗，
+        /// 背景层也不会被光照贴图乘成过曝。只在该潜艇内生效，离开自动恢复。
+        /// </summary>
+        [Serialize(false, IsPropertySaveable.Yes)] public bool DisableLighting { get; set; }
+
 #if CLIENT
         private double nextApply;
         private static Harmony harmony;
@@ -72,6 +78,13 @@ namespace AIC.Components
         public override void Update(float deltaTime, Camera cam)
         {
             Apply();
+#if CLIENT
+            if (DisableLighting && Item != null && !Item.Removed && Item.Submarine != null)
+            {
+                // 每帧跟着玩家位置开关：只有控制角色在这个潜艇里时才关闭光照渲染
+                GameMain.LightManager.LightingEnabled = Character.Controlled?.Submarine != Item.Submarine;
+            }
+#endif
         }
 
         private void Apply()
@@ -80,7 +93,11 @@ namespace AIC.Components
             if (Timing.TotalTime < nextApply) { return; }
             nextApply = Timing.TotalTime + 1.5;
 
-            if (Item == null || Item.Removed) { return; }
+            if (Item == null || Item.Removed)
+            {
+                if (DisableLighting) { GameMain.LightManager.LightingEnabled = true; }
+                return;
+            }
 
             Submarine sub = Item.Submarine;
             if (sub == null) { return; }
