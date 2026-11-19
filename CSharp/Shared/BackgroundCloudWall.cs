@@ -176,9 +176,10 @@ namespace AIC.Components
             Vector2 subOffset = __instance.Submarine?.DrawPosition ?? Vector2.Zero;
             float left = rect.X + subOffset.X;
             float top = -(rect.Y + subOffset.Y);
-            // 用原版 Structure.GetDrawDepth() 算深度：它带上了 GetRealDepth（潜艇/船体层级），
-            // 这样和原版结构的遮挡关系一致，不会像之前直接取 sprite.Depth 那样插错层。
-            float depth = __instance.GetDrawDepth();
+            // 用原版 Structure.GetDrawDepth() 算深度（带潜艇/船体层级，遮挡关系和原版一致），
+            // 再叠加一个由 sprite.Depth 决定的小偏移：同一条潜艇里多层云如果拿到相同的
+            // GetDrawDepth()，镜头上下移动时会互相抢层而闪烁；加上固定偏移后相对顺序恒定。
+            float depth = __instance.GetDrawDepth() + sprite.Depth * 0.01f;
 
             int leftPx = (int)MathF.Round(left);
             int topPx = (int)MathF.Round(top);
