@@ -10,21 +10,20 @@ using Microsoft.Xna.Framework.Graphics;
 namespace AIC.Components
 {
     /// <summary>
-    /// 自绘持续光束：在同物品的 RepairTool 每次 Use 时记录时间，然后在绘制阶段
-    /// 沿 RepairTool 的朝向画一条光束。长度取 RepairTool.Range（或用 BeamRange 覆盖），
-    /// 所以没命中任何东西时也会画满整条射程。
+    /// 自绘持续光束：拦截 RepairTool 的客户端视觉方法 UseProjSpecific(deltaTime, raystart, rayEnd)，
+    /// 直接用它算好的射线起点/终点来画光束，所以和造伤射线完全一致，未命中时也会画满整条射程。
     ///
-    /// 只走场景绘制、不进光照贴图，所以 lights 指令关闭光照时依然可见。
+    /// UseProjSpecific 是客户端渲染路径（服务端只跑伤害逻辑），因此不会出现“服务端 Use 不触发、光束不画”的问题。
+    /// 光束走场景绘制、不进光照贴图，lights 指令关闭光照时依然可见。
+    ///
     /// 参数：
-    ///   beamrange       光束长度（0 = 用 RepairTool 的 Range）
     ///   beamwidth       光束核心宽度
     ///   beamr/g/b/a     颜色与透明度
-    ///   beamfadetime    停止使用后光束残留时间（秒）
-    ///   beamstartoffset 从枪口沿方向再往前偏移，避免光束盖住枪口贴图
+    ///   beamfadetime    停止使用后残留时间（秒）
+    ///   beamstartoffset 仅在拿不到原生射线时用于向后偏移起点
     /// </summary>
     internal sealed class BeamVisual : ItemComponent
     {
-        [Serialize(0f, IsPropertySaveable.Yes)] public float BeamRange { get; set; } = 0f;
         [Serialize(40f, IsPropertySaveable.Yes)] public float BeamWidth { get; set; } = 40f;
         [Serialize(255, IsPropertySaveable.Yes)] public int BeamR { get; set; } = 255;
         [Serialize(150, IsPropertySaveable.Yes)] public int BeamG { get; set; } = 150;
@@ -37,6 +36,9 @@ namespace AIC.Components
         private static Harmony harmony;
         private static Texture2D pixel;
         private double lastUse = -999.0;
+        private Vector2 rayStart;
+        private Vector2 rayEnd;
+        private bool hasRay;
 #endif
 
         public BeamVisual(Item item, ContentXElement element) : base(item, element)
@@ -55,9 +57,11 @@ namespace AIC.Components
             if (harmony != null) { return; }
             harmony = new Harmony("aic.beamvisual");
 
+            // 客户端视觉路径：参数里直接带着这一帧的射线起点/终点
             harmony.Patch(
-                AccessTools.Method(typeof(RepairTool), nameof(RepairTool.Use), new[] { typeof(float), typeof(Character) }),
-                postfix: new HarmonyMethod(typeof(BeamVisual), nameof(RepairUsePostfix)));
+                AccessTools.Method(typeof(RepairTool), nameof(RepairTool.UseProjSpecific),
+                    new[] { typeof(float), typeof(Vector2), typeof(Vector2) }),
+                postfix: new HarmonyMethod(typeof(BeamVisual), nameof(UseProjSpecificPostfix)));
 
             harmony.Patch(
                 AccessTools.Method(typeof(Holdable), nameof(Holdable.Draw),
@@ -70,10 +74,14 @@ namespace AIC.Components
                 postfix: new HarmonyMethod(typeof(BeamVisual), nameof(ItemDrawPostfix)));
         }
 
-        private static void RepairUsePostfix(RepairTool __instance)
+        private static void UseProjSpecificPostfix(RepairTool __instance, Vector2 raystart, Vector2 rayEnd)
         {
             BeamVisual beam = __instance?.Item?.GetComponent<BeamVisual>();
-            if (beam != null) { beam.lastUse = Timing.TotalTime; }
+            if (beam == null) { return; }
+            beam.lastUse = Timing.TotalTime;
+            beam.rayStart = raystart;
+            beam.rayEnd = rayEnd;
+            beam.hasRay = true;
         }
 
         private static void HoldableDrawPostfix(Holdable __instance, SpriteBatch spriteBatch)
@@ -93,21 +101,30 @@ namespace AIC.Components
 
         private void DrawBeam(SpriteBatch spriteBatch, float depth)
         {
-            if (Item == null || Item.Removed || Item.body == null) { return; }
+            if (Item == null || Item.Removed) { return; }
             if (Timing.TotalTime - lastUse > Math.Max(0.05, BeamFadeTime)) { return; }
 
-            RepairTool tool = Item.GetComponent<RepairTool>();
-            if (tool == null) { return; }
+            Vector2 origin;
+            Vector2 end;
 
-            float range = BeamRange > 0f ? BeamRange : tool.Range;
-            if (range <= 1f) { return; }
-
-            float angle = Item.body.Rotation;
-            Vector2 direction = new Vector2(MathF.Cos(angle), MathF.Sin(angle))
-                * (Item.body.Dir >= 0 ? 1f : -1f);
-
-            Vector2 origin = tool.TransformedBarrelPos + direction * BeamStartOffset;
-            Vector2 end = origin + direction * range;
+            if (hasRay)
+            {
+                origin = rayStart;
+                end = rayEnd;
+            }
+            else
+            {
+                // 兜底：没有原生射线时按 RepairTool 朝向自己算一条
+                RepairTool tool = Item.GetComponent<RepairTool>();
+                if (tool == null || Item.body == null) { return; }
+                float range = tool.Range;
+                if (range <= 1f) { return; }
+                float angle = Item.body.Rotation;
+                Vector2 direction = new Vector2(MathF.Cos(angle), MathF.Sin(angle))
+                    * (Item.body.Dir >= 0 ? 1f : -1f);
+                origin = tool.TransformedBarrelPos + direction * BeamStartOffset;
+                end = origin + direction * range;
+            }
 
             Vector2 a = MathUtils.FlipY(origin);
             Vector2 b = MathUtils.FlipY(end);
