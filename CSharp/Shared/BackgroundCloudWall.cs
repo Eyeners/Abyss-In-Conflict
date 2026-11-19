@@ -110,7 +110,17 @@ namespace AIC.Components
             if (__instance?.Prefab == null || spriteBatch == null) { return true; }
 
             string identifier = __instance.Prefab.Identifier.Value;
-            if (identifier == null || !IsCloudWallIdentifier(identifier))
+            if (identifier == null) { return true; }
+
+            // 云海/前景云：不接管绘制，只把原版结构自己的 textureOffset 按时间推进，
+            // 由原版 DrawTiled 完成滚动 —— 深度、遮挡、光照全部保持原版行为。
+            if (IsScrollingBackground(identifier))
+            {
+                ApplyScrollOffset(__instance);
+                return true;
+            }
+
+            if (!IsCloudWallIdentifier(identifier))
             {
                 return true;
             }
@@ -270,12 +280,36 @@ namespace AIC.Components
             return false;
         }
 
+        private static bool IsScrollingBackground(string identifier)
+        {
+            return identifier.StartsWith("aic_cloudsea", StringComparison.OrdinalIgnoreCase)
+                || identifier.StartsWith("aic_cloud_fg", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static void ApplyScrollOffset(Structure structure)
+        {
+            try
+            {
+                ContentXElement config = structure.Prefab?.ConfigElement;
+                float speed = ParseFloat(config, "aic_scrollspeed", 12f);
+                if (MathF.Abs(speed) < 0.01f) { return; }
+                AccessTools.FieldRef<Structure, Vector2> offsetRef = TextureOffsetRef;
+                offsetRef(structure) = new Vector2(-(float)Timing.TotalTime * speed, 0f);
+            }
+            catch (Exception e)
+            {
+                Log("scroll offset failed: " + e.Message);
+            }
+        }
+
+        private static AccessTools.FieldRef<Structure, Vector2> textureOffsetRef;
+        private static AccessTools.FieldRef<Structure, Vector2> TextureOffsetRef
+            => textureOffsetRef ??= AccessTools.FieldRefAccess<Structure, Vector2>("textureOffset");
+
         private static bool IsCloudWallIdentifier(string identifier)
         {
-            // 会滚动的层走自绘（需要按时间偏移平铺）；静态背景层交给原版 Structure.Draw。
-            return identifier.StartsWith("aic_cloudwall", StringComparison.OrdinalIgnoreCase)
-                || identifier.StartsWith("aic_cloudsea", StringComparison.OrdinalIgnoreCase)
-                || identifier.StartsWith("aic_cloud_fg", StringComparison.OrdinalIgnoreCase);
+            // 只有老的自绘云墙走自定义绘制；云海/前景云改用原版绘制 + textureOffset 滚动。
+            return identifier.StartsWith("aic_cloudwall", StringComparison.OrdinalIgnoreCase);
         }
 
         private static float ParseFloat(ContentXElement element, string name, float fallback)
