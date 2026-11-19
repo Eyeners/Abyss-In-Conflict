@@ -52,6 +52,10 @@ namespace AIC.Components
         private double nextApply;
         private static Harmony harmony;
         private static readonly List<HullAmbientZone> zones = new List<HullAmbientZone>();
+        // 记录被我们改过环境光的 hull 及其原值，组件被删掉时恢复，避免地图一直发亮
+        private static readonly Dictionary<Hull, Color> originalHullColors = new Dictionary<Hull, Color>();
+        private static bool lightingDisabledByUs;
+        private static double nextMaintain;
 
         internal Color ZoneColor => new Color(
             (byte)Math.Clamp(R, 0, 255),
@@ -91,24 +95,55 @@ namespace AIC.Components
         /// </summary>
         private static void UpdateLightingState()
         {
-            bool anyZone = false;
-            bool disableHere = false;
+            Maintain();
+        }
 
+        /// <summary>
+        /// 每帧维护：清理已删除的组件；没有组件时把光照开关和被改过的 hull 环境光恢复原样。
+        /// 这样删除标记物、保存地图之后不会残留“整张图很亮、lights 反而变暗”的状态。
+        /// </summary>
+        private static void Maintain()
+        {
             for (int i = zones.Count - 1; i >= 0; i--)
             {
                 HullAmbientZone zone = zones[i];
-                if (zone?.Item == null || zone.Item.Removed) { zones.RemoveAt(i); continue; }
-                if (!zone.DisableLighting) { continue; }
-
-                anyZone = true;
-                Submarine sub = zone.Item.Submarine;
-                if (sub == null) { continue; }
-
-                if (Character.Controlled?.Submarine == sub) { disableHere = true; }
-                else if (Screen.Selected is SubEditorScreen && SubEditorScreen.MainSub == sub) { disableHere = true; }
+                if (zone?.Item == null || zone.Item.Removed) { zones.RemoveAt(i); }
             }
 
-            if (anyZone) { GameMain.LightManager.LightingEnabled = !disableHere; }
+            bool anyDisable = false;
+            bool disableHere = false;
+            Submarine controlled = Character.Controlled?.Submarine;
+            Submarine editing = Screen.Selected is SubEditorScreen ? SubEditorScreen.MainSub : null;
+
+            foreach (HullAmbientZone zone in zones)
+            {
+                if (!zone.DisableLighting) { continue; }
+                anyDisable = true;
+                Submarine sub = zone.Item.Submarine;
+                if (sub == null) { continue; }
+                if (controlled == sub || editing == sub) { disableHere = true; }
+            }
+
+            if (zones.Count == 0 || !anyDisable)
+            {
+                if (lightingDisabledByUs)
+                {
+                    GameMain.LightManager.LightingEnabled = true;
+                    lightingDisabledByUs = false;
+                }
+                if (zones.Count == 0 && originalHullColors.Count > 0)
+                {
+                    foreach (KeyValuePair<Hull, Color> pair in originalHullColors)
+                    {
+                        if (pair.Key != null) { pair.Key.AmbientLight = pair.Value; }
+                    }
+                    originalHullColors.Clear();
+                }
+                return;
+            }
+
+            GameMain.LightManager.LightingEnabled = !disableHere;
+            lightingDisabledByUs = disableHere;
         }
 #endif
 
@@ -132,6 +167,7 @@ namespace AIC.Components
             foreach (Hull hull in Hull.HullList)
             {
                 if (hull == null || hull.Submarine != sub) { continue; }
+                if (!originalHullColors.ContainsKey(hull)) { originalHullColors[hull] = hull.AmbientLight; }
                 hull.AmbientLight = color;
             }
 
@@ -172,23 +208,17 @@ namespace AIC.Components
                 AccessTools.Method(typeof(Level), nameof(Level.DrawBack),
                     new[] { typeof(GraphicsDevice), typeof(SpriteBatch), typeof(Camera) }),
                 prefix: new HarmonyMethod(typeof(HullAmbientZone), nameof(LevelDrawBackPrefix)));
+
+            // 编辑器里不会走 Level.DrawBack，用 MapEntity.Update 兜底做恢复
+            harmony.Patch(
+                AccessTools.Method(typeof(MapEntity), nameof(MapEntity.Update),
+                    new[] { typeof(float), typeof(Camera) }),
+                postfix: new HarmonyMethod(typeof(HullAmbientZone), nameof(MapEntityUpdatePostfix)));
         }
 
         private static void LevelDrawBackPrefix()
         {
-            bool anyDisable = false;
-            bool disableHere = false;
-            Submarine sub = Character.Controlled?.Submarine;
-            for (int i = zones.Count - 1; i >= 0; i--)
-            {
-                HullAmbientZone zone = zones[i];
-                if (zone?.Item == null || zone.Item.Removed) { zones.RemoveAt(i); continue; }
-                if (!zone.DisableLighting) { continue; }
-                anyDisable = true;
-                if (sub != null && zone.Item.Submarine == sub) { disableHere = true; }
-            }
-            if (!anyDisable) { return; }
-            GameMain.LightManager.LightingEnabled = !disableHere;
+            Maintain();
 
             if (Timing.TotalTime >= nextLightingLog)
             {
@@ -197,7 +227,7 @@ namespace AIC.Components
                 {
                     System.IO.File.AppendAllText(
                         System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_hullambient.log"),
-                        DateTime.Now.ToString("HH:mm:ss") + "  lighting disableHere=" + disableHere
+                        DateTime.Now.ToString("HH:mm:ss") + "  lighting zones=" + zones.Count
                         + " enabled=" + GameMain.LightManager.LightingEnabled
                         + " controlled=" + (Character.Controlled?.Submarine?.Info?.Name ?? "null") + Environment.NewLine);
                 }
@@ -207,6 +237,14 @@ namespace AIC.Components
 
 #if CLIENT
         private static double nextLightingLog;
+
+        private static void MapEntityUpdatePostfix()
+        {
+            if (zones.Count == 0 && originalHullColors.Count == 0 && !lightingDisabledByUs) { return; }
+            if (Timing.TotalTime < nextMaintain) { return; }
+            nextMaintain = Timing.TotalTime + 0.5;
+            Maintain();
+        }
 #endif
 
         /// <summary>
