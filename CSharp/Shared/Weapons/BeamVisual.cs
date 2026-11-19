@@ -2,6 +2,7 @@ using System;
 using Barotrauma;
 using Barotrauma.Items.Components;
 #if CLIENT
+using FarseerPhysics;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -101,10 +102,11 @@ namespace AIC.Components
             BeamVisual beam = __instance?.Item?.GetComponent<BeamVisual>();
             if (beam == null) { return; }
             beam.lastUse = Timing.TotalTime;
-            beam.rayStart = raystart;
-            beam.rayEnd = rayEnd;
+            // UseProjSpecific 传进来的是模拟单位，绘制要用显示单位
+            beam.rayStart = ConvertUnits.ToDisplayUnits(raystart);
+            beam.rayEnd = ConvertUnits.ToDisplayUnits(rayEnd);
             beam.hasRay = true;
-            Log("ray item=" + (__instance.Item?.Prefab?.Identifier.Value ?? "?") + " start=" + raystart + " end=" + rayEnd);
+            Log("ray item=" + (__instance.Item?.Prefab?.Identifier.Value ?? "?") + " start=" + beam.rayStart + " end=" + beam.rayEnd + " len=" + Vector2.Distance(beam.rayStart, beam.rayEnd).ToString("F0"));
         }
 
         private static void HoldableDrawPostfix(Holdable __instance, SpriteBatch spriteBatch)
@@ -123,9 +125,14 @@ namespace AIC.Components
         private static void ItemDrawPostfix(Item __instance, SpriteBatch spriteBatch, bool editing, bool back)
         {
             if (__instance == null || editing || back) { return; }
-            // 手持物品由 Holdable.Draw 那一趟绘制，这里跳过避免重复
-            if (__instance.ParentInventory?.Owner is Character) { return; }
-            __instance.GetComponent<BeamVisual>()?.DrawBeam(spriteBatch, __instance.GetDrawDepth() + 0.001f);
+            // 手持物品有时走 Holdable.Draw、有时走 Item.Draw，两边都接，实际每帧只会跑其中一条
+            BeamVisual beam = __instance.GetComponent<BeamVisual>();
+            if (beam != null && logCount < 8)
+            {
+                logCount++;
+                Log("item draw item=" + (__instance.Prefab?.Identifier.Value ?? "?"));
+            }
+            beam?.DrawBeam(spriteBatch, __instance.GetDrawDepth() + 0.001f);
         }
 
         private void DrawBeam(SpriteBatch spriteBatch, float depth)
