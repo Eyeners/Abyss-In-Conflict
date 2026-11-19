@@ -165,7 +165,25 @@ namespace AIC.Components
             }
             if (!anyDisable) { return; }
             GameMain.LightManager.LightingEnabled = !disableHere;
+
+            if (Timing.TotalTime >= nextLightingLog)
+            {
+                nextLightingLog = Timing.TotalTime + 2.0;
+                try
+                {
+                    System.IO.File.AppendAllText(
+                        System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_hullambient.log"),
+                        DateTime.Now.ToString("HH:mm:ss") + "  lighting disableHere=" + disableHere
+                        + " enabled=" + GameMain.LightManager.LightingEnabled
+                        + " controlled=" + (Character.Controlled?.Submarine?.Info?.Name ?? "null") + Environment.NewLine);
+                }
+                catch { }
+            }
         }
+
+#if CLIENT
+        private static double nextLightingLog;
+#endif
 
         /// <summary>
         /// 只拦截光照贴图里画手持物剪影的那一趟（back=true 且 overrideColor 是纯黑），
