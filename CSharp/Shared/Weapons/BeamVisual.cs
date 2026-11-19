@@ -118,7 +118,7 @@ namespace AIC.Components
             bool batchOpen = false;
             try
             {
-                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.LinearClamp,
+                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive, SamplerState.LinearClamp,
                     DepthStencilState.None, RasterizerState.CullNone, null, cam.Transform);
                 batchOpen = true;
 
@@ -154,10 +154,55 @@ namespace AIC.Components
                 (byte)Math.Clamp(BeamB, 0, 255),
                 (byte)Math.Clamp(BeamA, 0, 255));
 
+            Texture2D beamTex = BeamTexture;
+            if (beamTex != null)
+            {
+                // 直接用原版等离子束流贴图：亮芯在左端、向末端衰减，加法混合让黑色部分不参与
+                Rectangle src = new Rectangle(0, 470, 1024, 80);
+                float alpha = Math.Clamp(BeamA, 0, 255) / 255f;
+                spriteBatch.Draw(beamTex, a, src, Color.White * alpha, rotation,
+                    new Vector2(0f, 40f), new Vector2(length / src.Width, BeamWidth / src.Height),
+                    SpriteEffects.None, 0f);
+                return;
+            }
+
             Texture2D texture = Pixel;
             DrawQuad(spriteBatch, texture, a, length, BeamWidth * 3.0f, core * 0.18f, rotation, 0f);
             DrawQuad(spriteBatch, texture, a, length, BeamWidth * 1.6f, core * 0.45f, rotation, 0f);
             DrawQuad(spriteBatch, texture, a, length, BeamWidth, core, rotation, 0f);
+        }
+
+        private static Texture2D beamTexture;
+        private static bool beamTextureTried;
+
+        private Texture2D BeamTexture
+        {
+            get
+            {
+                if (beamTextureTried) { return beamTexture; }
+                beamTextureTried = true;
+                try
+                {
+                    ContentPackage package = Item?.Prefab?.ConfigElement?.ContentPackage;
+                    if (package == null) { return beamTexture; }
+                    string path = System.IO.Path.Combine(package.Path, "卫戍者", "贴图", "等离子束流.png");
+                    if (!System.IO.File.Exists(path))
+                    {
+                        Log("beam texture missing: " + path);
+                        return beamTexture;
+                    }
+                    using (System.IO.FileStream stream = System.IO.File.OpenRead(path))
+                    {
+                        beamTexture = Texture2D.FromStream(GameMain.Instance.GraphicsDevice, stream);
+                    }
+                    Log("beam texture loaded: " + beamTexture.Width + "x" + beamTexture.Height);
+                }
+                catch (Exception e)
+                {
+                    Log("beam texture failed: " + e.Message);
+                }
+                return beamTexture;
+            }
         }
 
         private static void DrawQuad(SpriteBatch batch, Texture2D texture, Vector2 start, float length,
