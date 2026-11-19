@@ -48,6 +48,9 @@ namespace AIC.Components
         /// </summary>
         [Serialize(true, IsPropertySaveable.Yes)] public bool DisableLighting { get; set; }
 
+        /// <summary>总开关：可用电路输入 toggle / set 控制，关闭时立即还原光照。</summary>
+        [Serialize(true, IsPropertySaveable.Yes)] public bool Enabled { get; set; } = true;
+
 #if CLIENT
         private double nextApply;
         private static Harmony harmony;
@@ -77,6 +80,22 @@ namespace AIC.Components
         {
             base.OnItemLoaded();
             Apply();
+        }
+
+        public override void ReceiveSignal(Signal signal, Connection connection)
+        {
+            if (connection == null || signal == null) { return; }
+            bool on = !string.IsNullOrWhiteSpace(signal.value) && signal.value != "0" && signal.value != "false";
+            switch (connection.Name)
+            {
+                case "toggle":
+                    if (on) { Enabled = !Enabled; }
+                    break;
+                case "set":
+                case "set_state":
+                    Enabled = on;
+                    break;
+            }
         }
 
         public override void Update(float deltaTime, Camera cam)
@@ -110,6 +129,7 @@ namespace AIC.Components
                 if (zone?.Item == null || zone.Item.Removed) { zones.RemoveAt(i); }
             }
 
+            bool anyEnabled = false;
             bool anyDisable = false;
             bool disableHere = false;
             Submarine controlled = Character.Controlled?.Submarine;
@@ -117,6 +137,8 @@ namespace AIC.Components
 
             foreach (HullAmbientZone zone in zones)
             {
+                if (!zone.Enabled) { continue; }
+                anyEnabled = true;
                 if (!zone.DisableLighting) { continue; }
                 anyDisable = true;
                 Submarine sub = zone.Item.Submarine;
@@ -124,14 +146,14 @@ namespace AIC.Components
                 if (controlled == sub || editing == sub) { disableHere = true; }
             }
 
-            if (zones.Count == 0 || !anyDisable)
+            if (!anyEnabled || !anyDisable)
             {
                 if (lightingDisabledByUs)
                 {
                     GameMain.LightManager.LightingEnabled = true;
                     lightingDisabledByUs = false;
                 }
-                if (zones.Count == 0) { RestoreHullColors(); }
+                if (!anyEnabled) { RestoreHullColors(); }
                 return;
             }
 
@@ -152,6 +174,7 @@ namespace AIC.Components
                 return;
             }
 
+            if (!Enabled) { return; }
             Submarine sub = Item.Submarine;
             if (sub == null) { return; }
 
@@ -273,7 +296,7 @@ namespace AIC.Components
 
             foreach (HullAmbientZone zone in zones)
             {
-                if (zone?.Item == null || zone.Item.Removed || !zone.BrightenHeldItems) { continue; }
+                if (zone?.Item == null || zone.Item.Removed || !zone.Enabled || !zone.BrightenHeldItems) { continue; }
                 if (zone.Item.Submarine != sub) { continue; }
 
                 int brightness = Math.Clamp(zone.HeldItemBrightness, 0, 255);
