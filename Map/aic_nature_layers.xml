@@ -51,6 +51,29 @@
              resizehorizontal="true" resizevertical="true"
              texturescale="1,1"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
-    <sprite texture="%ModDir%/Map/forest_pine.png" sourcerect="0,0,4096,571" depth="0.96" premultiplyalpha="false" origin="0.5,0.5" />
+    <sprite texture="%ModDir%/Map/forest_pine.png" sourcerect="0,0,1024,578" depth="0.96" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+  <structure name="林地山地（远）" identifier="aic_forest_mountain_far"
+             allowattachitems="false" body="false" width="16" height="16"
+             resizehorizontal="true" resizevertical="true"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
+    <sprite texture="%ModDir%/Map/forest_mountain_far.png" sourcerect="0,0,4096,427" depth="0.915" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="林地山地（黄昏）" identifier="aic_forest_mountain_dusk"
+             allowattachitems="false" body="false" width="16" height="16"
+             resizehorizontal="true" resizevertical="true"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
+    <sprite texture="%ModDir%/Map/forest_mountain_dusk.png" sourcerect="0,0,4096,1359" depth="0.905" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="林地山地（黄昏2）" identifier="aic_forest_mountain_dusk2"
+             allowattachitems="false" body="false" width="16" height="16"
+             resizehorizontal="true" resizevertical="true"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
+    <sprite texture="%ModDir%/Map/forest_mountain_dusk2.png" sourcerect="0,0,4096,1359" depth="0.906" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 </prefabs>
