@@ -131,14 +131,7 @@ namespace AIC.Components
                     GameMain.LightManager.LightingEnabled = true;
                     lightingDisabledByUs = false;
                 }
-                if (zones.Count == 0 && originalHullColors.Count > 0)
-                {
-                    foreach (KeyValuePair<Hull, Color> pair in originalHullColors)
-                    {
-                        if (pair.Key != null) { pair.Key.AmbientLight = pair.Value; }
-                    }
-                    originalHullColors.Clear();
-                }
+                if (zones.Count == 0) { RestoreHullColors(); }
                 return;
             }
 
@@ -164,11 +157,20 @@ namespace AIC.Components
 
             Color color = ZoneColor;
 
-            foreach (Hull hull in Hull.HullList)
+            if (DisableLighting)
             {
-                if (hull == null || hull.Submarine != sub) { continue; }
-                if (!originalHullColors.ContainsKey(hull)) { originalHullColors[hull] = hull.AmbientLight; }
-                hull.AmbientLight = color;
+                // 关掉光照渲染时整张光照贴图都不参与，hull 环境光写了也没用，
+                // 这里把之前写过的还原掉，避免留下残留状态。
+                RestoreHullColors();
+            }
+            else
+            {
+                foreach (Hull hull in Hull.HullList)
+                {
+                    if (hull == null || hull.Submarine != sub) { continue; }
+                    if (!originalHullColors.ContainsKey(hull)) { originalHullColors[hull] = hull.AmbientLight; }
+                    hull.AmbientLight = color;
+                }
             }
 
             if (!DisableShadowCasting) { return; }
@@ -237,6 +239,16 @@ namespace AIC.Components
 
 #if CLIENT
         private static double nextLightingLog;
+
+        private static void RestoreHullColors()
+        {
+            if (originalHullColors.Count == 0) { return; }
+            foreach (KeyValuePair<Hull, Color> pair in originalHullColors)
+            {
+                if (pair.Key != null) { pair.Key.AmbientLight = pair.Value; }
+            }
+            originalHullColors.Clear();
+        }
 
         private static void MapEntityUpdatePostfix()
         {
