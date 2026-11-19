@@ -25,6 +25,7 @@ namespace AIC.Components
     {
         private Harmony harmony;
         private static int callLog;
+        private static double nextDiagnostic;
 
         /// <summary>前 40 次绘制调用的诊断记录，用来确认每帧被哪几条绘制通道各调了一次。</summary>
         private static void LogCall(Structure structure, SpriteBatch batch, bool editing, bool back)
@@ -100,6 +101,20 @@ namespace AIC.Components
             Sprite sprite = __instance.Sprite;
             Texture2D texture = sprite?.Texture;
             if (texture == null) { return true; }
+
+            // 诊断：把所有 aic_ 背景结构的实际参数记下来，便于确认画面里到底画了什么
+            if (identifier.StartsWith("aic_", StringComparison.OrdinalIgnoreCase) && Timing.TotalTime >= nextDiagnostic)
+            {
+                nextDiagnostic = Timing.TotalTime + 1.0;
+                Sprite spr = sprite;
+                Log("diag " + identifier
+                    + " rect=" + __instance.Rect
+                    + " texScale=" + __instance.TextureScale
+                    + " scale=" + __instance.Scale
+                    + " spriteDepth=" + spr.Depth
+                    + " drawDepth=" + __instance.GetDrawDepth()
+                    + " tex=" + spr.SourceRect);
+            }
 
             Rectangle rect = __instance.Rect;
             if (rect.Width <= 0 || rect.Height <= 0) { return true; }
