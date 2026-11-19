@@ -58,7 +58,15 @@ namespace AIC.Components
                     AccessTools.Method(typeof(Structure), nameof(Structure.Draw),
                         new[] { typeof(SpriteBatch), typeof(bool), typeof(bool), typeof(Effect) }),
                     prefix: new HarmonyMethod(typeof(BackgroundCloudWall), nameof(DrawPrefixWithEffect)));
-                Log("patched Structure.Draw (3-arg and 4-arg)");
+
+                // 实体是「先按 GetDrawDepth() 排序、再依次 Draw」的，绘制批次的 depth 参数不决定层序。
+                // 原版 Structure.GetDrawDepth() 会混入船体层级，导致我们这层的排序深度和 XML 里的
+                // <sprite depth> 对不上（0.998 会被排到 0.99 前面）。这里对本 mod 的云层直接返回
+                // 它自己的 sprite depth，层序就完全由 prefab 固定，且不会随镜头变化。
+                harmony.Patch(
+                    AccessTools.Method(typeof(Structure), nameof(Structure.GetDrawDepth), Type.EmptyTypes),
+                    prefix: new HarmonyMethod(typeof(BackgroundCloudWall), nameof(GetDrawDepthPrefix)));
+                Log("patched Structure.Draw (3-arg and 4-arg) + GetDrawDepth");
             }
             catch (Exception e)
             {
@@ -81,6 +89,15 @@ namespace AIC.Components
                     DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine);
             }
             catch { /* 日志失败不影响绘制 */ }
+        }
+
+        /// <summary>让排序使用的深度等于 prefab 里固定的 sprite depth，而不是混入船体层级的计算值。</summary>
+        private static bool GetDrawDepthPrefix(Structure __instance, ref float __result)
+        {
+            string identifier = __instance?.Prefab?.Identifier.Value;
+            if (identifier == null || !IsCloudWallIdentifier(identifier)) { return true; }
+            __result = __instance.Sprite?.Depth ?? 0.99f;
+            return false;
         }
 
         private static bool DrawPrefixWithEffect(Structure __instance, SpriteBatch spriteBatch, bool editing, bool back, Effect damageEffect)
