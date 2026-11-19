@@ -4,7 +4,9 @@ using Barotrauma.Items.Components;
 #if CLIENT
 using System.Collections.Generic;
 using Barotrauma.Lights;
+using HarmonyLib;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 #endif
 
 namespace AIC.Components
@@ -43,15 +45,30 @@ namespace AIC.Components
         /// <summary>把同一潜艇里所有灯的阴影关掉（物品灯 + 结构灯）。</summary>
         [Serialize(false, IsPropertySaveable.Yes)] public bool DisableShadowCasting { get; set; }
 
+        /// <summary>
+        /// 最省的开法：直接改全局环境光 LightManager.AmbientLight（等价于 ambientlight 指令）。
+        /// 一次赋值、不增加任何光源体积计算，角色和手持物都会正确变亮；代价是全关卡生效。
+        /// </summary>
+        [Serialize(false, IsPropertySaveable.Yes)] public bool UseGlobalAmbient { get; set; }
+
+        /// <summary>最极端：在潜艇内直接关闭光照渲染（等价于 lights 指令），零光照开销，但全艇失去明暗。</summary>
+        [Serialize(false, IsPropertySaveable.Yes)] public bool DisableLighting { get; set; }
+
 #if CLIENT
         private double nextApply;
         private readonly List<LightSource> fillLights = new List<LightSource>();
         private Submarine fillSub;
+        private static Harmony harmony;
+        private static readonly List<HullAmbientZone> zones = new List<HullAmbientZone>();
 #endif
 
         public HullAmbientZone(Item item, ContentXElement element) : base(item, element)
         {
             IsActive = true;
+#if CLIENT
+            zones.Add(this);
+            EnsurePatched();
+#endif
         }
 
         public override void OnItemLoaded()
@@ -132,6 +149,55 @@ namespace AIC.Components
         }
 
 #if CLIENT
+        internal Color ZoneColor => new Color(
+            (byte)Math.Clamp(R, 0, 255),
+            (byte)Math.Clamp(G, 0, 255),
+            (byte)Math.Clamp(B, 0, 255),
+            (byte)Math.Clamp(A, 0, 255));
+
+        private static void EnsurePatched()
+        {
+            if (harmony != null) { return; }
+            harmony = new Harmony("aic.hullambient.global");
+            harmony.Patch(
+                AccessTools.Method(typeof(Level), nameof(Level.DrawBack),
+                    new[] { typeof(GraphicsDevice), typeof(SpriteBatch), typeof(Camera) }),
+                postfix: new HarmonyMethod(typeof(HullAmbientZone), nameof(LevelDrawBackPostfix)));
+        }
+
+        /// <summary>
+        /// 在 Level.DrawBack 之后（它每帧会用关卡参数覆盖 AmbientLight）补上本区域的设置：
+        /// 这样全局环境光/关闭光照只影响玩家所在的潜艇，不用生成任何真实光源。
+        /// </summary>
+        private static void LevelDrawBackPostfix()
+        {
+            if (zones.Count == 0) { return; }
+
+            bool anyDisableLighting = false;
+            for (int i = zones.Count - 1; i >= 0; i--)
+            {
+                HullAmbientZone zone = zones[i];
+                if (zone?.Item == null || zone.Item.Removed) { zones.RemoveAt(i); continue; }
+                if (zone.DisableLighting) { anyDisableLighting = true; }
+            }
+            if (zones.Count == 0) { return; }
+
+            Submarine sub = Character.Controlled?.Submarine;
+            if (sub == null) { return; }
+
+            Color? ambient = null;
+            bool disableLighting = false;
+            foreach (HullAmbientZone zone in zones)
+            {
+                if (zone.Item?.Submarine != sub) { continue; }
+                if (zone.UseGlobalAmbient) { ambient = zone.ZoneColor; }
+                if (zone.DisableLighting) { disableLighting = true; }
+            }
+
+            if (ambient.HasValue) { GameMain.LightManager.AmbientLight = ambient.Value; }
+            if (anyDisableLighting) { GameMain.LightManager.LightingEnabled = !disableLighting; }
+        }
+
         private void CreateFillLights(Submarine sub, Color color)
         {
             float radius = MathF.Max(200f, FillRadius);
