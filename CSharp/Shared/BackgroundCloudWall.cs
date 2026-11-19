@@ -135,7 +135,28 @@ namespace AIC.Components
             // 多铺一列：滚动偏移会让整排图案左移，只铺 ceil(W/tileW) 列时
             // 最右边会空出一条（最多一个 tile 宽）。多了这一列就从右侧补回来，形成环绕。
             int columns = Math.Max(1, (int)MathF.Ceiling(rect.Width / tileWidth) + 1);
-            int rows = Math.Max(1, (int)MathF.Ceiling(rect.Height / tileHeight));
+
+            // 垂直方向：默认按固定高度平铺；top/bottom 只画一条固定高度的带，
+            // 贴在结构的上/下边缘，用来做「天空在最上、沙地在脚下、云海在最下」的分层。
+            float bottom = top + rect.Height;
+            string anchor = (config?.GetAttributeString("aic_anchor", "tile") ?? "tile").Trim().ToLowerInvariant();
+            int rows;
+            float firstRowTop;
+            if (anchor == "top")
+            {
+                rows = 1;
+                firstRowTop = top;
+            }
+            else if (anchor == "bottom")
+            {
+                rows = 1;
+                firstRowTop = bottom - tileHeight;
+            }
+            else
+            {
+                rows = Math.Max(1, (int)MathF.Ceiling(rect.Height / tileHeight));
+                firstRowTop = top;
+            }
 
             for (int column = 0; column < columns; column++)
             {
@@ -154,7 +175,7 @@ namespace AIC.Components
 
                 for (int row = 0; row < rows; row++)
                 {
-                    float cellTop = top + row * tileHeight;
+                    float cellTop = firstRowTop + row * tileHeight;
                     float cellBottom = cellTop + tileHeight;
                     int y0 = Math.Max(topPx, (int)MathF.Round(cellTop));
                     int y1 = Math.Min(bottomPx, (int)MathF.Round(cellBottom));

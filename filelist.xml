@@ -124,4 +124,5 @@
   <Item file="%ModDir%/Items/Environment/background_tree_test.xml" />
   <Item file="%ModDir%/Items/Environment/hull_ambient_zone.xml" />
   <Structure file="%ModDir%/Map/aic_cloudwalls.xml" />
+  <Structure file="%ModDir%/Map/aic_sky_layers.xml" />
 </contentpackage>
