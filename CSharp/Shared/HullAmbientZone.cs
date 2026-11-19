@@ -3,6 +3,7 @@ using Barotrauma;
 using Barotrauma.Items.Components;
 #if CLIENT
 using System.Collections.Generic;
+using System.Xml.Linq;
 using Barotrauma.Lights;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
@@ -51,15 +52,39 @@ namespace AIC.Components
         /// </summary>
         [Serialize(false, IsPropertySaveable.Yes)] public bool UseGlobalAmbient { get; set; }
 
+        /// <summary>
+        /// 区域平光：用自定义“平顶”光照贴图生成少量大范围补光，叠加后接近一整块均匀亮面。
+        /// 只在标记物周围、只算几盏，属于局部光照，从 sub 外面看也正确。
+        /// </summary>
+        [Serialize(false, IsPropertySaveable.Yes)] public bool UseFlatLight { get; set; }
+
+        [Serialize(4000f, IsPropertySaveable.Yes)] public float FlatLightRadius { get; set; } = 4000f;
+        [Serialize(3500f, IsPropertySaveable.Yes)] public float FlatLightSpacing { get; set; } = 3500f;
+        [Serialize(4500f, IsPropertySaveable.Yes)] public float FlatLightRange { get; set; } = 4500f;
+
         /// <summary>最极端：在潜艇内直接关闭光照渲染（等价于 lights 指令），零光照开销，但全艇失去明暗。</summary>
         [Serialize(false, IsPropertySaveable.Yes)] public bool DisableLighting { get; set; }
 
 #if CLIENT
         private double nextApply;
         private readonly List<LightSource> fillLights = new List<LightSource>();
+        private readonly List<LightSource> flatLights = new List<LightSource>();
         private Submarine fillSub;
+        private LightSourceParams flatParams;
+        private bool flatParamsFailed;
         private static Harmony harmony;
         private static readonly List<HullAmbientZone> zones = new List<HullAmbientZone>();
+
+        internal static void Log(string message)
+        {
+            try
+            {
+                System.IO.File.AppendAllText(
+                    System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_hullambient.log"),
+                    DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine);
+            }
+            catch { }
+        }
 #endif
 
         public HullAmbientZone(Item item, ContentXElement element) : base(item, element)
@@ -91,6 +116,7 @@ namespace AIC.Components
             if (Item == null || Item.Removed)
             {
                 RemoveFillLights();
+                RemoveFlatLights();
                 return;
             }
 
@@ -115,6 +141,7 @@ namespace AIC.Components
             if (fillSub != sub)
             {
                 RemoveFillLights();
+                RemoveFlatLights();
                 fillSub = sub;
             }
 
@@ -125,6 +152,15 @@ namespace AIC.Components
             else if (!UseFillLights)
             {
                 RemoveFillLights();
+            }
+
+            if (UseFlatLight && flatLights.Count == 0)
+            {
+                CreateFlatLights(sub, color);
+            }
+            else if (!UseFlatLight)
+            {
+                RemoveFlatLights();
             }
 
             if (!DisableShadowCasting) { return; }
@@ -223,6 +259,76 @@ namespace AIC.Components
                     fillLights.Add(light);
                 }
             }
+        }
+
+        private void CreateFlatLights(Submarine sub, Color color)
+        {
+            float radius = MathF.Max(500f, FlatLightRadius);
+            float spacing = MathF.Max(500f, FlatLightSpacing);
+            float range = MathF.Max(500f, FlatLightRange);
+            Vector2 center = Item.WorldPosition;
+            Color lightColor = new Color(color.R, color.G, color.B, (byte)255);
+
+            int steps = Math.Max(1, (int)MathF.Ceiling(radius * 2f / spacing));
+            if (steps > 12) { steps = 12; }
+
+            LightSourceParams parameters = BuildFlatParams();
+            for (int x = 0; x <= steps; x++)
+            {
+                for (int y = 0; y <= steps; y++)
+                {
+                    if (flatLights.Count >= 24) { return; }
+                    Vector2 position = new Vector2(center.X - radius + x * spacing, center.Y - radius + y * spacing);
+                    LightSource light = parameters != null
+                        ? new LightSource(parameters)
+                        : new LightSource(position, range, lightColor, sub, false);
+                    light.Position = position;
+                    light.Range = range;
+                    light.Color = lightColor;
+                    light.CastShadows = false;
+                    light.ParentSub = sub;
+                    GameMain.LightManager.AddLight(light);
+                    flatLights.Add(light);
+                }
+            }
+            Log("flat lights created: " + flatLights.Count + " customParams=" + (parameters != null));
+        }
+
+        private LightSourceParams BuildFlatParams()
+        {
+            if (flatParams != null || flatParamsFailed) { return flatParams; }
+            try
+            {
+                ContentPackage package = Item?.Prefab?.ConfigElement?.ContentPackage;
+                if (package == null)
+                {
+                    flatParamsFailed = true;
+                    Log("flat light params failed: no content package on prefab");
+                    return null;
+                }
+                XElement element = XElement.Parse(
+                    "<LightSourceParams><lighttexture texture=\"Map/flatlight.png\" origin=\"0.5,0.5\" size=\"1,1\" /></LightSourceParams>");
+                flatParams = new LightSourceParams(new ContentXElement(package, element));
+                Log("flat light params ok");
+            }
+            catch (Exception e)
+            {
+                flatParamsFailed = true;
+                Log("flat light params failed: " + e.Message);
+            }
+            return flatParams;
+        }
+
+        private void RemoveFlatLights()
+        {
+            if (flatLights.Count == 0) { return; }
+            LightManager manager = GameMain.LightManager;
+            foreach (LightSource light in flatLights)
+            {
+                if (light == null) { continue; }
+                manager?.RemoveLight(light);
+            }
+            flatLights.Clear();
         }
 
         private void RemoveFillLights()
