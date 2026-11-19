@@ -110,4 +110,36 @@
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
     <sprite texture="%ModDir%/Map/sky_dark_2.png" sourcerect="0,0,2048,1225" depth="0.885" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
+  <!-- Fallen Earth：昼夜天空（横向无缝，高度固定，可放大 texturescale） -->
+  <structure name="天空（白昼）" identifier="aic_sky_fe_day"
+             allowattachitems="false" body="false" width="4096" height="728"
+             resizehorizontal="true" resizevertical="false"
+             texturescale="2,2"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
+    <sprite texture="%ModDir%/Map/sky_fe_day.png" sourcerect="0,0,4096,364" depth="0.87" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="天空（黄昏）" identifier="aic_sky_fe_dusk"
+             allowattachitems="false" body="false" width="4096" height="728"
+             resizehorizontal="true" resizevertical="false"
+             texturescale="2,2"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
+    <sprite texture="%ModDir%/Map/sky_fe_dusk.png" sourcerect="0,0,4096,364" depth="0.87" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="天空（星空）" identifier="aic_sky_fe_night"
+             allowattachitems="false" body="false" width="4096" height="728"
+             resizehorizontal="true" resizevertical="false"
+             texturescale="2,2"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
+    <sprite texture="%ModDir%/Map/sky_fe_night.png" sourcerect="0,0,4096,364" depth="0.86" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="天空（太空）" identifier="aic_sky_fe_space"
+             allowattachitems="false" body="false" width="4096" height="728"
+             resizehorizontal="true" resizevertical="false"
+             texturescale="2,2"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
+    <sprite texture="%ModDir%/Map/sky_fe_space.png" sourcerect="0,0,4096,364" depth="0.85" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
 </prefabs>
