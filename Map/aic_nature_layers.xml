@@ -11,7 +11,7 @@
              resizehorizontal="true" resizevertical="true"
              texturescale="1,1"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
-    <sprite texture="%ModDir%/Map/sky_clouds.png" sourcerect="0,0,4096,410" depth="0.89" premultiplyalpha="false" origin="0.5,0.5" />
+    <sprite texture="%ModDir%/Map/sky_clouds.png" sourcerect="0,0,4096,465" depth="0.89" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 
   <structure name="雪山天空" identifier="aic_sky_snow_peaks"
@@ -35,7 +35,7 @@
              resizehorizontal="true" resizevertical="true"
              texturescale="1,1"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
-    <sprite texture="%ModDir%/Map/forest_far.png" sourcerect="0,0,4096,395" depth="0.92" premultiplyalpha="false" origin="0.5,0.5" />
+    <sprite texture="%ModDir%/Map/forest_far.png" sourcerect="0,0,4096,464" depth="0.92" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 
   <structure name="雪山（近丘）" identifier="aic_snow_hills"
@@ -43,7 +43,7 @@
              resizehorizontal="true" resizevertical="true"
              texturescale="1,1"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_snow">
-    <sprite texture="%ModDir%/Map/snow_hills.png" sourcerect="0,0,4096,372" depth="0.93" premultiplyalpha="false" origin="0.5,0.5" />
+    <sprite texture="%ModDir%/Map/snow_hills.png" sourcerect="0,0,4096,436" depth="0.93" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 
   <structure name="松林（近）" identifier="aic_forest_pine"
@@ -51,6 +51,6 @@
              resizehorizontal="true" resizevertical="true"
              texturescale="1,1"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
-    <sprite texture="%ModDir%/Map/forest_pine.png" sourcerect="0,0,4096,509" depth="0.96" premultiplyalpha="false" origin="0.5,0.5" />
+    <sprite texture="%ModDir%/Map/forest_pine.png" sourcerect="0,0,4096,571" depth="0.96" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 </prefabs>
