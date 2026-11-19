@@ -1,15 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
   <!--
-    区域环境光标记物：透明、不可见，放进一个独立潜艇后，
-    会把该潜艇所有 Hull 的环境光设为指定颜色（均匀、无阴影）。
+    区域环境光标记物：透明、不可见。
     C# 实现见 CSharp/Shared/HullAmbientZone.cs。
-    r/g/b/a：0~255，a 同时是强度；disableshadowcasting 会把同艇所有灯的阴影关掉。
+
+    当前是「测试用」配置：开了 hull 环境光 + 全局环境光，关掉补光网格/区域平光/跟身光，
+    用来验证全局环境光能不能点亮手持物。
+    正式用时按注释切换即可（改完要重新放置物品，已放在潜艇里的旧物品不会自动更新属性）。
   -->
   <Item name="区域环境光" identifier="aic_hull_ambient" category="Machine" subcategory="场景工具"
         scale="1" description="放置后把所在潜艇的 Hull 环境光设为指定颜色，并可选关闭全艇灯光阴影。">
     <Sprite texture="%ModDir%/Items/Environment/transparent16.png" sourcerect="0,0,16,16" depth="0.9" origin="0.5,0.5" />
     <Body width="16" height="16" bodytype="Static" />
-    <HullAmbientZone r="235" g="240" b="255" a="255" usehullambient="true" usefilllights="true" fillradius="5000" fillspacing="900" fillrange="1200" useflatlight="false" flatlightradius="4000" flatlightspacing="3500" flatlightrange="4500" usecharacterlight="false" characterlightrange="300" characterlightintensity="200" disableshadowcasting="true" />
+    <HullAmbientZone
+        r="235" g="240" b="255" a="255"
+
+        usehullambient="true"
+        usefilllights="false"
+        fillradius="5000" fillspacing="900" fillrange="1200"
+
+        useflatlight="false"
+        flatlightradius="4000" flatlightspacing="3500" flatlightrange="4500"
+
+        useglobalambient="true"
+
+        usecharacterlight="false"
+        characterlightrange="300" characterlightintensity="200"
+
+        disableshadowcasting="true" />
   </Item>
 </Items>
