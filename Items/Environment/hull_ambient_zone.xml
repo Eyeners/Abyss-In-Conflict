@@ -2,36 +2,21 @@
 <Items>
   <!--
     区域环境光标记物：透明、不可见。
-    C# 实现见 CSharp/Shared/HullAmbientZone.cs。
+    放置后把所在潜艇所有 Hull 的环境光设为指定颜色（整块均匀、无阴影），
+    并提亮单位手里的物品。C# 实现见 CSharp/Shared/HullAmbientZone.cs。
 
-    当前是「测试用」配置：
-      - hull 环境光开（背景整块平光）
-      - 手持物直接提亮开（brightenhelditems，本次要验证的）
-      - 其余补光模式全关，避免干扰
-    改完属性后需要重新放置物品；已放在潜艇里的旧物品不会自动更新。
+    r/g/b/a：0~255，a 同时是强度
+    helditembrightness：手持物亮度 0~255
+    disableshadowcasting：是否关掉同艇所有灯的阴影
   -->
   <Item name="区域环境光" identifier="aic_hull_ambient" category="Machine" subcategory="场景工具"
-        scale="1" description="放置后把所在潜艇的 Hull 环境光设为指定颜色，并可选关闭全艇灯光阴影。">
+        scale="1" description="放置后把所在潜艇的 Hull 环境光设为指定颜色，并提亮手持物。">
     <Sprite texture="%ModDir%/Items/Environment/transparent16.png" sourcerect="0,0,16,16" depth="0.9" origin="0.5,0.5" />
     <Body width="16" height="16" bodytype="Static" />
     <HullAmbientZone
         r="235" g="240" b="255" a="255"
-
-        usehullambient="true"
-        usefilllights="false"
-        fillradius="5000" fillspacing="900" fillrange="1200"
-
-        useflatlight="false"
-        flatlightradius="4000" flatlightspacing="3500" flatlightrange="4500"
-
-        useglobalambient="false"
-
-        usecharacterlight="false"
-        characterlightrange="300" characterlightintensity="200"
-
         brightenhelditems="true"
         helditembrightness="255"
-
         disableshadowcasting="true" />
   </Item>
 </Items>
