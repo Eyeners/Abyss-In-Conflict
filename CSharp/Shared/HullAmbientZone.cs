@@ -79,14 +79,38 @@ namespace AIC.Components
         {
             Apply();
 #if CLIENT
-            // 兜底：即使 DrawBack 的 prefix 没跑到，角色在艇内时也保持光照关闭
-            if (DisableLighting && Item != null && !Item.Removed && Item.Submarine != null
-                && Character.Controlled?.Submarine == Item.Submarine)
-            {
-                GameMain.LightManager.LightingEnabled = false;
-            }
+            UpdateLightingState();
 #endif
         }
+
+#if CLIENT
+        /// <summary>
+        /// 在游戏画面和潜艇编辑器里都保持与 lights 指令一致的状态：
+        /// 只看「当前是否处于该潜艇（或正在编辑它）」，不依赖 Level.DrawBack，
+        /// 也不依赖 Character.Controlled（编辑器里没有控制角色）。
+        /// </summary>
+        private static void UpdateLightingState()
+        {
+            bool anyZone = false;
+            bool disableHere = false;
+
+            for (int i = zones.Count - 1; i >= 0; i--)
+            {
+                HullAmbientZone zone = zones[i];
+                if (zone?.Item == null || zone.Item.Removed) { zones.RemoveAt(i); continue; }
+                if (!zone.DisableLighting) { continue; }
+
+                anyZone = true;
+                Submarine sub = zone.Item.Submarine;
+                if (sub == null) { continue; }
+
+                if (Character.Controlled?.Submarine == sub) { disableHere = true; }
+                else if (Screen.Selected is SubEditorScreen && SubEditorScreen.MainSub == sub) { disableHere = true; }
+            }
+
+            if (anyZone) { GameMain.LightManager.LightingEnabled = !disableHere; }
+        }
+#endif
 
         private void Apply()
         {
