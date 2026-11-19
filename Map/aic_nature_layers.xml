@@ -49,7 +49,7 @@
   <!-- 单排松树：带树干和根部，底部对齐一条地面线，横向无缝；高度固定，不纵向平铺。 -->
   <structure name="松林（近）" identifier="aic_forest_pine"
              allowattachitems="false" body="false" width="2048" height="940"
-             resizehorizontal="true" resizevertical="false"
+             resizehorizontal="true" resizevertical="true"
              texturescale="1,1"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
     <sprite texture="%ModDir%/Map/forest_pine.png" sourcerect="0,0,2048,940" depth="0.96" premultiplyalpha="false" origin="0.5,0.5" />
@@ -57,7 +57,7 @@
 
   <structure name="松林树线" identifier="aic_forest_treeline"
              allowattachitems="false" body="false" width="4096" height="280"
-             resizehorizontal="true" resizevertical="false"
+             resizehorizontal="true" resizevertical="true"
              texturescale="1,1"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
     <sprite texture="%ModDir%/Map/forest_treeline.png" sourcerect="0,0,4096,280" depth="0.94" premultiplyalpha="false" origin="0.5,0.5" />
@@ -88,7 +88,7 @@
   <!-- Intrusion 2：河岸雪林（山地 + 林地 + 冰面） -->
   <structure name="河岸雪林" identifier="aic_river_forest"
              allowattachitems="false" body="false" width="4096" height="1107"
-             resizehorizontal="true" resizevertical="false"
+             resizehorizontal="true" resizevertical="true"
              texturescale="1,1"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
     <sprite texture="%ModDir%/Map/river_forest.png" sourcerect="0,0,4096,1107" depth="0.92" premultiplyalpha="false" origin="0.5,0.5" />
@@ -113,7 +113,7 @@
   <!-- Fallen Earth：昼夜天空（横向无缝，高度固定，可放大 texturescale） -->
   <structure name="天空（白昼）" identifier="aic_sky_fe_day"
              allowattachitems="false" body="false" width="4096" height="728"
-             resizehorizontal="true" resizevertical="false"
+             resizehorizontal="true" resizevertical="true"
              texturescale="2,2"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
     <sprite texture="%ModDir%/Map/sky_fe_day.png" sourcerect="0,0,4096,364" depth="0.87" premultiplyalpha="false" origin="0.5,0.5" />
@@ -121,7 +121,7 @@
 
   <structure name="天空（黄昏）" identifier="aic_sky_fe_dusk"
              allowattachitems="false" body="false" width="4096" height="728"
-             resizehorizontal="true" resizevertical="false"
+             resizehorizontal="true" resizevertical="true"
              texturescale="2,2"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
     <sprite texture="%ModDir%/Map/sky_fe_dusk.png" sourcerect="0,0,4096,364" depth="0.87" premultiplyalpha="false" origin="0.5,0.5" />
@@ -129,7 +129,7 @@
 
   <structure name="天空（星空）" identifier="aic_sky_fe_night"
              allowattachitems="false" body="false" width="4096" height="728"
-             resizehorizontal="true" resizevertical="false"
+             resizehorizontal="true" resizevertical="true"
              texturescale="2,2"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
     <sprite texture="%ModDir%/Map/sky_fe_night.png" sourcerect="0,0,4096,364" depth="0.86" premultiplyalpha="false" origin="0.5,0.5" />
@@ -137,7 +137,7 @@
 
   <structure name="天空（太空）" identifier="aic_sky_fe_space"
              allowattachitems="false" body="false" width="4096" height="728"
-             resizehorizontal="true" resizevertical="false"
+             resizehorizontal="true" resizevertical="true"
              texturescale="2,2"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
     <sprite texture="%ModDir%/Map/sky_fe_space.png" sourcerect="0,0,4096,364" depth="0.85" premultiplyalpha="false" origin="0.5,0.5" />
