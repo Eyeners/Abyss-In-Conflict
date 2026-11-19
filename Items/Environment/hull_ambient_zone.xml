@@ -1,23 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
   <!--
-    区域环境光标记物：透明、不可见。
-    放置后把所在潜艇所有 Hull 的环境光设为指定颜色（整块均匀、无阴影），
-    并提亮单位手里的物品。C# 实现见 CSharp/Shared/HullAmbientZone.cs。
+    区域光照控制标记物：透明、不可见。
+    只做两件事：关闭所在潜艇的光照渲染（等价 lights 指令）＋可选地提亮手持物。
+    不再写 Hull 环境光（那套光源填充已移除），删除后不会留下残留亮度。
+    C# 实现见 CSharp/Shared/HullAmbientZone.cs。
 
-    r/g/b/a：0~255，a 同时是强度
-    helditembrightness：手持物亮度 0~255
+    enabled：总开关，可由电路 toggle / set_state 控制
+    disablelighting：是否关闭光照渲染（等价 lights）
     disableshadowcasting：是否关掉同艇所有灯的阴影
+    helditembrightness：手持物亮度 0~255
   -->
-  <Item name="区域环境光" identifier="aic_hull_ambient" category="Machine" subcategory="场景工具"
-        scale="1" description="放置后把所在潜艇的 Hull 环境光设为指定颜色，并提亮手持物。">
+  <Item name="区域光照控制" identifier="aic_hull_ambient" category="Machine" subcategory="场景工具"
+        scale="1" description="关闭所在潜艇的光照渲染（等价 lights），可选提亮手持物。">
     <Sprite texture="%ModDir%/Items/Environment/transparent16.png" sourcerect="0,0,16,16" depth="0.9" origin="0.5,0.5" />
     <Body width="16" height="16" bodytype="Static" />
     <HullAmbientZone
-        r="235" g="240" b="255" a="200"
+        enabled="true"
         brightenhelditems="true"
         helditembrightness="255"
-        disableshadowcasting="true"
+        disableshadowcasting="false"
         disablelighting="true" />
     <ConnectionPanel selectkey="Action" canbeselected="true" msg="ItemMsgRewireScrewdriver" hudpriority="10">
       <GuiFrame relativesize="0.22,0.16" minsize="360,160" anchor="Center" style="ConnectionPanel" />
