@@ -148,6 +148,7 @@ namespace AIC.Components
                 (byte)Math.Clamp(B, 0, 255),
                 (byte)Math.Clamp(A, 0, 255));
 
+            Log("apply sub=" + (sub.Info?.Name ?? "null") + " itemSub=" + (Item.Submarine?.Info?.Name ?? "null") + " hulls=" + Hull.HullList.Count + " chars=" + Character.CharacterList.Count + " charLights=" + characterLights.Count);
             if (UseHullAmbient)
             {
                 foreach (Hull hull in Hull.HullList)
@@ -404,6 +405,7 @@ namespace AIC.Components
                     CastShadows = false
                 };
                 characterLights[character] = light;
+                Log("char light+ " + character.Name + " pos=" + character.WorldPosition + " range=" + light.Range + " sub=" + (character.Submarine?.Info?.Name ?? "null"));
             }
         }
 
