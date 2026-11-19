@@ -2,6 +2,7 @@ using System;
 using Barotrauma;
 using Barotrauma.Items.Components;
 #if CLIENT
+using System.Collections.Generic;
 using Barotrauma.Lights;
 using Microsoft.Xna.Framework;
 #endif
@@ -9,17 +10,22 @@ using Microsoft.Xna.Framework;
 namespace AIC.Components
 {
     /// <summary>
-    /// 区域环境光：放置后把所在潜艇的所有 Hull 环境光设为指定颜色。
+    /// 区域环境光 + 补光。
     ///
-    /// 引擎的 LightManager.RenderLightMap 会把每个 Hull 的 AmbientLight 按 hull 矩形
-    /// 画进光照贴图，所以这是整块区域均匀、无衰减、无阴影的光照，适合开阔场景。
+    /// 两种光照方式，可单独开关：
+    ///   1. hull 环境光（usehullambient）：把所在潜艇所有 Hull 的 AmbientLight 设为指定颜色。
+    ///      引擎会把 hull 矩形画成一块平光，适合做背景/远景的均匀底光；但它只作用于背景光照缓冲，
+    ///      角色和手里的东西是另一套光照路径，单靠它会让手持物变黑。
+    ///   2. 真实补光（usefilllights）：以本物品为中心，按间距生成一圈无阴影的点光源，
+    ///      这些是真正的 LightSource，角色与手持物都能被正确照亮。
     ///
     /// 参数（写在物品 XML 的 &lt;HullAmbientZone&gt; 上）：
-    ///   r/g/b/a            0~255，a 同时是强度
-    ///   disableshadowcasting  是否把同一潜艇内所有灯的 castshadows 关掉
-    ///
-    /// 注意：光照是客户端渲染，组件逻辑用 #if CLIENT 包住；换关/读档后 hull 会重建，
-    /// 所以这里按固定间隔重复应用一次，保证重建后仍然生效。
+    ///   usehullambient / r / g / b / a     hull 环境光开关与颜色（a 即强度）
+    ///   usefilllights                     是否生成真实补光，默认 true
+    ///   fillradius                        补光覆盖半径（世界单位），默认 5000
+    ///   fillspacing                       补光间距，默认 900
+    ///   fillrange                         单盏补光半径，默认 1200
+    ///   disableshadowcasting              是否关掉同艇所有灯的阴影
     /// </summary>
     internal sealed class HullAmbientZone : ItemComponent
     {
@@ -28,11 +34,19 @@ namespace AIC.Components
         [Serialize(255, IsPropertySaveable.Yes)] public int B { get; set; } = 255;
         [Serialize(255, IsPropertySaveable.Yes)] public int A { get; set; } = 255;
 
+        [Serialize(true, IsPropertySaveable.Yes)] public bool UseHullAmbient { get; set; } = true;
+        [Serialize(true, IsPropertySaveable.Yes)] public bool UseFillLights { get; set; } = true;
+        [Serialize(5000f, IsPropertySaveable.Yes)] public float FillRadius { get; set; } = 5000f;
+        [Serialize(900f, IsPropertySaveable.Yes)] public float FillSpacing { get; set; } = 900f;
+        [Serialize(1200f, IsPropertySaveable.Yes)] public float FillRange { get; set; } = 1200f;
+
         /// <summary>把同一潜艇里所有灯的阴影关掉（物品灯 + 结构灯）。</summary>
         [Serialize(false, IsPropertySaveable.Yes)] public bool DisableShadowCasting { get; set; }
 
 #if CLIENT
         private double nextApply;
+        private readonly List<LightSource> fillLights = new List<LightSource>();
+        private Submarine fillSub;
 #endif
 
         public HullAmbientZone(Item item, ContentXElement element) : base(item, element)
@@ -57,7 +71,13 @@ namespace AIC.Components
             if (Timing.TotalTime < nextApply) { return; }
             nextApply = Timing.TotalTime + 1.5;
 
-            Submarine sub = Item?.Submarine;
+            if (Item == null || Item.Removed)
+            {
+                RemoveFillLights();
+                return;
+            }
+
+            Submarine sub = Item.Submarine;
             if (sub == null) { return; }
 
             Color color = new Color(
@@ -66,10 +86,28 @@ namespace AIC.Components
                 (byte)Math.Clamp(B, 0, 255),
                 (byte)Math.Clamp(A, 0, 255));
 
-            foreach (Hull hull in Hull.HullList)
+            if (UseHullAmbient)
             {
-                if (hull == null || hull.Submarine != sub) { continue; }
-                hull.AmbientLight = color;
+                foreach (Hull hull in Hull.HullList)
+                {
+                    if (hull == null || hull.Submarine != sub) { continue; }
+                    hull.AmbientLight = color;
+                }
+            }
+
+            if (fillSub != sub)
+            {
+                RemoveFillLights();
+                fillSub = sub;
+            }
+
+            if (UseFillLights && fillLights.Count == 0)
+            {
+                CreateFillLights(sub, color);
+            }
+            else if (!UseFillLights)
+            {
+                RemoveFillLights();
             }
 
             if (!DisableShadowCasting) { return; }
@@ -92,5 +130,47 @@ namespace AIC.Components
             }
 #endif
         }
+
+#if CLIENT
+        private void CreateFillLights(Submarine sub, Color color)
+        {
+            float radius = MathF.Max(200f, FillRadius);
+            float spacing = MathF.Max(200f, FillSpacing);
+            float range = MathF.Max(200f, FillRange);
+            Vector2 center = Item.WorldPosition;
+            Color lightColor = new Color(color.R, color.G, color.B, (byte)255);
+
+            int steps = Math.Max(1, (int)MathF.Ceiling(radius * 2f / spacing));
+            if (steps > 16) { steps = 16; }
+
+            for (int x = 0; x <= steps; x++)
+            {
+                for (int y = 0; y <= steps; y++)
+                {
+                    if (fillLights.Count >= 64) { return; }
+                    float px = center.X - radius + x * spacing;
+                    float py = center.Y - radius + y * spacing;
+                    var light = new LightSource(new Vector2(px, py), range, lightColor, sub, true)
+                    {
+                        CastShadows = false
+                    };
+                    fillLights.Add(light);
+                }
+            }
+        }
+
+        private void RemoveFillLights()
+        {
+            if (fillLights.Count == 0) { return; }
+            LightManager manager = GameMain.LightManager;
+            foreach (LightSource light in fillLights)
+            {
+                if (light == null) { continue; }
+                manager?.RemoveLight(light);
+            }
+            fillLights.Clear();
+            fillSub = null;
+        }
+#endif
     }
 }
