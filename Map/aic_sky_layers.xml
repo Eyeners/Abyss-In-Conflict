@@ -8,13 +8,13 @@
     缩放用原版的 texturescale 控制：
       texturescale="7,7"   每块贴图放大 7 倍（天空）
       texturescale="1,1"   原尺寸（沙地、云海）
-      texturescale="2,2"   放大 2 倍（前景云）
+      texturescale="3,3"   放大 3 倍（前景云近）
     需要横向平铺就保留 resizehorizontal="true"。
   -->
   <structure name="蓝天" identifier="aic_sky_blue"
              allowattachitems="false" body="false" width="16" height="16"
              resizehorizontal="true" resizevertical="true"
-             texturescale="5,5"
+             texturescale="7,7"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
     <sprite texture="%ModDir%/Map/sky_blue.png" sourcerect="0,0,2048,512" depth="0.90" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
@@ -32,7 +32,7 @@
              resizehorizontal="true" resizevertical="true"
              texturescale="1,1"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_cloudsea">
-    <sprite texture="%ModDir%/Map/cloud_sea_far.png" sourcerect="0,0,4096,1049" depth="0.95" premultiplyalpha="false" origin="0.5,0.5" />
+    <sprite texture="%ModDir%/Map/cloud_sea_far.png" sourcerect="0,0,4096,949" depth="0.95" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 
   <structure name="云海（近）" identifier="aic_cloudsea_near"
@@ -40,7 +40,7 @@
              resizehorizontal="true" resizevertical="true"
              texturescale="1,1"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_cloudsea">
-    <sprite texture="%ModDir%/Map/cloud_sea.png" sourcerect="0,0,4096,1049" depth="0.97" premultiplyalpha="false" origin="0.5,0.5" />
+    <sprite texture="%ModDir%/Map/cloud_sea.png" sourcerect="0,0,4096,949" depth="0.97" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 
   <!--
@@ -50,16 +50,16 @@
   <structure name="前景云（近）" identifier="aic_cloud_fg_near"
              allowattachitems="false" body="false" width="16" height="16"
              resizehorizontal="true" resizevertical="true"
-             texturescale="2,2"
+             texturescale="3,3"
              category="Decorative" subcategory="场景前景" tags="backgroundwall,aic_cloudfg">
-    <sprite texture="%ModDir%/Map/cloud_fg_near.png" sourcerect="0,0,4096,1638" depth="0.9990" premultiplyalpha="false" origin="0.5,0.5" />
+    <sprite texture="%ModDir%/Map/cloud_fg_near.png" sourcerect="0,0,4096,949" depth="0.9990" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 
   <structure name="前景云（远）" identifier="aic_cloud_fg_far"
              allowattachitems="false" body="false" width="16" height="16"
              resizehorizontal="true" resizevertical="true"
-             texturescale="1.5,1.5"
+             texturescale="2,2"
              category="Decorative" subcategory="场景前景" tags="backgroundwall,aic_cloudfg">
-    <sprite texture="%ModDir%/Map/cloud_fg_far.png" sourcerect="0,0,4096,1593" depth="0.9985" premultiplyalpha="false" origin="0.5,0.5" />
+    <sprite texture="%ModDir%/Map/cloud_fg_far.png" sourcerect="0,0,4096,949" depth="0.9985" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 </prefabs>
