@@ -125,4 +125,5 @@
   <Item file="%ModDir%/Items/Environment/hull_ambient_zone.xml" />
   <Structure file="%ModDir%/Map/aic_cloudwalls.xml" />
   <Structure file="%ModDir%/Map/aic_sky_layers.xml" />
+  <Structure file="%ModDir%/Map/aic_nature_layers.xml" />
 </contentpackage>

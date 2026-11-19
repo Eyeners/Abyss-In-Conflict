@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<prefabs>
+  <!--
+    Intrusion 2 素材做的自然背景层（结构）。
+    贴图是从 E:\Intrusion.2.Build.42885\analysis\backgrounds 里取的单帧，
+    统一做成 2048 宽、左右镜像的无缝条带，再由原版 Structure.Draw 平铺绘制。
+    缩放用原版 texturescale；每层之间靠 depth 决定前后。
+  -->
+  <structure name="天空（云）" identifier="aic_sky_clouds"
+             allowattachitems="false" body="false" width="16" height="16"
+             resizehorizontal="true" resizevertical="true"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
+    <sprite texture="%ModDir%/Map/sky_clouds.png" sourcerect="0,0,4096,410" depth="0.89" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="雪山天空" identifier="aic_sky_snow_peaks"
+             allowattachitems="false" body="false" width="16" height="16"
+             resizehorizontal="true" resizevertical="true"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_snow">
+    <sprite texture="%ModDir%/Map/sky_snow_peaks.png" sourcerect="0,0,4096,914" depth="0.90" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="雪山（远峰）" identifier="aic_snow_mountains"
+             allowattachitems="false" body="false" width="16" height="16"
+             resizehorizontal="true" resizevertical="true"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_snow">
+    <sprite texture="%ModDir%/Map/snow_mountains.png" sourcerect="0,0,4096,396" depth="0.91" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="松林（远）" identifier="aic_forest_far"
+             allowattachitems="false" body="false" width="16" height="16"
+             resizehorizontal="true" resizevertical="true"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
+    <sprite texture="%ModDir%/Map/forest_far.png" sourcerect="0,0,4096,395" depth="0.92" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="雪山（近丘）" identifier="aic_snow_hills"
+             allowattachitems="false" body="false" width="16" height="16"
+             resizehorizontal="true" resizevertical="true"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_snow">
+    <sprite texture="%ModDir%/Map/snow_hills.png" sourcerect="0,0,4096,372" depth="0.93" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="松林（近）" identifier="aic_forest_pine"
+             allowattachitems="false" body="false" width="16" height="16"
+             resizehorizontal="true" resizevertical="true"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
+    <sprite texture="%ModDir%/Map/forest_pine.png" sourcerect="0,0,4096,509" depth="0.96" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+</prefabs>
