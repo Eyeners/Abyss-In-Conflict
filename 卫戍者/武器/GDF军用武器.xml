@@ -150,6 +150,14 @@
       </LightComponent>
     </RepairTool>
 
+    <!-- lights 关闭时也能看见的等离子束：自绘、不依赖光照贴图。 -->
+    <BeamVisual
+      beamrange="0"
+      beamwidth="40"
+      beamr="190" beamg="225" beamb="255" beama="220"
+      beamfadetime="0.15"
+      beamstartoffset="20" />
+
     <ItemContainer
       capacity="1"
       maxstacksize="1"
