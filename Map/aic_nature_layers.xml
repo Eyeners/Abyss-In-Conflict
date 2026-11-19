@@ -85,4 +85,29 @@
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
     <sprite texture="%ModDir%/Map/forest_mountain_dusk2.png" sourcerect="0,0,4096,1359" depth="0.906" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
+  <!-- Intrusion 2：河岸雪林（山地 + 林地 + 冰面） -->
+  <structure name="河岸雪林" identifier="aic_river_forest"
+             allowattachitems="false" body="false" width="4096" height="1107"
+             resizehorizontal="true" resizevertical="false"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
+    <sprite texture="%ModDir%/Map/river_forest.png" sourcerect="0,0,4096,1107" depth="0.92" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <!-- Intrusion 2：林地/山地边上的两种暗色天空 -->
+  <structure name="暗色天空 1" identifier="aic_sky_dark_1"
+             allowattachitems="false" body="false" width="2048" height="974"
+             resizehorizontal="true" resizevertical="true"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
+    <sprite texture="%ModDir%/Map/sky_dark_1.png" sourcerect="0,0,2048,974" depth="0.88" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="暗色天空 2" identifier="aic_sky_dark_2"
+             allowattachitems="false" body="false" width="2048" height="1225"
+             resizehorizontal="true" resizevertical="true"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
+    <sprite texture="%ModDir%/Map/sky_dark_2.png" sourcerect="0,0,2048,1225" depth="0.885" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
 </prefabs>
