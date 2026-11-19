@@ -2,10 +2,11 @@
 <prefabs>
   <!--
     地表场景背景层（结构）。
-    素材来自 Farlight Commanders 的 background 资源，已重做成左右无缝条带。
+    素材来自 Farlight Commanders 的 background 资源，已重做成左右镜像无缝条带
+    （镜像拼接保证平铺时任何位置都不会出现断裂）。
     用法：编辑器 → 结构(Decorative / 地表背景) 放好区域，内部按固定尺寸平铺。
     aic_anchor="top"    只画一条固定高度的带，贴在结构上边缘（天空）
-    aic_anchor="bottom" 只画一条固定高度的带，贴在结构下边缘（沙地、云海）
+    aic_anchor="bottom" 只画一条固定高度的带，贴在结构下边缘（沙地）
     aic_anchor="tile"   垂直方向也平铺（默认）
     高度恒定：平铺尺寸只由 aic_tilewidth 和贴图比例决定，不随结构高度缩放。
   -->
@@ -13,7 +14,7 @@
              allowattachitems="false" body="false" width="16" height="16"
              resizehorizontal="true" resizevertical="true"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_cloudwall"
-             aic_scrollspeed="0" aic_alpha="255" aic_tilewidth="2048" aic_anchor="top">
+             aic_scrollspeed="0" aic_alpha="255" aic_tilewidth="14336" aic_anchor="top">
     <sprite texture="%ModDir%/Map/sky_blue.png" sourcerect="0,0,2048,512" depth="0.90" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 
@@ -21,23 +22,44 @@
              allowattachitems="false" body="false" width="16" height="16"
              resizehorizontal="true" resizevertical="true"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_cloudwall"
-             aic_scrollspeed="1.5" aic_alpha="255" aic_tilewidth="2048" aic_anchor="bottom">
-    <sprite texture="%ModDir%/Map/desert_far.png" sourcerect="0,0,2048,383" depth="0.93" premultiplyalpha="false" origin="0.5,0.5" />
+             aic_scrollspeed="1.5" aic_alpha="255" aic_tilewidth="4096" aic_anchor="bottom">
+    <sprite texture="%ModDir%/Map/desert_far.png" sourcerect="0,0,4096,358" depth="0.93" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 
   <structure name="云海（远）" identifier="aic_cloudsea_far"
              allowattachitems="false" body="false" width="16" height="16"
              resizehorizontal="true" resizevertical="true"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_cloudwall"
-             aic_scrollspeed="3" aic_alpha="170" aic_tilewidth="2048" aic_anchor="bottom">
-    <sprite texture="%ModDir%/Map/cloud_sea_far.png" sourcerect="0,0,2048,1120" depth="0.95" premultiplyalpha="false" origin="0.5,0.5" />
+             aic_scrollspeed="3" aic_alpha="170" aic_tilewidth="4096" aic_anchor="bottom">
+    <sprite texture="%ModDir%/Map/cloud_sea_far.png" sourcerect="0,0,4096,1049" depth="0.95" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 
   <structure name="云海（近）" identifier="aic_cloudsea_near"
              allowattachitems="false" body="false" width="16" height="16"
              resizehorizontal="true" resizevertical="true"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_cloudwall"
-             aic_scrollspeed="7" aic_alpha="255" aic_tilewidth="2048" aic_anchor="bottom">
-    <sprite texture="%ModDir%/Map/cloud_sea.png" sourcerect="0,0,2048,1120" depth="0.97" premultiplyalpha="false" origin="0.5,0.5" />
+             aic_scrollspeed="7" aic_alpha="255" aic_tilewidth="4096" aic_anchor="bottom">
+    <sprite texture="%ModDir%/Map/cloud_sea.png" sourcerect="0,0,4096,1049" depth="0.97" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <!--
+    前景云：给"飞船穿过云层"之类的特殊场景用。
+    平铺尺寸很大（单块 8192/6144 世界像素），滚动快、透明度低，放到场景最靠前的位置。
+    深度比背景层高，但仍在潜艇实体之前；如果场景里没有内墙，看起来就是镜头前的云。
+  -->
+  <structure name="前景云（近）" identifier="aic_cloud_fg_near"
+             allowattachitems="false" body="false" width="16" height="16"
+             resizehorizontal="true" resizevertical="true"
+             category="Decorative" subcategory="场景前景" tags="backgroundwall,aic_cloudwall"
+             aic_scrollspeed="120" aic_alpha="200" aic_tilewidth="8192" aic_anchor="tile">
+    <sprite texture="%ModDir%/Map/cloud_fg_near.png" sourcerect="0,0,4096,1638" depth="0.9990" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="前景云（远）" identifier="aic_cloud_fg_far"
+             allowattachitems="false" body="false" width="16" height="16"
+             resizehorizontal="true" resizevertical="true"
+             category="Decorative" subcategory="场景前景" tags="backgroundwall,aic_cloudwall"
+             aic_scrollspeed="60" aic_alpha="150" aic_tilewidth="6144" aic_anchor="tile">
+    <sprite texture="%ModDir%/Map/cloud_fg_far.png" sourcerect="0,0,4096,1593" depth="0.9985" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 </prefabs>
