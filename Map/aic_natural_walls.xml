@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<prefabs>
+  <!--
+    自然墙面（取自 EK+EHA+CC Fallen Earth 的 natural_walls1_flat 图集）。
+    水平墙用于地面/顶板，垂直墙用于侧壁；带碰撞体，可按需破坏。
+  -->
+  <structure name="岩石墙（横）" identifier="aic_wall_rock"
+             width="2048" height="192" bodyheight="128" resizehorizontal="true"
+             body="true" castshadow="true" minhealth="200" health="350" scale="0.5" tags="inner"
+             category="Decorative" subcategory="自然墙面">
+    <sprite texture="%ModDir%/Map/wall_rock.png" depth="0.06" sourcerect="0,0,2048,192" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="岩石墙（竖）" identifier="aic_wall_rock_v"
+             width="192" height="2048" bodywidth="128" resizevertical="true"
+             body="true" castshadow="true" minhealth="200" health="350" scale="0.5" tags="inner"
+             category="Decorative" subcategory="自然墙面">
+    <sprite texture="%ModDir%/Map/wall_rock_v.png" depth="0.06" sourcerect="0,0,192,2048" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="森林岩壁（横）" identifier="aic_wall_forest"
+             width="2048" height="192" bodyheight="128" resizehorizontal="true"
+             body="true" castshadow="true" minhealth="200" health="350" scale="0.5" tags="inner"
+             category="Decorative" subcategory="自然墙面">
+    <sprite texture="%ModDir%/Map/wall_forest.png" depth="0.06" sourcerect="0,0,2048,192" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="森林岩壁（竖）" identifier="aic_wall_forest_v"
+             width="192" height="2048" bodywidth="128" resizevertical="true"
+             body="true" castshadow="true" minhealth="200" health="350" scale="0.5" tags="inner"
+             category="Decorative" subcategory="自然墙面">
+    <sprite texture="%ModDir%/Map/wall_forest_v.png" depth="0.06" sourcerect="0,0,192,2048" origin="0.5,0.5" />
+  </structure>
+</prefabs>

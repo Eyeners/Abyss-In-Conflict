@@ -46,12 +46,21 @@
     <sprite texture="%ModDir%/Map/snow_hills.png" sourcerect="0,0,4096,436" depth="0.93" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
 
+  <!-- 单排松树：带树干和根部，底部对齐一条地面线，横向无缝；高度固定，不纵向平铺。 -->
   <structure name="松林（近）" identifier="aic_forest_pine"
-             allowattachitems="false" body="false" width="16" height="16"
-             resizehorizontal="true" resizevertical="true"
+             allowattachitems="false" body="false" width="2048" height="940"
+             resizehorizontal="true" resizevertical="false"
              texturescale="1,1"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
-    <sprite texture="%ModDir%/Map/forest_pine.png" sourcerect="0,0,1024,578" depth="0.96" premultiplyalpha="false" origin="0.5,0.5" />
+    <sprite texture="%ModDir%/Map/forest_pine.png" sourcerect="0,0,2048,940" depth="0.96" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="松林树线" identifier="aic_forest_treeline"
+             allowattachitems="false" body="false" width="4096" height="280"
+             resizehorizontal="true" resizevertical="false"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
+    <sprite texture="%ModDir%/Map/forest_treeline.png" sourcerect="0,0,4096,280" depth="0.94" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
   <structure name="林地山地（远）" identifier="aic_forest_mountain_far"
              allowattachitems="false" body="false" width="16" height="16"

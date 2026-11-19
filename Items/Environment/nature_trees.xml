@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <!--
+    单棵冷杉（贴图取自 Fallen Earth 的 Firtrees.png / snowtrees.png 单株裁切）。
+    Sprite 的 origin 设为底部中心，放下后树根正好贴在地面上。
+  -->
+  <Item name="冷杉（小）" identifier="aic_tree_fir_small" category="Decorative" subcategory="自然装饰"
+        scale="1" tags="decorative,plantlife" description="单棵冷杉，装饰用。">
+    <Sprite texture="%ModDir%/Map/tree_fir_1.png" sourcerect="0,0,351,415" depth="0.55" origin="0.5,1" premultiplyalpha="false" />
+    <Body width="30" height="40" density="5" bodytype="Static" />
+  </Item>
+
+  <Item name="冷杉（高）" identifier="aic_tree_fir_tall" category="Decorative" subcategory="自然装饰"
+        scale="1" tags="decorative,plantlife" description="单棵高冷杉，装饰用。">
+    <Sprite texture="%ModDir%/Map/tree_fir_2.png" sourcerect="0,0,387,827" depth="0.55" origin="0.5,1" premultiplyalpha="false" />
+    <Body width="34" height="50" density="5" bodytype="Static" />
+  </Item>
+
+  <Item name="冷杉（中）" identifier="aic_tree_fir_medium" category="Decorative" subcategory="自然装饰"
+        scale="1" tags="decorative,plantlife" description="单棵中等冷杉，装饰用。">
+    <Sprite texture="%ModDir%/Map/tree_fir_3.png" sourcerect="0,0,260,521" depth="0.55" origin="0.5,1" premultiplyalpha="false" />
+    <Body width="28" height="45" density="5" bodytype="Static" />
+  </Item>
+
+  <Item name="冷杉（雪）" identifier="aic_tree_fir_snow" category="Decorative" subcategory="自然装饰"
+        scale="1" tags="decorative,plantlife" description="积雪冷杉，装饰用。">
+    <Sprite texture="%ModDir%/Map/tree_fir_snow.png" sourcerect="0,0,478,714" depth="0.55" origin="0.5,1" premultiplyalpha="false" />
+    <Body width="36" height="55" density="5" bodytype="Static" />
+  </Item>
+</Items>
