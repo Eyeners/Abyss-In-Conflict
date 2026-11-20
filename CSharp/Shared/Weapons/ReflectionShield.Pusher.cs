@@ -1,5 +1,6 @@
 using System;
 using Barotrauma;
+using FarseerPhysics;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
 
@@ -61,6 +62,8 @@ namespace AIC.Components
                 toward = Vector2.Dot(movement, normal);
                 if (toward > 0) holder.AnimController.TargetMovement = movement - normal * toward;
             }
+            PushLimbs(__instance, shield, holder);
+
             __instance.FarseerBody.IsBullet = true;
             __instance.LinearVelocity = PushVelocity(__instance.SimPosition, goal, context.DeltaTime);
             if (__instance.TargetRotation.HasValue && context.DeltaTime > 0 && context.DeltaTime <= .1f)
@@ -68,6 +71,62 @@ namespace AIC.Components
                     MathUtils.GetShortestAngle(__instance.Rotation, __instance.TargetRotation.Value) / context.DeltaTime, -12, 12);
             __instance.TargetPosition = null; __instance.TargetRotation = null;
             return false;
+        }
+
+        /// <summary>
+        /// 把已经伸进盾面的敌方肢体往外推。
+        /// 角色主碰撞体和布娃娃肢体是分开的刚体，盾的 Pusher 只挡主碰撞体，
+        /// 所以大怪（比如破皮者的主碰撞半径只有 15）的肢体/躯干视觉上会插进盾里；
+        /// 这里按盾面法线给重叠肢体补一个向外的速度，限制上限避免把怪弹飞。
+        /// </summary>
+        private static void PushLimbs(PhysicsBody pusher, ReflectionShield shield, Character holder)
+        {
+            if (pusher == null || shield == null || holder == null) return;
+            Vector2 center = pusher.SimPosition;
+            Vector2 normal = shield.Outward(holder);
+            float halfThickness = ConvertUnits.ToSimUnits(Math.Max(1f, pusher.Width) * .5f);
+            float halfSpan = ConvertUnits.ToSimUnits(Math.Max(1f, pusher.Height) * .5f);
+            if (halfSpan <= 0) return;
+            const float targetSpeed = 3.5f;
+            const float maxSpeed = 7f;
+            const float frontMargin = .35f;
+            float spanSq = halfSpan * halfSpan;
+            float reachSq = Math.Max(2f, halfSpan * 2f) * Math.Max(2f, halfSpan * 2f) + 4f;
+
+            foreach (Character character in Character.CharacterList)
+            {
+                if (character == null || character == holder || character.Removed || character.IsDead) continue;
+                if (character.Submarine != holder.Submarine) continue;
+                if (ShieldFormation.Friendly(holder, character)) continue;
+                if (Vector2.DistanceSquared(character.SimPosition, center) > reachSq) continue;
+
+                var limbs = character.AnimController?.Limbs;
+                if (limbs == null) continue;
+                foreach (Limb limb in limbs)
+                {
+                    PhysicsBody limbBody = limb?.body;
+                    if (limbBody == null) continue;
+
+                    Vector2 relative = limbBody.SimPosition - center;
+                    float along = Vector2.Dot(relative, normal);
+                    if (along < -halfThickness || along > halfThickness + frontMargin) continue;
+
+                    Vector2 tangent = relative - normal * along;
+                    if (tangent.LengthSquared() > spanSq) continue;
+
+                    Vector2 velocity = limbBody.LinearVelocity;
+                    float outward = Vector2.Dot(velocity, normal);
+                    float missing = targetSpeed - outward;
+                    if (missing <= 0) continue;
+
+                    velocity += normal * Math.Min(missing, maxSpeed);
+                    if (velocity.LengthSquared() > maxSpeed * maxSpeed)
+                    {
+                        velocity = Vector2.Normalize(velocity) * maxSpeed;
+                    }
+                    limbBody.LinearVelocity = velocity;
+                }
+            }
         }
 
         internal static void PatchPusher(Harmony harmony)
