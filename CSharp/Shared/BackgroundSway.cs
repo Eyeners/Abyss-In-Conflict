@@ -55,8 +55,6 @@ namespace AIC.Components
             }
 #if CLIENT
             BackgroundSwayDraw.EnsurePatched();
-            BackgroundSwayDraw.DebugLog("ctor item=" + (item?.Name ?? "?") + " id=" + (item?.ID ?? -1)
-                + " depth=" + ParallaxDepth + " amp=" + Amplitude + " slices=" + Slices);
 #endif
         }
 
@@ -133,7 +131,6 @@ namespace AIC.Components
         private static Harmony harmony;
         private static bool failed;
         private static readonly HashSet<int> drawnOnce = new HashSet<int>();
-        private static string logPath;
 
         internal static void EnsurePatched()
         {
@@ -153,33 +150,19 @@ namespace AIC.Components
                 if (draw6 != null)
                 {
                     harmony.Patch(draw6, prefix: new HarmonyMethod(typeof(BackgroundSwayDraw), nameof(Draw6Prefix)));
-                    DebugLog("patched Item.Draw/6 (diagnostic)");
                 }
-                DebugLog("patched Item.Draw/3");
             }
             catch (Exception e)
             {
                 failed = true;
                 harmony = null;
-                DebugLog("patch failed: " + e);
                 LuaCsLogger.LogError("[AIC BackgroundSway] Item.Draw patch failed: " + e);
             }
         }
 
-        internal static void DebugLog(string message)
-        {
-            try
-            {
-                logPath ??= System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_bg_sway.log");
-                System.IO.File.AppendAllText(logPath, DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine);
-            }
-            catch { /* 日志失败不影响绘制 */ }
-        }
-
-        internal static void LogDrawn(Item item, Vector2 drawPos, float depth)
+                internal static void LogDrawn(Item item, Vector2 drawPos, float depth)
         {
             if (item == null || !drawnOnce.Add(item.ID)) { return; }
-            DebugLog("draw " + item.Name + " id=" + item.ID + " pos=" + (int)drawPos.X + "," + (int)drawPos.Y + " depth=" + depth);
         }
 
         private static bool Prefix(Item __instance, SpriteBatch spriteBatch, bool editing, bool back)
@@ -200,7 +183,6 @@ namespace AIC.Components
             if (!drawnOnce.Contains(-__instance.ID))
             {
                 drawnOnce.Add(-__instance.ID);
-                DebugLog("draw6 " + __instance.Name + " id=" + __instance.ID + " editing=" + editing + " back=" + back);
             }
         }
 

@@ -41,17 +41,7 @@ namespace AIC.Components
         private Vector2 rayEnd;
         private bool hasRay;
 
-        internal static void Log(string message)
-        {
-            try
-            {
-                System.IO.File.AppendAllText(
-                    System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_beam.log"),
-                    DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine);
-            }
-            catch { }
-        }
-#endif
+        #endif
 
         public BeamVisual(Item item, ContentXElement element) : base(item, element)
         {
@@ -82,11 +72,9 @@ namespace AIC.Components
                         new[] { typeof(GraphicsDevice), typeof(SpriteBatch), typeof(double) }),
                     postfix: new HarmonyMethod(typeof(BeamVisual), nameof(DrawMapPostfix)));
 
-                Log("patched ok");
             }
             catch (Exception e)
             {
-                Log("patch failed: " + e);
                 LuaCsLogger.LogError("[AIC BeamVisual] patch failed: " + e.Message);
             }
         }
@@ -129,7 +117,6 @@ namespace AIC.Components
             }
             catch (Exception e)
             {
-                Log("draw failed: " + e.Message);
             }
             finally
             {
@@ -193,18 +180,15 @@ namespace AIC.Components
                     string path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Content", "Particles", "ParticleAtlas.png");
                     if (!System.IO.File.Exists(path))
                     {
-                        Log("beam texture missing: " + path);
                         return beamTexture;
                     }
                     using (System.IO.FileStream stream = System.IO.File.OpenRead(path))
                     {
                         beamTexture = Texture2D.FromStream(GameMain.Instance.GraphicsDevice, stream);
                     }
-                    Log("beam texture loaded: " + beamTexture.Width + "x" + beamTexture.Height);
                 }
                 catch (Exception e)
                 {
-                    Log("beam texture failed: " + e.Message);
                 }
                 return beamTexture;
             }

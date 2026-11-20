@@ -24,24 +24,9 @@ namespace AIC.Components
     public sealed class BackgroundCloudWall : IAssemblyPlugin
     {
         private Harmony harmony;
-        private static int callLog;
-        private static double nextDiagnostic;
 
         /// <summary>前 40 次绘制调用的诊断记录，用来确认每帧被哪几条绘制通道各调了一次。</summary>
-        private static void LogCall(Structure structure, SpriteBatch batch, bool editing, bool back)
-        {
-            if (callLog >= 40) { return; }
-            callLog++;
-            try
-            {
-                Log("call#" + callLog + " back=" + back + " editing=" + editing
-                    + " batch=" + batch?.GetHashCode() + " screen=" + (Screen.Selected?.GetType().Name ?? "-")
-                    + " id=" + structure?.ID + " rect=" + structure?.Rect);
-            }
-            catch { }
-        }
-
-        public void Initialize()
+                public void Initialize()
         {
             harmony = new Harmony("aic.background.cloudwall");
             try
@@ -66,12 +51,10 @@ namespace AIC.Components
                 harmony.Patch(
                     AccessTools.Method(typeof(Structure), nameof(Structure.GetDrawDepth), Type.EmptyTypes),
                     prefix: new HarmonyMethod(typeof(BackgroundCloudWall), nameof(GetDrawDepthPrefix)));
-                Log("patched Structure.Draw (3-arg and 4-arg) + GetDrawDepth");
             }
             catch (Exception e)
             {
                 harmony.UnpatchSelf();
-                Log("patch failed: " + e);
                 LuaCsLogger.LogError("[AIC CloudWall] Structure.Draw patch failed: " + e);
             }
         }
@@ -80,18 +63,7 @@ namespace AIC.Components
         public void PreInitPatching() { }
         public void OnLoadCompleted() { }
 
-        private static void Log(string message)
-        {
-            try
-            {
-                System.IO.File.AppendAllText(
-                    System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_cloudwall.log"),
-                    DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine);
-            }
-            catch { /* 日志失败不影响绘制 */ }
-        }
-
-        /// <summary>让排序使用的深度等于 prefab 里固定的 sprite depth，而不是混入船体层级的计算值。</summary>
+                /// <summary>让排序使用的深度等于 prefab 里固定的 sprite depth，而不是混入船体层级的计算值。</summary>
         private static bool GetDrawDepthPrefix(Structure __instance, ref float __result)
         {
             string identifier = __instance?.Prefab?.Identifier.Value;
@@ -129,27 +101,11 @@ namespace AIC.Components
             Texture2D texture = sprite?.Texture;
             if (texture == null) { return true; }
 
-            // 诊断：把所有 aic_ 背景结构的实际参数记下来，便于确认画面里到底画了什么
-            if (identifier.StartsWith("aic_", StringComparison.OrdinalIgnoreCase) && Timing.TotalTime >= nextDiagnostic)
-            {
-                nextDiagnostic = Timing.TotalTime + 1.0;
-                Sprite spr = sprite;
-                Log("diag " + identifier
-                    + " rect=" + __instance.Rect
-                    + " texScale=" + __instance.TextureScale
-                    + " scale=" + __instance.Scale
-                    + " spriteDepth=" + spr.Depth
-                    + " drawDepth=" + __instance.GetDrawDepth()
-                    + " tex=" + spr.SourceRect);
-            }
-
+            // 原版结构在每个绘制通道里都会画；这里同样每次都画，不做去重。
+            // （用 Timing.TotalTime 去重会把同一逻辑帧里的第二次渲染整层跳过，表现为整块闪。）
             Rectangle rect = __instance.Rect;
             if (rect.Width <= 0 || rect.Height <= 0) { return true; }
 
-            LogCall(__instance, spriteBatch, editing, back);
-
-            // 原版结构在每个绘制通道里都会画；这里同样每次都画，不做去重。
-            // （用 Timing.TotalTime 去重会把同一逻辑帧里的第二次渲染整层跳过，表现为整块闪。）
             double now = Timing.TotalTime;
 
             ContentXElement config = __instance.Prefab.ConfigElement;
@@ -298,7 +254,6 @@ namespace AIC.Components
             }
             catch (Exception e)
             {
-                Log("scroll offset failed: " + e.Message);
             }
         }
 
