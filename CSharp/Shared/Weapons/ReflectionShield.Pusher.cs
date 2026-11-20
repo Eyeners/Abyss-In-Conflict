@@ -148,7 +148,8 @@ namespace AIC.Components
                 prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(BeginPush)),
                 finalizer: new HarmonyMethod(typeof(ReflectionShield), nameof(EndPush)));
             harmony.Patch(AccessTools.Method(typeof(PhysicsBody), "MoveToTargetPosition"),
-                prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(MovePusher)));
+                prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(MovePusher)),
+                postfix: new HarmonyMethod(typeof(ReflectionShield), nameof(PushLimbsPostfix)));
         }
     }
 }
