@@ -41,6 +41,18 @@ namespace AIC.Components
         private static Harmony harmony;
         private static readonly List<HullAmbientZone> zones = new List<HullAmbientZone>();
         private static bool lightingDisabledByUs;
+        private static double nextEnvLog;
+
+        private static void LogEnv(string message)
+        {
+            try
+            {
+                System.IO.File.AppendAllText(
+                    System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_env.log"),
+                    DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine);
+            }
+            catch { }
+        }
 #endif
 
         public HullAmbientZone(Item item, ContentXElement element) : base(item, element)
@@ -49,6 +61,7 @@ namespace AIC.Components
 #if CLIENT
             zones.Add(this);
             EnsurePatched();
+            LogEnv("ctor item=" + (Item?.Name ?? "?") + " id=" + (Item?.ID ?? -1));
 #endif
         }
 
@@ -110,6 +123,7 @@ namespace AIC.Components
             try
             {
                 harmony = new Harmony("aic.hullambient");
+                LogEnv("patching...");
 
                 // 游戏画面：每帧在关卡绘制前同步 lights 开关
                 harmony.Patch(
@@ -123,15 +137,18 @@ namespace AIC.Components
                         new[] { typeof(double) }),
                     postfix: new HarmonyMethod(typeof(HullAmbientZone), nameof(EditorUpdatePostfix)));
 
+                LogEnv("level+editor patched");
                 // 手持物提亮
                 harmony.Patch(
                     AccessTools.Method(typeof(Item), nameof(Item.Draw),
                         new[] { typeof(SpriteBatch), typeof(bool), typeof(bool), typeof(Color?), typeof(float?), typeof(float?) }),
                     prefix: new HarmonyMethod(typeof(HullAmbientZone), nameof(ItemDrawPrefix)));
 
+                LogEnv("patched ok");
             }
             catch (Exception e)
             {
+                LogEnv("patch failed: " + e);
                 LuaCsLogger.LogError("[AIC HullAmbientZone] patch failed: " + e.Message);
             }
         }
@@ -184,6 +201,14 @@ namespace AIC.Components
 
             GameMain.LightManager.LightingEnabled = !disableHere;
             lightingDisabledByUs = disableHere;
+            if (Timing.TotalTime >= nextEnvLog)
+            {
+                nextEnvLog = Timing.TotalTime + 2.0;
+                LogEnv("maintain zones=" + zones.Count + " anyDisable=" + anyDisable
+                    + " disableHere=" + disableHere + " lighting=" + GameMain.LightManager.LightingEnabled
+                    + " controlled=" + (controlled?.Info?.Name ?? "null")
+                    + " editing=" + (editing?.Info?.Name ?? "null"));
+            }
         }
 
         /// <summary>
