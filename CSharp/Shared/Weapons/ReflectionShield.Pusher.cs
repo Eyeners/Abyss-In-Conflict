@@ -62,8 +62,6 @@ namespace AIC.Components
                 toward = Vector2.Dot(movement, normal);
                 if (toward > 0) holder.AnimController.TargetMovement = movement - normal * toward;
             }
-            PushLimbs(__instance, shield, holder);
-
             __instance.FarseerBody.IsBullet = true;
             __instance.LinearVelocity = PushVelocity(__instance.SimPosition, goal, context.DeltaTime);
             if (__instance.TargetRotation.HasValue && context.DeltaTime > 0 && context.DeltaTime <= .1f)
@@ -74,59 +72,73 @@ namespace AIC.Components
         }
 
         /// <summary>
-        /// 把已经伸进盾面的敌方肢体往外推。
-        /// 角色主碰撞体和布娃娃肢体是分开的刚体，盾的 Pusher 只挡主碰撞体，
-        /// 所以大怪（比如破皮者的主碰撞半径只有 15）的肢体/躯干视觉上会插进盾里；
-        /// 这里按盾面法线给重叠肢体补一个向外的速度，限制上限避免把怪弹飞。
+        /// 敌方肢体推出（后置、独立 try/catch，绝不影响盾体本身的移动）。
+        /// 只推已经贴在盾面附近的敌方肢体，速度很小；友军双向放行。
         /// </summary>
-        private static void PushLimbs(PhysicsBody pusher, ReflectionShield shield, Character holder)
+        private static void PushLimbsPostfix(PhysicsBody __instance)
         {
-            if (pusher == null || shield == null || holder == null) return;
-            Vector2 center = pusher.SimPosition;
-            Vector2 normal = shield.Outward(holder);
-            float halfThickness = ConvertUnits.ToSimUnits(Math.Max(1f, pusher.Width) * .5f);
-            float halfSpan = ConvertUnits.ToSimUnits(Math.Max(1f, pusher.Height) * .5f);
-            if (halfSpan <= 0) return;
-            const float targetSpeed = 3.5f;
-            const float maxSpeed = 7f;
-            const float frontMargin = .35f;
-            float spanSq = halfSpan * halfSpan;
-            float reachSq = Math.Max(2f, halfSpan * 2f) * Math.Max(2f, halfSpan * 2f) + 4f;
-
-            foreach (Character character in Character.CharacterList)
+            try
             {
-                if (character == null || character == holder || character.Removed || character.IsDead) continue;
-                if (character.Submarine != holder.Submarine) continue;
-                // 友军不阻挡：双向判定，AI 持盾/玩家持盾都覆盖
-                if (ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder)) continue;
-                if (Vector2.DistanceSquared(character.SimPosition, center) > reachSq) continue;
+                var context = pushContext;
+                var shield = context.Shield;
+                if (shield == null || shield.Holdable?.Pusher != __instance || shield.Holder is not Character holder) return;
+                if (!__instance.Enabled || holder.Removed || holder.IsDead) return;
 
-                var limbs = character.AnimController?.Limbs;
-                if (limbs == null) continue;
-                foreach (Limb limb in limbs)
+                Vector2 center = __instance.SimPosition;
+                Vector2 normal = shield.Outward(holder);
+                float halfThickness = ConvertUnits.ToSimUnits(Math.Max(1f, __instance.Width) * .5f);
+                float halfSpan = ConvertUnits.ToSimUnits(Math.Max(1f, __instance.Height) * .5f);
+                if (halfSpan <= 0f) return;
+
+                const float targetSpeed = 1.5f;
+                const float maxSpeed = 3f;
+                float spanSq = halfSpan * halfSpan;
+                float reachSq = (halfSpan + 2f) * (halfSpan + 2f) + 4f;
+
+                foreach (Character character in Character.CharacterList)
                 {
-                    PhysicsBody limbBody = limb?.body;
-                    if (limbBody == null) continue;
+                    if (character == null || character == holder || character.Removed || character.IsDead) continue;
+                    if (character.Submarine != holder.Submarine) continue;
+                    if (ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder)) continue;
+                    if (Vector2.DistanceSquared(character.SimPosition, center) > reachSq) continue;
 
-                    Vector2 relative = limbBody.SimPosition - center;
-                    float along = Vector2.Dot(relative, normal);
-                    if (along < -halfThickness || along > halfThickness + frontMargin) continue;
+                    var anim = character.AnimController;
+                    var limbs = anim?.Limbs;
+                    if (limbs == null) continue;
 
-                    Vector2 tangent = relative - normal * along;
-                    if (tangent.LengthSquared() > spanSq) continue;
+                    // 只处理已经贴到盾面的单位，避免影响远处路过者
+                    Vector2 mainRelative = anim.Collider.SimPosition - center;
+                    float mainAlong = Vector2.Dot(mainRelative, normal);
+                    if (mainAlong < -halfThickness - .6f || mainAlong > halfThickness + .6f) continue;
 
-                    Vector2 velocity = limbBody.LinearVelocity;
-                    float outward = Vector2.Dot(velocity, normal);
-                    float missing = targetSpeed - outward;
-                    if (missing <= 0) continue;
-
-                    velocity += normal * Math.Min(missing, maxSpeed);
-                    if (velocity.LengthSquared() > maxSpeed * maxSpeed)
+                    foreach (Limb limb in limbs)
                     {
-                        velocity = Vector2.Normalize(velocity) * maxSpeed;
+                        PhysicsBody limbBody = limb?.body;
+                        if (limbBody == null) continue;
+
+                        Vector2 relative = limbBody.SimPosition - center;
+                        float along = Vector2.Dot(relative, normal);
+                        if (along < -halfThickness || along > halfThickness + .2f) continue;
+                        Vector2 tangent = relative - normal * along;
+                        if (tangent.LengthSquared() > spanSq) continue;
+
+                        Vector2 velocity = limbBody.LinearVelocity;
+                        float outward = Vector2.Dot(velocity, normal);
+                        float missing = targetSpeed - outward;
+                        if (missing <= 0f) continue;
+
+                        velocity += normal * Math.Min(missing, maxSpeed);
+                        if (velocity.LengthSquared() > maxSpeed * maxSpeed)
+                        {
+                            velocity = Vector2.Normalize(velocity) * maxSpeed;
+                        }
+                        limbBody.LinearVelocity = velocity;
                     }
-                    limbBody.LinearVelocity = velocity;
                 }
+            }
+            catch
+            {
+                // 绝不因为肢体推出失败而影响盾的主碰撞阻挡
             }
         }
 
