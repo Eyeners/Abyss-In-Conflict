@@ -8,6 +8,8 @@ namespace AIC.Components
 {
     internal sealed partial class ReflectionShield
     {
+        private static double nextLimbLog;
+
         private struct PushContext
         {
             internal ReflectionShield Shield;
@@ -93,6 +95,7 @@ namespace AIC.Components
                 const float maxSpeed = 2.5f;
                 float spanSq = halfSpan * halfSpan;
                 float reachSq = (halfSpan + 2f) * (halfSpan + 2f) + 4f;
+                int pushed = 0, touchedCharacters = 0;
 
                 foreach (Character character in Character.CharacterList)
                 {
@@ -117,21 +120,46 @@ namespace AIC.Components
 
                         Vector2 relative = limbBody.SimPosition - center;
                         float along = Vector2.Dot(relative, normal);
-                        if (along < -halfThickness || along > halfThickness + .15f) continue;
+                        // 已经穿到盾后侧（along < 0）也要往回顶，否则头会停在里面
+                        float limit = halfThickness + .02f;
+                        if (along < -halfThickness - .30f || along > limit) continue;
                         Vector2 tangent = relative - normal * along;
                         if (tangent.LengthSquared() > spanSq) continue;
 
-                        Vector2 velocity = limbBody.LinearVelocity;
-                        float outward = Vector2.Dot(velocity, normal);
-                        float missing = targetSpeed - outward;
-                        if (missing <= 0f) continue;
-
-                        velocity += normal * Math.Min(missing, maxSpeed);
-                        if (velocity.LengthSquared() > maxSpeed * maxSpeed)
+                        // 位置修正：每帧最多挪 6 cm，不用速度，避免关节把主碰撞体带走
+                        float correction = Math.Min(limit - along, .06f);
+                        if (correction > 0f)
                         {
-                            velocity = Vector2.Normalize(velocity) * maxSpeed;
+                            limbBody.FarseerBody.Position += normal * correction;
+                            pushed++;
                         }
-                        limbBody.LinearVelocity = velocity;
+                        else
+                        {
+                            // 贴在盾面上时给一点点外推速度，防止被动画/推进压回来
+                            Vector2 velocity = limbBody.LinearVelocity;
+                            float outward = Vector2.Dot(velocity, normal);
+                            if (outward < targetSpeed)
+                            {
+                                velocity += normal * Math.Min(targetSpeed - outward, maxSpeed);
+                                limbBody.LinearVelocity = velocity;
+                            }
+                        }
+                    }
+                    if (pushed > 0) touchedCharacters++;
+                }
+                if (Timing.TotalTime >= nextLimbLog)
+                {
+                    nextLimbLog = Timing.TotalTime + .5;
+                    if (pushed > 0)
+                    {
+                        try
+                        {
+                            System.IO.File.AppendAllText(
+                                System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_shield_limbs.log"),
+                                DateTime.Now.ToString("HH:mm:ss") + "  pushed=" + pushed
+                                + " chars=" + touchedCharacters + Environment.NewLine);
+                        }
+                        catch { }
                     }
                 }
             }
