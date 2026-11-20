@@ -40,6 +40,7 @@ namespace AIC.Components
                 return null;
             }
         }
+
         private Item Battery()
         {
             var inventory = Item.GetComponent<ItemContainer>()?.Inventory;

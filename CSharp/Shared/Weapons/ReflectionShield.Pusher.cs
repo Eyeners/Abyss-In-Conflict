@@ -78,8 +78,25 @@ namespace AIC.Components
         /// 只处理已经贴到盾面、且主碰撞体也在盾面附近的敌人；友军双向放行。
         /// 速度很小（目标 1.2、上限 2.5），避免关节把主碰撞体带过盾面。
         /// </summary>
-        private static void PushLimbsSafe(PhysicsBody __instance, ReflectionShield shield, Character holder)
+        private static void LogLimb(string message)
         {
+            try
+            {
+                System.IO.File.AppendAllText(
+                    System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_shield_limbs.log"),
+                    DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine);
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 把已经插进盾面的敌方肢体往外推（后置、独立 try/catch，绝不影响盾体本身的移动）。
+        /// 位置修正为主，穿到盾后侧的头也会被顶回来；友军双向放行。
+        /// </summary>
+        internal static void PushLimbsSafe(PhysicsBody __instance, ReflectionShield shield, Character holder)
+        {
+            int seen = 0, subMismatch = 0, limbCount = 0, slab = 0, pushed = 0;
+            float halfThickness = 0f, halfSpan = 0f;
             try
             {
                 if (shield == null || __instance == null || holder == null) return;
@@ -87,88 +104,75 @@ namespace AIC.Components
 
                 Vector2 center = __instance.SimPosition;
                 Vector2 normal = shield.Outward(holder);
-                float halfThickness = ConvertUnits.ToSimUnits(Math.Max(1f, __instance.Width) * .5f);
-                float halfSpan = ConvertUnits.ToSimUnits(Math.Max(1f, __instance.Height) * .5f);
+                halfThickness = ConvertUnits.ToSimUnits(Math.Max(1f, __instance.Width) * .5f);
+                halfSpan = ConvertUnits.ToSimUnits(Math.Max(1f, __instance.Height) * .5f);
                 if (halfSpan <= 0f) return;
 
-                const float targetSpeed = 1.2f;
-                const float maxSpeed = 2.5f;
+                float limit = halfThickness + .15f;
                 float spanSq = halfSpan * halfSpan;
                 float reachSq = (halfSpan + 2f) * (halfSpan + 2f) + 4f;
-                int pushed = 0, touchedCharacters = 0;
+                const float targetSpeed = 1.2f;
+                const float maxSpeed = 2.5f;
 
                 foreach (Character character in Character.CharacterList)
                 {
                     if (character == null || character == holder || character.Removed || character.IsDead) continue;
-                    if (character.Submarine != holder.Submarine) continue;
-                    if (ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder)) continue;
                     if (Vector2.DistanceSquared(character.SimPosition, center) > reachSq) continue;
+                    seen++;
+                    if (character.Submarine != holder.Submarine) { subMismatch++; continue; }
+                    if (ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder)) continue;
 
                     var anim = character.AnimController;
                     var limbs = anim?.Limbs;
-                    if (limbs == null) continue;
-
-                    // 只处理已经贴到盾面的单位，避免影响远处路过者
-                    Vector2 mainRelative = anim.Collider.SimPosition - center;
-                    float mainAlong = Vector2.Dot(mainRelative, normal);
-                    if (mainAlong < -halfThickness - .6f || mainAlong > halfThickness + .6f) continue;
+                    if (limbs == null || anim.Collider == null) continue;
 
                     foreach (Limb limb in limbs)
                     {
                         PhysicsBody limbBody = limb?.body;
                         if (limbBody == null) continue;
+                        limbCount++;
 
                         Vector2 relative = limbBody.SimPosition - center;
                         float along = Vector2.Dot(relative, normal);
-                        // 已经穿到盾后侧（along < 0）也要往回顶，否则头会停在里面
-                        float limit = halfThickness + .02f;
                         if (along < -halfThickness - .30f || along > limit) continue;
                         Vector2 tangent = relative - normal * along;
                         if (tangent.LengthSquared() > spanSq) continue;
+                        slab++;
 
-                        // 位置修正：每帧最多挪 6 cm，不用速度，避免关节把主碰撞体带走
                         float correction = Math.Min(limit - along, .06f);
                         if (correction > 0f)
                         {
                             limbBody.FarseerBody.Position += normal * correction;
                             pushed++;
                         }
-                        else
+                        Vector2 velocity = limbBody.LinearVelocity;
+                        float outward = Vector2.Dot(velocity, normal);
+                        if (outward < targetSpeed)
                         {
-                            // 贴在盾面上时给一点点外推速度，防止被动画/推进压回来
-                            Vector2 velocity = limbBody.LinearVelocity;
-                            float outward = Vector2.Dot(velocity, normal);
-                            if (outward < targetSpeed)
-                            {
-                                velocity += normal * Math.Min(targetSpeed - outward, maxSpeed);
-                                limbBody.LinearVelocity = velocity;
-                            }
+                            velocity += normal * Math.Min(targetSpeed - outward, maxSpeed);
+                            limbBody.LinearVelocity = velocity;
                         }
                     }
-                    if (pushed > 0) touchedCharacters++;
                 }
+            }
+            catch (Exception e)
+            {
+                LogLimb("EX " + e.GetType().Name + ": " + e.Message);
+            }
+            finally
+            {
                 if (Timing.TotalTime >= nextLimbLog)
                 {
                     nextLimbLog = Timing.TotalTime + .5;
-                    if (pushed > 0)
+                    if (seen > 0 || limbCount > 0)
                     {
-                        try
-                        {
-                            System.IO.File.AppendAllText(
-                                System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_shield_limbs.log"),
-                                DateTime.Now.ToString("HH:mm:ss") + "  pushed=" + pushed
-                                + " chars=" + touchedCharacters + Environment.NewLine);
-                        }
-                        catch { }
+                        LogLimb("seen=" + seen + " subMismatch=" + subMismatch + " limbs=" + limbCount
+                            + " slab=" + slab + " pushed=" + pushed
+                            + " halfT=" + halfThickness.ToString("0.000") + " span=" + halfSpan.ToString("0.0"));
                     }
                 }
             }
-            catch
-            {
-                // 绝不因为肢体推出失败而影响盾的主碰撞阻挡
-            }
         }
-
         internal static void PatchPusher(Harmony harmony)
         {
             harmony.Patch(AccessTools.Method(typeof(AnimController), "DoHoldItem"),

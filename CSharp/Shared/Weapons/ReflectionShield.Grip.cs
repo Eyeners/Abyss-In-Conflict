@@ -124,6 +124,11 @@ namespace AIC.Components
         public override void Update(float deltaTime, Camera cam)
         {
             var c = Holder;
+            if (c != null && PushEnemyLimbs)
+            {
+                PhysicsBody pushBody = Holdable?.Pusher ?? ShieldBody;
+                if (pushBody != null) PushLimbsSafe(pushBody, this, c);
+            }
             if (c == null || !GripAuthority || c.IsIncapacitated || c.Stun > 0 || c.IsRagdolled) return;
             if (!c.HeldItems.Any(i => i != Item)) SetGrip(c, BothHands);
         }
