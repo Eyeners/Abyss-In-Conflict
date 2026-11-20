@@ -157,15 +157,15 @@ namespace AIC.Components
         /// Pusher 只挡敌人：友军（含同队/友好阵营）直接跳过碰撞。
         /// 原版 OnPusherCollision 只放行持有者本人，其它角色一律挡；大盾会明显挡队友。
         /// </summary>
-        private static bool PusherCollisionPrefix(Holdable __instance, Fixture fixtureA, Fixture fixtureB, ref bool __result)
+        private static bool PusherCollisionPrefix(Holdable __instance, Fixture sender, Fixture other, ref bool __result)
         {
             try
             {
                 ReflectionShield shield = __instance?.Item?.GetComponent<ReflectionShield>();
                 if (shield?.Holder is not Character holder) return true;
-                Character other = fixtureA?.Body?.UserData as Character ?? fixtureB?.Body?.UserData as Character;
-                if (other == null || other == holder) return true;
-                if (ShieldFormation.Friendly(holder, other) || other.IsFriendly(holder))
+                Character character = sender?.Body?.UserData as Character ?? other?.Body?.UserData as Character;
+                if (character == null || character == holder) return true;
+                if (ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder))
                 {
                     __result = false;
                     return false;

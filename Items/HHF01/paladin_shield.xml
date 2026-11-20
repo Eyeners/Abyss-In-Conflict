@@ -13,9 +13,9 @@
         description="HHF-01 专用的固定式重盾，只能单手持握，不能切换成双手。">
     <PreferredContainer primary="secarmcab" secondary="armcab" />
     <Sprite texture="%ModDir%/Characters/HHF01_Paladin/paladin_shield.png" sourcerect="0,0,160,848" origin="0.5,0.5" depth="0.55" />
-    <Body width="160" height="848" density="60" />
-    <Holdable slots="LeftHand" aimable="false" aimpos="0,0" holdpos="85,-30" holdangle="0" aimangle="0"
-              handle1="-95,40" controlpose="true" blocksplayers="true" msg="ItemMsgPickUpSelect">
+    <Body width="65" height="600" density="15" />
+    <Holdable slots="LeftHand" aimable="false" aimpos="0,0" holdpos="65,-30" holdangle="0" aimangle="0"
+              handle1="-40,0" controlpose="true" blocksplayers="true" msg="ItemMsgPickUpSelect">
       <StatusEffect type="OnActive" target="Character" SpeedMultiplier="0.85" setvalue="true" />
       <StatusEffect type="OnDamaged" target="This" forceplaysounds="true">
         <ParticleEmitter particle="weldspark" drawontop="true" particleamount="4" velocitymin="100" velocitymax="500" anglemin="0" anglemax="360" distancemin="0" distancemax="20" scalemin="0.1" scalemax="0.35" />
