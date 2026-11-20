@@ -151,8 +151,35 @@ namespace AIC.Components
             catch { }
         }
 
+        /// <summary>
+        /// Pusher 只挡敌人：友军（含同队/友好阵营）直接跳过碰撞。
+        /// 原版 OnPusherCollision 只放行持有者本人，NPC 大盾会挡住队友，
+        /// 友军钻进盾面后还会被解算弹出（表现为转身把队友拉回盾外）。
+        /// </summary>
+        private static bool PusherCollisionPrefix(Holdable __instance, FarseerPhysics.Dynamics.Fixture sender,
+            FarseerPhysics.Dynamics.Fixture other, ref bool __result)
+        {
+            try
+            {
+                ReflectionShield shield = __instance?.Item?.GetComponent<ReflectionShield>();
+                if (shield?.Holder is not Character holder) return true;
+                object data = sender?.Body?.UserData ?? other?.Body?.UserData;
+                Character character = data as Character ?? (data as Limb)?.character;
+                if (character == null || character == holder) return true;
+                if (ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder))
+                {
+                    __result = false;
+                    return false;
+                }
+            }
+            catch { }
+            return true;
+        }
+
         internal static void PatchPusher(Harmony harmony)
         {
+            harmony.Patch(AccessTools.Method(typeof(Holdable), "OnPusherCollision"),
+                prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(PusherCollisionPrefix)));
             harmony.Patch(AccessTools.Method(typeof(AnimController), "DoHoldItem"),
                 prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(BeginPush)),
                 finalizer: new HarmonyMethod(typeof(ReflectionShield), nameof(EndPush)));

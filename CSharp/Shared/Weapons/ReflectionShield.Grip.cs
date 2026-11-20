@@ -121,36 +121,9 @@ namespace AIC.Components
             if ((slot == InvSlotType.LeftHand || slot == InvSlotType.RightHand) && item.AllowedSlots.Contains(slot))
                 BeforeInsert(__instance, item, new[] { slot });
         }
-
-        private static double nextShieldLog;
-
-        private static void LogShield(string message)
-        {
-            try
-            {
-                System.IO.File.AppendAllText(
-                    System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_shield_dbg.log"),
-                    DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine);
-            }
-            catch { }
-        }
-
         public override void Update(float deltaTime, Camera cam)
         {
             var c = Holder;
-            if (Timing.TotalTime >= nextShieldLog)
-            {
-                nextShieldLog = Timing.TotalTime + 2.0;
-                var inv = Item?.ParentInventory as CharacterInventory;
-                LogShield("item=" + (Item?.Prefab != null ? Item.Prefab.Identifier.Value : "?") + " id=" + (Item?.ID ?? -1)
-                    + " holder=" + (c?.Name ?? "null")
-                    + " owner=" + (inv?.Owner?.GetType().Name ?? "null")
-                    + " pusher=" + (Holdable?.Pusher != null)
-                    + " body=" + (Item?.body != null) + "/" + (Item?.body?.Enabled.ToString() ?? "-")
-                    + " L=" + (inv?.IsInLimbSlot(Item, InvSlotType.LeftHand).ToString() ?? "-")
-                    + " R=" + (inv?.IsInLimbSlot(Item, InvSlotType.RightHand).ToString() ?? "-")
-                    + " Any=" + (inv?.IsInLimbSlot(Item, InvSlotType.Any).ToString() ?? "-"));
-            }
             if (Item.body != null)
             {
                 // 不依赖 Holder：NPC 持盾时 Holder 可能为空；把所有角色的碰撞类别都从盾体排除，
