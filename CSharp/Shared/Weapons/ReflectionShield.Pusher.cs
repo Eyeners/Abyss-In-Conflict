@@ -1,6 +1,9 @@
 using System;
 using Barotrauma;
+using Barotrauma.Items.Components;
 using FarseerPhysics;
+using FarseerPhysics.Dynamics;
+using FarseerPhysics.Dynamics.Contacts;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
 
@@ -150,11 +153,35 @@ namespace AIC.Components
             catch { }
         }
 
+        /// <summary>
+        /// Pusher 只挡敌人：友军（含同队/友好阵营）直接跳过碰撞。
+        /// 原版 OnPusherCollision 只放行持有者本人，其它角色一律挡；大盾会明显挡队友。
+        /// </summary>
+        private static bool PusherCollisionPrefix(Holdable __instance, Fixture fixtureA, Fixture fixtureB, ref bool __result)
+        {
+            try
+            {
+                ReflectionShield shield = __instance?.Item?.GetComponent<ReflectionShield>();
+                if (shield?.Holder is not Character holder) return true;
+                Character other = fixtureA?.Body?.UserData as Character ?? fixtureB?.Body?.UserData as Character;
+                if (other == null || other == holder) return true;
+                if (ShieldFormation.Friendly(holder, other) || other.IsFriendly(holder))
+                {
+                    __result = false;
+                    return false;
+                }
+            }
+            catch { }
+            return true;
+        }
+
         internal static void PatchPusher(Harmony harmony)
         {
             harmony.Patch(AccessTools.Method(typeof(AnimController), "DoHoldItem"),
                 prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(BeginPush)),
                 finalizer: new HarmonyMethod(typeof(ReflectionShield), nameof(EndPush)));
+            harmony.Patch(AccessTools.Method(typeof(Holdable), "OnPusherCollision"),
+                prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(PusherCollisionPrefix)));
             harmony.Patch(AccessTools.Method(typeof(PhysicsBody), "MoveToTargetPosition"),
                 prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(MovePusher)));
         }

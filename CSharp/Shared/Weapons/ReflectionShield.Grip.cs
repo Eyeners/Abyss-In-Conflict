@@ -125,7 +125,12 @@ namespace AIC.Components
         public override void Update(float deltaTime, Camera cam)
         {
             var c = Holder;
-            if (c?.AnimController?.Collider != null && Item.body != null)
+            if (DisableItemBodyCollision && Item.body != null)
+            {
+                // 大盾的物品本体不参与碰撞，阻挡交给 Holdable.Pusher
+                Item.body.Enabled = false;
+            }
+            else if (c?.AnimController?.Collider != null && Item.body != null)
             {
                 Category characterCategory = c.AnimController.Collider.FarseerBody.CollisionCategories;
                 Item.body.FarseerBody.CollidesWith &= ~characterCategory;

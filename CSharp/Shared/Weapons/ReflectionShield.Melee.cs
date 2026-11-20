@@ -50,7 +50,7 @@ namespace AIC.Components
             {
                 if (shield.Item.Removed || shield.Holder is not Character holder || holder == limb.character) continue;
                 var body = shield.ShieldBody;
-                if (body == null || !body.Enabled) continue;
+                if (body == null) continue;
                 var centre = body.SimPosition + ConvertUnits.ToSimUnits(shield.Item.Submarine?.Position ?? Vector2.Zero);
                 // Check the connected attack path in order: body -> head/claw -> victim.
                 bool hit = MeleeIntersection(root, start, centre, body.GetSize(), body.Rotation, out float fraction);
