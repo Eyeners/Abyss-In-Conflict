@@ -122,13 +122,45 @@ namespace AIC.Components
                 BeforeInsert(__instance, item, new[] { slot });
         }
 
+        private static double nextShieldLog;
+
+        private static void LogShield(string message)
+        {
+            try
+            {
+                System.IO.File.AppendAllText(
+                    System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_shield_dbg.log"),
+                    DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine);
+            }
+            catch { }
+        }
+
         public override void Update(float deltaTime, Camera cam)
         {
             var c = Holder;
-            if (c?.AnimController?.Collider != null && Item.body != null)
+            if (Timing.TotalTime >= nextShieldLog)
             {
-                Category characterCategory = c.AnimController.Collider.FarseerBody.CollisionCategories;
-                Item.body.FarseerBody.CollidesWith &= ~characterCategory;
+                nextShieldLog = Timing.TotalTime + 2.0;
+                var inv = Item?.ParentInventory as CharacterInventory;
+                LogShield("item=" + (Item?.Prefab != null ? Item.Prefab.Identifier.Value : "?") + " id=" + (Item?.ID ?? -1)
+                    + " holder=" + (c?.Name ?? "null")
+                    + " owner=" + (inv?.Owner?.GetType().Name ?? "null")
+                    + " pusher=" + (Holdable?.Pusher != null)
+                    + " body=" + (Item?.body != null) + "/" + (Item?.body?.Enabled.ToString() ?? "-")
+                    + " L=" + (inv?.IsInLimbSlot(Item, InvSlotType.LeftHand).ToString() ?? "-")
+                    + " R=" + (inv?.IsInLimbSlot(Item, InvSlotType.RightHand).ToString() ?? "-")
+                    + " Any=" + (inv?.IsInLimbSlot(Item, InvSlotType.Any).ToString() ?? "-"));
+            }
+            if (Item.body != null)
+            {
+                // 不依赖 Holder：NPC 持盾时 Holder 可能为空；把所有角色的碰撞类别都从盾体排除，
+                // 只让 Holdable.Pusher 负责阻挡（好友穿透交给 Pusher 的碰撞处理）。
+                foreach (Character other in Character.CharacterList)
+                {
+                    var collider = other?.AnimController?.Collider;
+                    if (collider == null) continue;
+                    Item.body.FarseerBody.CollidesWith &= ~collider.FarseerBody.CollisionCategories;
+                }
             }
             if (c != null && PushEnemyLimbs)
             {

@@ -131,11 +131,16 @@ namespace AIC.Components
                         new[] { typeof(GraphicsDevice), typeof(SpriteBatch), typeof(Camera) }),
                     prefix: new HarmonyMethod(typeof(HullAmbientZone), nameof(LevelDrawBackPrefix)));
 
-                // 潜艇编辑器：Level.DrawBack 不会执行，用编辑器 Update 兜底
+                // 渲染入口强制同步：GameScreen.DrawMap / SubEditorScreen.Draw
                 harmony.Patch(
-                    AccessTools.Method(typeof(SubEditorScreen), nameof(SubEditorScreen.Update),
-                        new[] { typeof(double) }),
-                    postfix: new HarmonyMethod(typeof(HullAmbientZone), nameof(EditorUpdatePostfix)));
+                    AccessTools.Method(typeof(GameScreen), "DrawMap",
+                        new[] { typeof(GraphicsDevice), typeof(SpriteBatch), typeof(double) }),
+                    prefix: new HarmonyMethod(typeof(HullAmbientZone), nameof(DrawMapPrefix)));
+
+                harmony.Patch(
+                    AccessTools.Method(typeof(SubEditorScreen), "Draw",
+                        new[] { typeof(double), typeof(GraphicsDevice), typeof(SpriteBatch) }),
+                    prefix: new HarmonyMethod(typeof(HullAmbientZone), nameof(EditorDrawPrefix)));
 
                 LogEnv("level+editor patched");
                 // 手持物提亮
@@ -159,6 +164,16 @@ namespace AIC.Components
         }
 
         private static void EditorUpdatePostfix()
+        {
+            Maintain();
+        }
+
+        private static void DrawMapPrefix()
+        {
+            Maintain();
+        }
+
+        private static void EditorDrawPrefix()
         {
             Maintain();
         }
