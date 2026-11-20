@@ -31,7 +31,7 @@
     <ItemContainer capacity="1" maxstacksize="1" canbeselected="true" hideitems="true" allowuioverlap="true">
       <Containable items="batterycell" />
     </ItemContainer>
-    <ReflectionShield energyperShot="20" pushenemylimbs="true" allowtwohandgrip="true" />
+    <ReflectionShield energyperShot="20" pushenemylimbs="true" allowtwohandgrip="true" reflectprojectiles="true" />
     <Quality>
       <QualityStat stattype="Condition" value="0.15" />
     </Quality>

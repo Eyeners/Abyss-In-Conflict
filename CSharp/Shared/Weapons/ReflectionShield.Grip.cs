@@ -125,7 +125,7 @@ namespace AIC.Components
         public override void Update(float deltaTime, Camera cam)
         {
             var c = Holder;
-            if (!ReflectProjectiles && c?.AnimController?.Collider != null && Item.body != null)
+            if (c?.AnimController?.Collider != null && Item.body != null)
             {
                 Category characterCategory = c.AnimController.Collider.FarseerBody.CollisionCategories;
                 Item.body.FarseerBody.CollidesWith &= ~characterCategory;

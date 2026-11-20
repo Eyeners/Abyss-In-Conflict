@@ -19,8 +19,8 @@ namespace AIC.Components
     {
         [Serialize(20f, IsPropertySaveable.No)] public float EnergyPerShot { get; set; }
         [Serialize(true, IsPropertySaveable.Yes)] public bool PushEnemyLimbs { get; set; } = true;
-        /// <summary>是否反射射弹。纯近战盾写 false：不消耗电池、不参与反射。</summary>
-        [Serialize(true, IsPropertySaveable.Yes)] public bool ReflectProjectiles { get; set; } = true;
+        /// <summary>是否反射射弹。默认 false：普通盾只做近战格挡；需要反射的盾（方阵反射盾）写 true。</summary>
+        [Serialize(false, IsPropertySaveable.Yes)] public bool ReflectProjectiles { get; set; } = false;
         /// <summary>是否允许单/双手切换。默认 false：盾固定单手持握；只有需要切换的盾（如方阵反射盾）才写 true。</summary>
         [Serialize(false, IsPropertySaveable.Yes)] public bool AllowTwoHandGrip { get; set; }
         internal static readonly List<ReflectionShield> Shields = new();
