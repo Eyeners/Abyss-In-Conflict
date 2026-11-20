@@ -102,10 +102,15 @@ namespace AIC.Components
                 if (shield == null || __instance == null || holder == null) return;
                 if (!__instance.Enabled || holder.Removed || holder.IsDead) return;
 
-                Vector2 center = __instance.SimPosition;
+                // Pusher 刚体的 Width/Height 是 0（日志里 halfT=0.005/span=0.0），
+                // 几何要用盾物品本体（65 x 600）来算。
+                PhysicsBody geometry = shield.ShieldBody ?? __instance;
+                float width = geometry.Width, height = geometry.Height;
+                if (width <= 1f && height <= 1f) { width = __instance.Width; height = __instance.Height; }
+                Vector2 center = geometry.SimPosition;
                 Vector2 normal = shield.Outward(holder);
-                halfThickness = ConvertUnits.ToSimUnits(Math.Max(1f, __instance.Width) * .5f);
-                halfSpan = ConvertUnits.ToSimUnits(Math.Max(1f, __instance.Height) * .5f);
+                halfThickness = ConvertUnits.ToSimUnits(Math.Max(1f, width) * .5f);
+                halfSpan = ConvertUnits.ToSimUnits(Math.Max(1f, height) * .5f);
                 if (halfSpan <= 0f) return;
 
                 float limit = halfThickness + .15f;
