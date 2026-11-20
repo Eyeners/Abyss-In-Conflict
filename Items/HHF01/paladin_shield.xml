@@ -23,10 +23,10 @@
         <Sound file="%ModDir%/Items/ReflectionShield/impact3.ogg" range="800" />
         <Explosion range="80" force="1" showeffects="false" camerashake="1" />
       </StatusEffect>
+      <StatusEffect type="OnBroken" target="This">
+        <Remove />
+      </StatusEffect>
     </Holdable>
-    <StatusEffect type="OnBroken" target="This">
-    <Remove />
-  </StatusEffect>
-  <ReflectionShield energyperShot="20" pushenemylimbs="true" reflectprojectiles="false" />
+    <ReflectionShield energyperShot="20" pushenemylimbs="true" reflectprojectiles="false" />
   </Item>
 </Items>
