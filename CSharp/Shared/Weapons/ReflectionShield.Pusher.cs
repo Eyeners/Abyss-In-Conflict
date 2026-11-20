@@ -1,6 +1,5 @@
 using System;
 using Barotrauma;
-using FarseerPhysics;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
 
@@ -67,79 +66,8 @@ namespace AIC.Components
             if (__instance.TargetRotation.HasValue && context.DeltaTime > 0 && context.DeltaTime <= .1f)
                 __instance.AngularVelocity = MathHelper.Clamp(
                     MathUtils.GetShortestAngle(__instance.Rotation, __instance.TargetRotation.Value) / context.DeltaTime, -12, 12);
-            // 盾体速度已经设置完毕，再做肢体推出；内部 try/catch，失败也不影响主碰撞阻挡
-            PushLimbsSafe(__instance, shield, holder);
             __instance.TargetPosition = null; __instance.TargetRotation = null;
             return false;
-        }
-
-        /// <summary>
-        /// 敌方肢体推出（后置、独立 try/catch，绝不影响盾体本身的移动）。
-        /// 只推已经贴在盾面附近的敌方肢体，速度很小；友军双向放行。
-        /// </summary>
-        private static void PushLimbsSafe(PhysicsBody __instance, ReflectionShield shield, Character holder)
-        {
-            try
-            {
-                if (shield == null || __instance == null || holder == null) return;
-                if (!__instance.Enabled || holder.Removed || holder.IsDead) return;
-
-                Vector2 center = __instance.SimPosition;
-                Vector2 normal = shield.Outward(holder);
-                float halfThickness = ConvertUnits.ToSimUnits(Math.Max(1f, __instance.Width) * .5f);
-                float halfSpan = ConvertUnits.ToSimUnits(Math.Max(1f, __instance.Height) * .5f);
-                if (halfSpan <= 0f) return;
-
-                const float targetSpeed = 1.2f;
-                const float maxSpeed = 2.5f;
-                float spanSq = halfSpan * halfSpan;
-                float reachSq = (halfSpan + 2f) * (halfSpan + 2f) + 4f;
-
-                foreach (Character character in Character.CharacterList)
-                {
-                    if (character == null || character == holder || character.Removed || character.IsDead) continue;
-                    if (character.Submarine != holder.Submarine) continue;
-                    if (ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder)) continue;
-                    if (Vector2.DistanceSquared(character.SimPosition, center) > reachSq) continue;
-
-                    var anim = character.AnimController;
-                    var limbs = anim?.Limbs;
-                    if (limbs == null) continue;
-
-                    // 只处理已经贴到盾面的单位，避免影响远处路过者
-                    Vector2 mainRelative = anim.Collider.SimPosition - center;
-                    float mainAlong = Vector2.Dot(mainRelative, normal);
-                    if (mainAlong < -halfThickness - .6f || mainAlong > halfThickness + .6f) continue;
-
-                    foreach (Limb limb in limbs)
-                    {
-                        PhysicsBody limbBody = limb?.body;
-                        if (limbBody == null) continue;
-
-                        Vector2 relative = limbBody.SimPosition - center;
-                        float along = Vector2.Dot(relative, normal);
-                        if (along < -halfThickness || along > halfThickness + .2f) continue;
-                        Vector2 tangent = relative - normal * along;
-                        if (tangent.LengthSquared() > spanSq) continue;
-
-                        Vector2 velocity = limbBody.LinearVelocity;
-                        float outward = Vector2.Dot(velocity, normal);
-                        float missing = targetSpeed - outward;
-                        if (missing <= 0f) continue;
-
-                        velocity += normal * Math.Min(missing, maxSpeed);
-                        if (velocity.LengthSquared() > maxSpeed * maxSpeed)
-                        {
-                            velocity = Vector2.Normalize(velocity) * maxSpeed;
-                        }
-                        limbBody.LinearVelocity = velocity;
-                    }
-                }
-            }
-            catch
-            {
-                // 绝不因为肢体推出失败而影响盾的主碰撞阻挡
-            }
         }
 
         internal static void PatchPusher(Harmony harmony)
