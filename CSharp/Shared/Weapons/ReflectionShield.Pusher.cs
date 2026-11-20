@@ -67,6 +67,8 @@ namespace AIC.Components
             if (__instance.TargetRotation.HasValue && context.DeltaTime > 0 && context.DeltaTime <= .1f)
                 __instance.AngularVelocity = MathHelper.Clamp(
                     MathUtils.GetShortestAngle(__instance.Rotation, __instance.TargetRotation.Value) / context.DeltaTime, -12, 12);
+            // 盾体速度已经设置完毕，再做肢体推出；内部 try/catch，失败也不影响主碰撞阻挡
+            PushLimbsSafe(__instance, shield, holder);
             __instance.TargetPosition = null; __instance.TargetRotation = null;
             return false;
         }
@@ -75,13 +77,11 @@ namespace AIC.Components
         /// 敌方肢体推出（后置、独立 try/catch，绝不影响盾体本身的移动）。
         /// 只推已经贴在盾面附近的敌方肢体，速度很小；友军双向放行。
         /// </summary>
-        private static void PushLimbsPostfix(PhysicsBody __instance)
+        private static void PushLimbsSafe(PhysicsBody __instance, ReflectionShield shield, Character holder)
         {
             try
             {
-                var context = pushContext;
-                var shield = context.Shield;
-                if (shield == null || shield.Holdable?.Pusher != __instance || shield.Holder is not Character holder) return;
+                if (shield == null || __instance == null || holder == null) return;
                 if (!__instance.Enabled || holder.Removed || holder.IsDead) return;
 
                 Vector2 center = __instance.SimPosition;
@@ -90,8 +90,8 @@ namespace AIC.Components
                 float halfSpan = ConvertUnits.ToSimUnits(Math.Max(1f, __instance.Height) * .5f);
                 if (halfSpan <= 0f) return;
 
-                const float targetSpeed = 1.5f;
-                const float maxSpeed = 3f;
+                const float targetSpeed = 1.2f;
+                const float maxSpeed = 2.5f;
                 float spanSq = halfSpan * halfSpan;
                 float reachSq = (halfSpan + 2f) * (halfSpan + 2f) + 4f;
 
@@ -148,8 +148,7 @@ namespace AIC.Components
                 prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(BeginPush)),
                 finalizer: new HarmonyMethod(typeof(ReflectionShield), nameof(EndPush)));
             harmony.Patch(AccessTools.Method(typeof(PhysicsBody), "MoveToTargetPosition"),
-                prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(MovePusher)),
-                postfix: new HarmonyMethod(typeof(ReflectionShield), nameof(PushLimbsPostfix)));
+                prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(MovePusher)));
         }
     }
 }
