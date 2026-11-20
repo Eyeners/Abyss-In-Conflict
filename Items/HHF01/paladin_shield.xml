@@ -2,7 +2,7 @@
 <Items>
   <!--
     HHF-01 帕拉丁重盾：固定左手持握的反射盾变体。
-    - 只能装在左手，不参与单/双手切换（fixedonehand="true"）；
+    - 只能装在左手，不参与单/双手切换（默认行为）；
     - 近战拦截、友军放行沿用 ReflectionShield 组件；
     - 反射射弹需要盾内电池（batterycell）。
   -->
@@ -28,6 +28,6 @@
     <ItemContainer capacity="1" maxstacksize="1" canbeselected="true" hideitems="true" allowuioverlap="true">
       <Containable items="batterycell" />
     </ItemContainer>
-    <ReflectionShield energyperShot="20" pushenemylimbs="true" fixedonehand="true" />
+    <ReflectionShield energyperShot="20" pushenemylimbs="true" />
   </Item>
 </Items>

@@ -19,8 +19,8 @@ namespace AIC.Components
     {
         [Serialize(20f, IsPropertySaveable.No)] public float EnergyPerShot { get; set; }
         [Serialize(true, IsPropertySaveable.Yes)] public bool PushEnemyLimbs { get; set; } = true;
-        /// <summary>固定单手持握：不自动切双手、不触发单手减速/禁跳。</summary>
-        [Serialize(false, IsPropertySaveable.Yes)] public bool FixedOneHand { get; set; }
+        /// <summary>是否允许单/双手切换。默认 false：盾固定单手持握；只有需要切换的盾（如方阵反射盾）才写 true。</summary>
+        [Serialize(false, IsPropertySaveable.Yes)] public bool AllowTwoHandGrip { get; set; }
         internal static readonly List<ReflectionShield> Shields = new();
         private Vector2 impactPoint, impactNormal;
         private Submarine impactSub;
