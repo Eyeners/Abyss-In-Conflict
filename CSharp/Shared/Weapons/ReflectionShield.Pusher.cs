@@ -97,7 +97,8 @@ namespace AIC.Components
             {
                 if (character == null || character == holder || character.Removed || character.IsDead) continue;
                 if (character.Submarine != holder.Submarine) continue;
-                if (ShieldFormation.Friendly(holder, character)) continue;
+                // 友军不阻挡：双向判定，AI 持盾/玩家持盾都覆盖
+                if (ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder)) continue;
                 if (Vector2.DistanceSquared(character.SimPosition, center) > reachSq) continue;
 
                 var limbs = character.AnimController?.Limbs;
