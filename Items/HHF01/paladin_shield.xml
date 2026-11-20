@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <!--
+    HHF-01 帕拉丁重盾：固定左手持握的反射盾变体。
+    - 只能装在左手，不参与单/双手切换（fixedonehand="true"）；
+    - 近战拦截、友军放行沿用 ReflectionShield 组件；
+    - 反射射弹需要盾内电池（batterycell）。
+  -->
+  <Item name="HHF-01 帕拉丁重盾" identifier="aic_hhf01_paladin_shield" category="Equipment"
+        subcategory="HHF-01" tags="mediumitem,aic_hhf01" health="900" scale="0.2"
+        impactsoundtag="impact_metal_light" cargocontaineridentifier="metalcrate"
+        damagedbyprojectiles="true" damagedbyexplosions="true" damagedbyrepairtools="true"
+        damagedbymeleeweapons="true" damagedbymonsters="true" explosiondamagemultiplier="0.2"
+        description="HHF-01 专用的固定式重盾，只能单手持握，不能切换成双手。">
+    <PreferredContainer primary="secarmcab" secondary="armcab" />
+    <Sprite texture="%ModDir%/Characters/HHF01_Paladin/paladin_shield.png" sourcerect="0,0,160,848" origin="0.5,0.5" depth="0.55" />
+    <Body width="160" height="848" density="60" />
+    <Holdable slots="LeftHand" aimable="false" aimpos="0,0" holdpos="85,-30" holdangle="0" aimangle="0"
+              handle1="-95,40" controlpose="true" blocksplayers="true" msg="ItemMsgPickUpSelect">
+      <StatusEffect type="OnActive" target="Character" SpeedMultiplier="0.85" setvalue="true" />
+      <StatusEffect type="OnDamaged" target="This" forceplaysounds="true">
+        <ParticleEmitter particle="weldspark" drawontop="true" particleamount="4" velocitymin="100" velocitymax="500" anglemin="0" anglemax="360" distancemin="0" distancemax="20" scalemin="0.1" scalemax="0.35" />
+        <Sound file="%ModDir%/Items/ReflectionShield/impact1.ogg" range="800" selectionmode="Random" />
+        <Sound file="%ModDir%/Items/ReflectionShield/impact3.ogg" range="800" />
+        <Explosion range="80" force="1" showeffects="false" camerashake="1" />
+      </StatusEffect>
+    </Holdable>
+    <ItemContainer capacity="1" maxstacksize="1" canbeselected="true" hideitems="true" allowuioverlap="true">
+      <Containable items="batterycell" />
+    </ItemContainer>
+    <ReflectionShield energyperShot="20" pushenemylimbs="true" fixedonehand="true" />
+  </Item>
+</Items>

@@ -12,7 +12,7 @@ namespace AIC.Components
     {
         private static bool changingGrip;
         private static readonly InvSlotType BothHands = InvSlotType.LeftHand | InvSlotType.RightHand;
-        internal bool SingleHand => Holder is Character c
+        internal bool SingleHand => !FixedOneHand && Holder is Character c
             && (c.Inventory.IsInLimbSlot(Item, InvSlotType.LeftHand) != c.Inventory.IsInLimbSlot(Item, InvSlotType.RightHand));
         internal static ReflectionShield Equipped(Character c) => c?.HeldItems
             .Select(i => i.GetComponent<ReflectionShield>()).FirstOrDefault(s => s != null && s.Item.Condition > 0);
@@ -130,11 +130,12 @@ namespace AIC.Components
                 if (pushBody != null) PushLimbsSafe(pushBody, this, c);
             }
             if (c == null || !GripAuthority || c.IsIncapacitated || c.Stun > 0 || c.IsRagdolled) return;
-            if (!c.HeldItems.Any(i => i != Item)) SetGrip(c, BothHands);
+            if (!FixedOneHand && !c.HeldItems.Any(i => i != Item)) SetGrip(c, BothHands);
         }
         private static void LockSingleHand(HumanoidAnimController __instance)
         {
             var c = __instance.Character;
+            if (Equipped(c)?.FixedOneHand == true) return;
             if (Equipped(c)?.SingleHand != true || c.IsIncapacitated || c.Stun > 0
                 || c.IsRagdolled || c.IsForceRagdolled) return;
             // Up is the land jump input; retain horizontal movement and physical impulses.

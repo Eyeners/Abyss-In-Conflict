@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Character SpeciesName="aic_hhf01_paladin" Tags="aic_hhf01,paladin" SpeciesTranslationOverride="" DisplayName="" Group="" Humanoid="True" HasInfo="False" CanInteract="True" CanClimb="True" ForceSlowClimbing="False" Husk="False" HuskedSpecies="" NonHuskedSpecies="" UseHuskAppendage="False" NeedsAir="False" NeedsWater="False" UseHumanAI="False" IsMachine="True" CanSpeak="True" ShowHealthBar="True" UseBossHealthBar="False" Noise="100" Visibility="100" BloodDecal="blood" BleedParticleAir="blooddrop" BleedParticleWater="waterblood" BleedParticleMultiplier="1" CanEat="False" EatingSpeed="10" UsePathFinding="True" PathFinderPriority="1" HideInSonar="False" HideInThermalGoggles="False" SonarDisruption="1" DistantSonarRange="0" DisableDistance="25000" SoundInterval="10" DrawLast="False" AITurretPriority="2" AISlowTurretPriority="1.2" DespawnContainer="" MusicType="monster" MusicCommonness="1" MusicRangeMultiplier="1" UnlockKillAchievementForWholeCrew="False">
   <ragdolls folder="%ModDir%/Characters/HHF01_Paladin/Ragdolls/" />
   <animations folder="%ModDir%/Characters/HHF01_Paladin/Animations/" />
@@ -17,7 +17,7 @@
   <inventory Slots="RightHand,LeftHand,Any,Any,Any,Any,Any,Any" AccessibleWhenAlive="False" Commonness="5">
     <Item equip="true" Identifier="idcard" />
     <Item equip="true" Identifier="aic_hhf01_paladin_blade" />
-    <Item equip="true" Identifier="aic_reflection_shield" />
-    <Item equip="False" Identifier="mobilebattery" />
+    <Item equip="true" Identifier="aic_hhf01_paladin_shield" />
+    <Item equip="False" Identifier="batterycell" />
   </inventory>
 </Character>
