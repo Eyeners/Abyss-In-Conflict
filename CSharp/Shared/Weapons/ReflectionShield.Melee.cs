@@ -33,6 +33,9 @@ namespace AIC.Components
             return hit;
         }
 
+        private static Character interceptAttacker;
+        private static double interceptTime;
+
         private static ReflectionShield MeleeBlocker(Limb limb, Character victim, Vector2 end, out Vector2 point)
         {
             point = default;
@@ -63,6 +66,7 @@ namespace AIC.Components
                 travelled += fraction * Vector2.Distance(hitStart, hitEnd);
                 if (!hit || travelled >= distance) continue;
                 nearest = shield; distance = travelled;
+                interceptAttacker = limb.character; interceptTime = Timing.TotalTime;
                 point = ConvertUnits.ToDisplayUnits(Vector2.Lerp(hitStart, hitEnd, fraction));
             }
             return nearest;
@@ -110,6 +114,18 @@ namespace AIC.Components
             damageTarget = shield.Item; targetLimb = null;
         }
 
+        /// <summary>
+        /// 攻击被盾拦下后，原版 EnemyAIController.UpdateLimbAttack 会返回 false，
+        /// 于是 UpdateAttack 调 IgnoreTarget 放弃持盾者（表现为“几次之后不再索敌”）。
+        /// 这里在这一帧确实被盾拦截时把结果改回 true，保留原版的攻击计时与后续行为。
+        /// </summary>
+        private static void LimbAttackResult(EnemyAIController __instance, ref bool __result)
+        {
+            if (__result || interceptAttacker == null || __instance?.Character != interceptAttacker) return;
+            if (Timing.TotalTime - interceptTime > .25) return;
+            __result = true;
+        }
+
         internal static void PatchMelee(Harmony harmony)
         {
             harmony.Patch(AccessTools.Method(typeof(Limb), "UpdateAttack"),
@@ -117,6 +133,10 @@ namespace AIC.Components
                 finalizer: new HarmonyMethod(typeof(ReflectionShield), nameof(EndMeleeTarget)));
             harmony.Patch(AccessTools.Method(typeof(Limb), "ExecuteAttack"),
                 prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(MeleeExecute)) { priority = Priority.Last });
+            harmony.Patch(
+                AccessTools.Method(typeof(EnemyAIController), "UpdateLimbAttack",
+                    new[] { typeof(float), typeof(Vector2), typeof(IDamageable), typeof(float), typeof(Limb) }),
+                postfix: new HarmonyMethod(typeof(ReflectionShield), nameof(LimbAttackResult)));
         }
     }
 }
