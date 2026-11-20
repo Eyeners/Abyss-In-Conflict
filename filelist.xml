@@ -123,9 +123,9 @@
   <Item file="%ModDir%/Items/vortex_shield_pack.xml" />
   <Item file="%ModDir%/Items/Environment/background_tree_test.xml" />
   <Item file="%ModDir%/Items/Environment/hull_ambient_zone.xml" />
-  <Item file="%ModDir%/Items/Environment/nature_trees.xml" />
   <Structure file="%ModDir%/Map/aic_cloudwalls.xml" />
   <Structure file="%ModDir%/Map/aic_sky_layers.xml" />
   <Structure file="%ModDir%/Map/aic_nature_layers.xml" />
   <Structure file="%ModDir%/Map/aic_natural_walls.xml" />
+  <Structure file="%ModDir%/Map/aic_tree_decor.xml" />
 </contentpackage>
