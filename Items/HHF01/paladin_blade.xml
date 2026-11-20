@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <!--
+    HHF-01 Paladin 测试用近战武器：帕拉丁巨剑。
+    贴图取自 XCOM Terror From The Abyss 的 帕拉丁巨剑.png，数值沿用其廓尔喀砍刀的手感，
+    penetration 0.6 对应重甲的穿甲系数。
+  -->
+  <Item name="HHF-01 帕拉丁巨剑" identifier="aic_hhf01_paladin_blade" category="Weapon"
+        tags="mediumitem,weapon,gunsmith,mountableweapon,aic_hhf01" scale="0.18"
+        allowasextracargo="true" hideinmenus="true" subcategory="HHF-01"
+        requireaimtouse="true" impactsoundtag="impact_metal_light"
+        description="HHF-01 标准配发的双手巨剑，用于近身破拆。">
+    <PreferredContainer primary="secarmcab" secondary="armcab" />
+    <Sprite texture="%ModDir%/Characters/HHF01_Paladin/paladin_blade.png" sourcerect="0,0,960,220" depth="0.55" origin="0.5,0.5" />
+    <Body width="960" height="220" density="25" />
+    <MeleeWeapon slots="RightHand" aimpos="65,45" handle1="-50,0" holdangle="90" holdpos="0,0" aimangle="-30"
+                 reload="2.5" controlpose="true" range="900" combatPriority="4000" msg="ItemMsgPickUpSelect">
+      <Attack targetimpulse="10" severlimbsprobability="0.6" itemdamage="75" structuredamage="35" penetration="0.6">
+        <Affliction identifier="lacerations" strength="150" />
+        <Affliction identifier="bleeding" strength="40" />
+        <Affliction identifier="aic_armorbreaker" strength="3" probability="0.42" />
+        <StatusEffect type="OnUse" target="UseTarget">
+          <Conditional entitytype="eq Character" />
+          <Sound file="Content/Sounds/Damage/LimbSlash1.ogg" selectionmode="random" range="500" />
+          <Sound file="Content/Sounds/Damage/LimbSlash3.ogg" range="500" />
+          <Sound file="Content/Sounds/Damage/LimbSlash5.ogg" range="500" />
+        </StatusEffect>
+      </Attack>
+      <StatusEffect type="OnNotContained" target="This">
+        <Remove />
+      </StatusEffect>
+    </MeleeWeapon>
+    <aitarget sightrange="500" soundrange="250" fadeouttime="1" />
+  </Item>
+</Items>

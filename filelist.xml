@@ -128,4 +128,6 @@
   <Structure file="%ModDir%/Map/aic_nature_layers.xml" />
   <Structure file="%ModDir%/Map/aic_natural_walls.xml" />
   <Structure file="%ModDir%/Map/aic_tree_decor.xml" />
+  <Character file="%ModDir%/Characters/HHF01_Paladin/Hhf01_Paladin.xml" />
+  <Item file="%ModDir%/Items/HHF01/paladin_blade.xml" />
 </contentpackage>

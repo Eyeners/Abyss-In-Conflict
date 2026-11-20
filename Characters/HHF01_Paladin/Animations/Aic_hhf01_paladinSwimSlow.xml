@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<aic_hhf01_paladinSwimSlow LegMoveAmount="0.5" LegCycleLength="5" FootAngle="0" HandMoveAmount="0.5,0.1" HandCycleSpeed="5" HandMoveOffset="0,0" ArmMoveStrength="1" HandMoveStrength="1" FixedHeadAngle="True" SteerTorque="25" LegTorque="25" AnimationType="SwimSlow" MovementSpeed="1" CycleSpeed="1" HeadAngle="NaN" TorsoAngle="NaN" HeadTorque="50" TorsoTorque="50" FootTorque="25" ArmIKStrength="1" HandIKStrength="1" />
