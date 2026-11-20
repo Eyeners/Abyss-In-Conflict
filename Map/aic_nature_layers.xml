@@ -142,4 +142,20 @@
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_sky">
     <sprite texture="%ModDir%/Map/sky_fe_space.png" sourcerect="0,0,4096,364" depth="0.85" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
+  <!-- CC's NBG Trees BG1 / BG2（取自 EK+EHA+CC Fallen Earth 的 BGWalls） -->
+  <structure name="CC 森林背景 1" identifier="aic_cc_nbg_trees_1"
+             allowattachitems="false" body="false" width="1024" height="458"
+             resizehorizontal="true" resizevertical="true"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
+    <sprite texture="%ModDir%/Map/cc_nbg_trees_1.png" sourcerect="0,0,1024,458" depth="0.98" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
+
+  <structure name="CC 森林背景 2" identifier="aic_cc_nbg_trees_2"
+             allowattachitems="false" body="false" width="1024" height="281"
+             resizehorizontal="true" resizevertical="true"
+             texturescale="1,1"
+             category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_forest">
+    <sprite texture="%ModDir%/Map/cc_nbg_trees_2.png" sourcerect="0,0,1024,281" depth="0.98" premultiplyalpha="false" origin="0.5,0.5" />
+  </structure>
 </prefabs>
