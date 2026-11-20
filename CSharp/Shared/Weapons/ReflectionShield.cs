@@ -18,6 +18,7 @@ namespace AIC.Components
     internal sealed partial class ReflectionShield : ItemComponent, IServerSerializable, IClientSerializable
     {
         [Serialize(20f, IsPropertySaveable.No)] public float EnergyPerShot { get; set; }
+        [Serialize(true, IsPropertySaveable.Yes)] public bool PushEnemyLimbs { get; set; } = true;
         internal static readonly List<ReflectionShield> Shields = new();
         private Vector2 impactPoint, impactNormal;
         private Submarine impactSub;
