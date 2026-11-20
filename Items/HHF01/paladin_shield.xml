@@ -27,6 +27,6 @@
         <Remove />
       </StatusEffect>
     </Holdable>
-    <ReflectionShield energyperShot="20" pushenemylimbs="true" />
+    <ReflectionShield energyperShot="20" pushenemylimbs="false" />
   </Item>
 </Items>

@@ -197,16 +197,22 @@ namespace AIC.Components
         public void Initialize()
         {
             harmony = new Harmony("aic.reflection.shield");
-            ReflectionShield.PatchGrip(harmony);
-            ReflectionShield.PatchMelee(harmony);
-            ReflectionShield.PatchPusher(harmony);
-            ShieldFormation.Patch(harmony);
-            harmony.Patch(AccessTools.Method(typeof(Projectile), "DoHitscan"),
+            Try("pusher", () => ReflectionShield.PatchPusher(harmony));
+            Try("grip", () => ReflectionShield.PatchGrip(harmony));
+            Try("melee", () => ReflectionShield.PatchMelee(harmony));
+            Try("formation", () => ShieldFormation.Patch(harmony));
+            Try("hitscan", () => harmony.Patch(AccessTools.Method(typeof(Projectile), "DoHitscan"),
                 prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(ReflectionShield.BeginRay)) { priority = Priority.First },
-                finalizer: new HarmonyMethod(typeof(ReflectionShield), nameof(ReflectionShield.EndRay)));
-            harmony.Patch(AccessTools.Method(typeof(Projectile), "HandleProjectileCollision"),
-                prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(ReflectionShield.Collision)) { priority = Priority.First });
+                finalizer: new HarmonyMethod(typeof(ReflectionShield), nameof(ReflectionShield.EndRay))));
+            Try("collision", () => harmony.Patch(AccessTools.Method(typeof(Projectile), "HandleProjectileCollision"),
+                prefix: new HarmonyMethod(typeof(ReflectionShield), nameof(ReflectionShield.Collision)) { priority = Priority.First }));
         }
+        private static void Try(string name, Action action)
+        {
+            try { action(); }
+            catch (Exception e) { LuaCsLogger.LogError("[AIC ReflectionShield] " + name + " patch failed: " + e.Message); }
+        }
+
         public void PreInitPatching() { }
         public void OnLoadCompleted() { }
         public void Dispose() { ShieldFormation.Clear(); harmony?.UnpatchSelf(); ReflectionShield.Clear(); }
