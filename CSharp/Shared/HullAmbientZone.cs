@@ -41,17 +41,6 @@ namespace AIC.Components
         private static Harmony harmony;
         private static readonly List<HullAmbientZone> zones = new List<HullAmbientZone>();
         private static bool lightingDisabledByUs;
-
-        private static void Log(string message)
-        {
-            try
-            {
-                System.IO.File.AppendAllText(
-                    System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_hullambient.log"),
-                    DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine);
-            }
-            catch { }
-        }
 #endif
 
         public HullAmbientZone(Item item, ContentXElement element) : base(item, element)
@@ -140,11 +129,9 @@ namespace AIC.Components
                         new[] { typeof(SpriteBatch), typeof(bool), typeof(bool), typeof(Color?), typeof(float?), typeof(float?) }),
                     prefix: new HarmonyMethod(typeof(HullAmbientZone), nameof(ItemDrawPrefix)));
 
-                Log("patched ok");
             }
             catch (Exception e)
             {
-                Log("patch failed: " + e);
                 LuaCsLogger.LogError("[AIC HullAmbientZone] patch failed: " + e.Message);
             }
         }
