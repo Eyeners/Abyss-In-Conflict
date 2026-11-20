@@ -118,7 +118,9 @@ namespace AIC.Components
                 // Pusher 和 Holdable.Body 的 Width/Height 都是 0（日志里 halfT=0.005/span=0.0），
                 // 只有物品自身 body 带着 XML 里的 65 x 600，取三者里最大的那个。
                 PhysicsBody geometry = wider(shield.Item.body, shield.Holdable?.Body, __instance);
-                float width = geometry.Width, height = geometry.Height;
+                // 优先用物品矩形尺寸（显示单位），body 的 Width/Height 在持握状态下可能为 0
+                float width = shield.Item.Rect.Width, height = shield.Item.Rect.Height;
+                if (width <= 1f || height <= 1f) { width = geometry.Width; height = geometry.Height; }
                 Vector2 center = geometry.SimPosition;
                 Vector2 normal = shield.Outward(holder);
                 halfThickness = ConvertUnits.ToSimUnits(Math.Max(1f, width) * .5f);
