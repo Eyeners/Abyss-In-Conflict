@@ -8,8 +8,6 @@ namespace AIC.Components
 {
     internal sealed partial class ReflectionShield
     {
-        private static double nextLimbLog;
-
         private struct PushContext
         {
             internal ReflectionShield Shield;
