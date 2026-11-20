@@ -93,6 +93,19 @@ namespace AIC.Components
         /// 把已经插进盾面的敌方肢体往外推（后置、独立 try/catch，绝不影响盾体本身的移动）。
         /// 位置修正为主，穿到盾后侧的头也会被顶回来；友军双向放行。
         /// </summary>
+        private static PhysicsBody wider(PhysicsBody a, PhysicsBody b, PhysicsBody c)
+        {
+            PhysicsBody best = null;
+            float bestArea = -1f;
+            foreach (PhysicsBody body in new[] { a, b, c })
+            {
+                if (body == null) continue;
+                float area = body.Width * body.Height;
+                if (area > bestArea) { bestArea = area; best = body; }
+            }
+            return best;
+        }
+
         internal static void PushLimbsSafe(PhysicsBody __instance, ReflectionShield shield, Character holder)
         {
             int seen = 0, subMismatch = 0, limbCount = 0, slab = 0, pushed = 0;
@@ -102,11 +115,10 @@ namespace AIC.Components
                 if (shield == null || __instance == null || holder == null) return;
                 if (!__instance.Enabled || holder.Removed || holder.IsDead) return;
 
-                // Pusher 刚体的 Width/Height 是 0（日志里 halfT=0.005/span=0.0），
-                // 几何要用盾物品本体（65 x 600）来算。
-                PhysicsBody geometry = shield.ShieldBody ?? __instance;
+                // Pusher 和 Holdable.Body 的 Width/Height 都是 0（日志里 halfT=0.005/span=0.0），
+                // 只有物品自身 body 带着 XML 里的 65 x 600，取三者里最大的那个。
+                PhysicsBody geometry = wider(shield.Item.body, shield.Holdable?.Body, __instance);
                 float width = geometry.Width, height = geometry.Height;
-                if (width <= 1f && height <= 1f) { width = __instance.Width; height = __instance.Height; }
                 Vector2 center = geometry.SimPosition;
                 Vector2 normal = shield.Outward(holder);
                 halfThickness = ConvertUnits.ToSimUnits(Math.Max(1f, width) * .5f);
