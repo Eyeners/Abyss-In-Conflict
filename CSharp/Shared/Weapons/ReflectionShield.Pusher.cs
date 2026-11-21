@@ -185,8 +185,13 @@ namespace AIC.Components
                 }
                 ReflectionShield shield = __instance?.Item?.GetComponent<ReflectionShield>();
                 if (shield?.Holder is not Character holder) return true;
-                object data = sender?.Body?.UserData ?? other?.Body?.UserData;
-                Character character = data as Character ?? (data as Limb)?.character;
+                Character character = null;
+                foreach (var fixture in new[] { sender, other })
+                {
+                    object data = fixture?.Body?.UserData;
+                    character = data as Character ?? (data as Limb)?.character;
+                    if (character != null) break;
+                }
                 if (character == null || character == holder) return true;
                 LogPusher("candidate char=" + character.Name + " team=" + character.TeamID + " holderTeam=" + holder.TeamID
                     + " friendly=" + (character.TeamID == holder.TeamID || ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder)));
