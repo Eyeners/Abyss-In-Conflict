@@ -28,7 +28,7 @@
         <Remove />
       </StatusEffect>
     </Holdable>
-    <ReflectionShield energyperShot="20" pushenemylimbs="false" reflectprojectiles="false" />
+    <ReflectionShield energyperShot="20" pushenemylimbs="true" reflectprojectiles="false" />
     <Quality>
       <QualityStat stattype="Condition" value="0.15" />
     </Quality>
