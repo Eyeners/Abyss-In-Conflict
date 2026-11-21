@@ -1,32 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
-  <!--
-    HHF-01 帕拉丁重盾：固定左手持握的反射盾变体。
-    - 只能装在左手，不参与单/双手切换（默认行为）；
-    - 近战拦截、友军放行沿用 ReflectionShield 组件；
-  -->
-  <Item name="HHF-01 帕拉丁重盾" identifier="aic_hhf01_paladin_shield" category="Equipment"
-        subcategory="HHF-01" tags="mediumitem,aic_hhf01" health="900" scale="0.2"
-        impactsoundtag="impact_metal_light" cargocontaineridentifier="metalcrate"
-        damagedbyprojectiles="true" damagedbyexplosions="true" damagedbyrepairtools="true"
-        damagedbymeleeweapons="true" damagedbymonsters="true" explosiondamagemultiplier="0.2"
-        description="HHF-01 专用的固定式重盾，只能单手持握，不能切换成双手。">
-    <PreferredContainer primary="secarmcab" secondary="armcab" />
+  <Item name="HHF-01 帕拉丁重盾" identifier="aic_hhf01_paladin_shield" category="Weapon" scale="0.25" tags="weapon,mediumitem" impactsoundtag="impact_metal_light" health="950" damagedbyprojectiles="true" damagedbyexplosions="true" damagedbyrepairtools="true" damagedbymeleeweapons="true" explosiondamagemultiplier="0.2"
+        damagedbymonsters="true" description="只持盾时自动双手握持，移动速度为80%；拿起另一件单手物品时自动改单手支盾，移动速度为40%，不能跳跃或磁吸蹬离。收起副手物品后恢复双手。安装电池后，正面镜面反射射弹，每次消耗20电。电量不足、背面和盾边仍由实体盾承受。举盾时实体盾面也可挡住生物近战，按攻击原有物品伤害损耗耐久。">
+    <InventoryIcon texture="%ModDir%/Characters/HHF01_Paladin/paladin_shield.png" sourcerect="0,0,160,848" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/Characters/HHF01_Paladin/paladin_shield.png" sourcerect="0,0,160,848" origin="0.5,0.5" depth="0.55" />
+    <Wearable slots="Bag" msg="ItemMsgEquipSelect" canbeselected="false" canbepicked="true" pickkey="Select">
+      <sprite texture="%ModDir%/Characters/HHF01_Paladin/paladin_shield.png" canbehiddenbyotherwearables="false" rotation="180" sourcerect="0,0,160,848" inheritlimbdepth="false" depth="0.58" limb="Torso" scale="0.25" origin="-0.2,0.5" />
+    </Wearable>
     <Body width="65" height="600" density="15" />
-    <Holdable slots="LeftHand" aimable="false" aimpos="0,0" holdpos="65,-30" holdangle="0" aimangle="0"
-              handle1="-40,0" controlpose="true" blocksplayers="true" msg="ItemMsgPickUpSelect">
-      <StatusEffect type="OnActive" target="Character" SpeedMultiplier="0.85" setvalue="true" />
+    <Holdable slots="Any,LeftHand+RightHand,LeftHand,RightHand" aimable="false" aimpos="0,0" holdpos="65,-30" holdangle="0" aimangle="0" handle1="-40,0" handle2="-40,0" controlpose="true" blocksplayers="true" msg="ItemMsgPickUpSelect">
+      <StatusEffect type="OnActive" target="Character" SpeedMultiplier="0.8" setvalue="true" />
       <StatusEffect type="OnDamaged" target="This" forceplaysounds="true">
-        <ParticleEmitter particle="weldspark" drawontop="true" particleamount="4" velocitymin="100" velocitymax="500" anglemin="0" anglemax="360" distancemin="0" distancemax="20" scalemin="0.1" scalemax="0.35" />
+        <ParticleEmitter particle="shrapnel" drawontop="true" particleamount="2" velocitymin="50" velocitymax="400" anglemin="0" anglemax="360" distancemin="0" distancemax="20" scalemin="0.5" scalemax="1" highqualitycollisiondetection="false" />
+        <ParticleEmitter particle="weldspark" drawontop="true" particleamount="5" velocitymin="100" velocitymax="500" anglemin="0" anglemax="360" distancemin="0" distancemax="20" scalemin="0.1" scalemax="0.35" />
         <Sound file="%ModDir%/Items/ReflectionShield/impact1.ogg" range="800" selectionmode="Random" />
+        <Sound file="%ModDir%/Items/ReflectionShield/impact2.ogg" range="800" />
         <Sound file="%ModDir%/Items/ReflectionShield/impact3.ogg" range="800" />
-        <Explosion range="80" force="1" showeffects="false" camerashake="1" />
+        <Sound file="%ModDir%/Items/ReflectionShield/impact4.ogg" range="800" />
+        <Sound file="%ModDir%/Items/ReflectionShield/impact5.ogg" range="800" />
+        <Sound file="%ModDir%/Items/ReflectionShield/impact6.ogg" range="800" />
+        <Explosion range="100" force="1" showeffects="false" camerashake="1" />
       </StatusEffect>
-      <StatusEffect type="OnBroken" target="This">
+      <StatusEffect type="OnBroken" target="This" disabledeltatime="true">
+        <ParticleEmitter particle="shrapnel" drawontop="true" particleamount="10" velocitymin="50" velocitymax="400" anglemin="0" anglemax="360" distancemin="0" distancemax="20" scalemin="1" scalemax="2" highqualitycollisiondetection="false" />
+        <Sound file="Content/Items/Door/DoorBreak1.ogg" range="800" selectionmode="Random" />
+        <Sound file="Content/Items/Door/DoorBreak2.ogg" range="800" />
         <Remove />
       </StatusEffect>
     </Holdable>
-    <ReflectionShield energyperShot="20" pushenemylimbs="false" />
+    <ReflectionShield energyperShot="20" pushenemylimbs="false" reflectprojectiles="false" />
+    <Quality>
+      <QualityStat stattype="Condition" value="0.15" />
+    </Quality>
   </Item>
 </Items>

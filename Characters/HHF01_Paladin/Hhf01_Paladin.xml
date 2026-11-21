@@ -13,7 +13,7 @@
   </ai>
   <inventory Slots="RightHand,LeftHand,Any,Any,Any,Any,Any,Any" AccessibleWhenAlive="False" Commonness="5">
     <Item equip="true" Identifier="idcard" />
-    <Item equip="true" Identifier="aic_hhf01_paladin_blade" />
-    <Item equip="true" Identifier="aic_hhf01_paladin_shield" />
+    <Item equip="true" Identifier="aic_hhf01_paladin_blade" slot="RightHand" />
+    <Item equip="true" Identifier="aic_hhf01_paladin_shield" slot="LeftHand" />
   </inventory>
 </Character>
