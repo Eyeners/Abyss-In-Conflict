@@ -119,7 +119,7 @@ namespace AIC.Components
                     if (character == null || character == holder || character.Removed || character.IsDead) continue;
                     if (Vector2.DistanceSquared(character.SimPosition, center) > reachSq) continue;
                     if (character.Submarine != holder.Submarine) continue;
-                    if (ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder)) continue;
+                    if (character.TeamID == holder.TeamID || ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder)) continue;
 
                     var anim = character.AnimController;
                     var limbs = anim?.Limbs;
@@ -166,7 +166,7 @@ namespace AIC.Components
                 object data = sender?.Body?.UserData ?? other?.Body?.UserData;
                 Character character = data as Character ?? (data as Limb)?.character;
                 if (character == null || character == holder) return true;
-                if (ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder))
+                if (character.TeamID == holder.TeamID || ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder))
                 {
                     __result = false;
                     return false;

@@ -124,16 +124,12 @@ namespace AIC.Components
         public override void Update(float deltaTime, Camera cam)
         {
             var c = Holder;
-            if (Item.body != null)
+            if (!ReflectProjectiles && Item.body != null)
             {
-                // 不依赖 Holder：NPC 持盾时 Holder 可能为空；把所有角色的碰撞类别都从盾体排除，
-                // 只让 Holdable.Pusher 负责阻挡（好友穿透交给 Pusher 的碰撞处理）。
-                foreach (Character other in Character.CharacterList)
-                {
-                    var collider = other?.AnimController?.Collider;
-                    if (collider == null) continue;
-                    Item.body.FarseerBody.CollidesWith &= ~collider.FarseerBody.CollisionCategories;
-                }
+                // 纯近战盾：物品本体完全退出碰撞（角色/肢体/地形都不碰），
+                // 阻挡只由 Holdable.Pusher 负责，避免大盾挡住友军或被友军撞出弹性。
+                Item.body.FarseerBody.CollisionCategories = (Category)0;
+                Item.body.FarseerBody.CollidesWith = (Category)0;
             }
             if (c != null && PushEnemyLimbs)
             {
