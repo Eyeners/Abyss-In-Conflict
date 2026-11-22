@@ -8,7 +8,7 @@
     <target Tag="owner" State="Protect" Priority="10" ReactDistance="210" AttackDistance="0" Timer="0" IgnoreContained="False" IgnoreInside="False" IgnoreOutside="False" IgnoreTargetInside="False" IgnoreTargetOutside="False" IgnoreIfNotInSameSub="True" IgnoreIncapacitated="True" Threshold="0" ThresholdMin="-1" ThresholdMax="-1" PerceptionDistanceMultiplier="1" MaxPerceptionDistance="-1" Offset="0,0" AttackPattern="Straight" PrioritizeSubCenter="False" SweepDistance="0" SweepStrength="10" SweepSpeed="1" CircleStartDistance="5000" IgnoreTargetSize="False" CircleRotationSpeed="1" DynamicCircleRotationSpeed="False" CircleRandomRotationFactor="0" CircleStrikeDistanceMultiplier="5" CircleMaxRandomOffset="0" />
     <petbehavior maxhappiness="100" happinessdecreaserate="0" hungerincreaserate="0" playforce="0" toggleowner="true" hidestatusindicators="true" playcooldown="0" />
   </ai>
-  <inventory Slots="RightHand,LeftHand,Any,Any,Any,Any,Any,Any" AccessibleWhenAlive="False" Commonness="5">
+  <inventory Slots="RightHand,LeftHand,Any,Any,Any,Any,Any,Any" AccessibleWhenAlive="True" Commonness="5">
     <Item equip="true" Identifier="idcard" />
     <Item equip="true" Identifier="aic_hhf01_paladin_blade" slot="RightHand" />
     <Item equip="true" Identifier="aic_hhf01_paladin_shield" slot="LeftHand" />
