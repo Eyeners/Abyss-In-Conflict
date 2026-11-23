@@ -119,8 +119,6 @@ namespace AIC.Components
                     if (character == null || character == holder || character.Removed || character.IsDead) continue;
                     if (Vector2.DistanceSquared(character.SimPosition, center) > reachSq) continue;
                     if (character.Submarine != holder.Submarine) continue;
-                    LogPusher("candidate char=" + character.Name + " team=" + character.TeamID + " holderTeam=" + holder.TeamID
-                    + " friendly=" + (character.TeamID == holder.TeamID || ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder)));
                 if (character.TeamID == holder.TeamID || ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder)) continue;
 
                     var anim = character.AnimController;
@@ -158,31 +156,11 @@ namespace AIC.Components
         /// 原版 OnPusherCollision 只放行持有者本人，NPC 大盾会挡住队友，
         /// 友军钻进盾面后还会被解算弹出（表现为转身把队友拉回盾外）。
         /// </summary>
-        private static double nextPusherLog;
-
-        private static void LogPusher(string message)
-        {
-            try
-            {
-                System.IO.File.AppendAllText(
-                    System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aic_pusher.log"),
-                    DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine);
-            }
-            catch { }
-        }
-
         private static bool PusherCollisionPrefix(Holdable __instance, FarseerPhysics.Dynamics.Fixture sender,
             FarseerPhysics.Dynamics.Fixture other, ref bool __result)
         {
             try
             {
-                if (Timing.TotalTime >= nextPusherLog)
-                {
-                    nextPusherLog = Timing.TotalTime + 1.0;
-                    string a = (sender?.Body?.UserData?.GetType().Name ?? "null");
-                    string b = (other?.Body?.UserData?.GetType().Name ?? "null");
-                    LogPusher("called item=" + (__instance?.Item?.Prefab?.Identifier.Value ?? "?") + " " + a + "/" + b);
-                }
                 ReflectionShield shield = __instance?.Item?.GetComponent<ReflectionShield>();
                 if (shield?.Holder is not Character holder) return true;
                 Character character = null;
@@ -193,8 +171,6 @@ namespace AIC.Components
                     if (character != null) break;
                 }
                 if (character == null || character == holder) return true;
-                LogPusher("candidate char=" + character.Name + " team=" + character.TeamID + " holderTeam=" + holder.TeamID
-                    + " friendly=" + (character.TeamID == holder.TeamID || ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder)));
                 if (character.TeamID == holder.TeamID || ShieldFormation.Friendly(holder, character) || character.IsFriendly(holder))
                 {
                     __result = false;
