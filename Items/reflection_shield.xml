@@ -29,7 +29,7 @@
       </StatusEffect>
     </Holdable>
     <ItemContainer capacity="1" maxstacksize="1" canbeselected="true" hideitems="true" allowuioverlap="true">
-      <Containable items="batterycell" />
+      <Containable items="mobilebattery" />
     </ItemContainer>
     <ReflectionShield energyperShot="20" pushenemylimbs="true" allowtwohandgrip="true" reflectprojectiles="true" />
     <Quality>
