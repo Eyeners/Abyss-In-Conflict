@@ -130,4 +130,9 @@
   <afflictionname.aic_panic>恐慌</afflictionname.aic_panic>
   <afflictiondescription.aic_panic>惊恐地逃离威胁。</afflictiondescription.aic_panic>
   <entityname.aic_exsequent_frame_hlf01>HLF-01 维勒斯轻型人形机械素体</entityname.aic_exsequent_frame_hlf01>
+
+  <talentname.aic_battlefield_awareness>战场感知</talentname.aic_battlefield_awareness>
+  <talentdescription.aic_battlefield_awareness>受到远程攻击或掠弹压制时，攻击者会被标记5秒。视线内的攻击者显示热成像轮廓，视线外的攻击者在屏幕边缘显示红色方向标记。标记与队友共享。</talentdescription.aic_battlefield_awareness>
+  <submarine.name.aic_gdf_adminmodule>GDF 管理者模块</submarine.name.aic_gdf_adminmodule>
+  <submarine.name.aic_gdf_hall>GDF 大厅</submarine.name.aic_gdf_hall>
 </infotexts>

@@ -10,6 +10,7 @@ namespace AIC.Components
 {
     class AirburstIncendiary : ItemComponent
     {
+        private static readonly Identifier ImpactTag = "aic_white_phosphorus_impact".ToIdentifier();
         private float age;
         private float timer;
         private bool spent;
@@ -20,11 +21,24 @@ namespace AIC.Components
         {
             if (spent || Item.Removed || GameMain.NetworkMember?.IsClient == true) return;
             var projectile = Item.GetComponent<Projectile>();
-            if (projectile == null || !projectile.IsActive || Item.ParentInventory != null || Item.body == null) return;
-            age += deltaTime;
+            if (projectile == null || Item.ParentInventory != null || Item.body == null) return;
             Vector2 velocity = Item.body.LinearVelocity;
+            if (Item.HasTag(ImpactTag))
+            {
+                if (lastVelocity.LengthSquared() <= 0.01f)
+                    lastVelocity = new Vector2(MathF.Cos(Item.body.Rotation), MathF.Sin(Item.body.Rotation));
+                Burst(projectile);
+                return;
+            }
+            if (!projectile.IsActive && age <= 0f) return;
+            age += deltaTime;
             if (velocity.LengthSquared() > 0.01f) lastVelocity = velocity;
-            if (age > 10) { spent = true; Entity.Spawner.AddItemToRemoveQueue(Item); return; }
+            if (age >= 10f)
+            {
+                Burst(projectile);
+                return;
+            }
+            if (!projectile.IsActive) return;
             // Brief muzzle clearance; unlike a radial sensor this cannot see the shooter behind the round.
             if (age < 0.05f) return;
             timer -= deltaTime;
@@ -36,7 +50,8 @@ namespace AIC.Components
             // Predict the nearly straight fragment spray along the current flight direction.
             Vector2 end = start + velocity * (3f / speed);
             var hit = Submarine.PickBody(start, end, collisionCategory:
-                Physics.CollisionWall | Physics.CollisionRepairableWall | Physics.CollisionLevel | Physics.CollisionCharacter,
+                Physics.CollisionWall | Physics.CollisionRepairableWall | Physics.CollisionLevel
+                | Physics.CollisionCharacter | Physics.CollisionItemBlocking,
                 customPredicate: fixture => IsTarget(fixture, projectile), allowInsideFixture: true);
             if (hit != null) Burst(projectile);
         }

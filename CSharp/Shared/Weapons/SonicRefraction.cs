@@ -11,7 +11,7 @@ using Microsoft.Xna.Framework.Graphics;
 namespace AIC.Components
 {
     // Resamples the completed scene through a displaced UV mesh. No opaque beam sprite.
-    public sealed class SonicRefraction : IAssemblyPlugin
+    public sealed partial class SonicRefraction : IAssemblyPlugin
     {
         private static readonly VertexPositionColorTexture[] vortexMesh = new VertexPositionColorTexture[64 * 12 * 6];
         private static void DrawVortexShields(GameScreen screen, GraphicsDevice graphics, Viewport viewport)
@@ -206,6 +206,7 @@ namespace AIC.Components
         {
             VortexTextureVisual.Clear();
             FoehnDashAfterimages.Clear();
+            pressureSegments.Clear();
             harmony?.UnpatchSelf(); waves.Clear(); zeroVisuals.Clear(); effect?.Dispose(); effect = null;
             composite?.Dispose(); composite = null; copyBatch?.Dispose(); copyBatch = null;
         }
@@ -250,7 +251,8 @@ namespace AIC.Components
             bool tsunamiCharge = TsunamiCharge.Visible.Exists(c => c.HasSparks);
             bool riftNodes = RiftCascadeDrawing.Active;
             bool vortexShields = VortexShieldPack.Visible;
-            if (waves.Count == 0 && !railBeams && !riftNodes && !tsunamiCharge && !dashTrails && !spearTrails && !ChrononStasis.Visible && !ReflectionShield.Visible && !vortexShields) return;
+            ExpirePressureFronts();
+            if (waves.Count == 0 && pressureSegments.Count == 0 && !railBeams && !riftNodes && !tsunamiCharge && !dashTrails && !spearTrails && !ChrononStasis.Visible && !ReflectionShield.Visible && !vortexShields) return;
             var texture = sceneField.GetValue(__instance) as Texture2D;
             if (texture == null) return;
             long started = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -281,6 +283,7 @@ namespace AIC.Components
                 graphics.RasterizerState = RasterizerState.CullNone;
                 graphics.SamplerStates[0] = SamplerState.LinearClamp;
                 if (vortexShields) DrawVortexShields(__instance, graphics, viewport);
+                if (pressureSegments.Count > 0) DrawPressureFronts(__instance.Cam, graphics, viewport);
                 foreach (var wave in waves)
                 {
                     if (wave.ZeroTrail)
@@ -383,6 +386,7 @@ namespace AIC.Components
                     ReflectionShield.DrawImpacts(copyBatch, __instance.Cam);
                     copyBatch.End();
                 }
+                if (pressureSegments.Count > 0) DrawPressureHighlight(__instance.Cam);
                 if (tsunamiCharge)
                 {
                     copyBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive);

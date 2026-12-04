@@ -65,12 +65,13 @@ namespace AIC.Components
 #endif
             base.RemoveComponentSpecific();
         }
-        internal bool Fly(HumanoidAnimController anim, float dt)
+        internal void Fly(HumanoidAnimController anim, float dt)
         {
             var c = anim.Character;
-            if (!Valid(c) || anim.Frozen || anim.Collider == null || !anim.Collider.Enabled) return true;
+            if (!Valid(c) || anim.Frozen || anim.Collider == null || !anim.Collider.Enabled) return;
             bool thrusting = c.IsKeyDown(InputType.Up);
-            if (!thrusting && anim.OnGround) return true;
+            if (!thrusting && anim.OnGround) return;
+            if (thrusting) c.IsFlyingWithItem = true;
             dt = Math.Clamp(dt, 0, 0.05f);
             var body = anim.Collider;
             if (pilot != c)
@@ -103,8 +104,6 @@ namespace AIC.Components
                     if (part.Enabled) part.ApplyForce(new Vector2(xAcceleration, lift) * part.Mass);
                 bodies.Clear();
             }
-            anim.levitatingCollider = false;
-            foreach (var limb in anim.Limbs) limb.Disabled = false;
 #if CLIENT
             exhaustTimer -= dt;
             if (thrusting && exhaustTimer <= 0)
@@ -123,14 +122,13 @@ namespace AIC.Components
                         new Vector2(Rand.Range(-20f, 20f), -100), 0, c.CurrentHull);
             }
 #endif
-            return false;
         }
     }
     public sealed class HoverJetpackMotion : IAssemblyPlugin
     {
         private Harmony harmony;
-        private static bool Before(HumanoidAnimController __instance, float __0) =>
-            HoverJetpack.Equipped(__instance.Character)?.Fly(__instance, __0) ?? true;
+        private static void Before(HumanoidAnimController __instance, float __0) =>
+            HoverJetpack.Equipped(__instance.Character)?.Fly(__instance, __0);
         public void Initialize()
         {
             harmony = new Harmony("aic.hoverjetpack");

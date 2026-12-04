@@ -19,7 +19,7 @@
 
     <InventoryIcon texture="%ModDir%/践行者/贴图/熔渣高热侦察步枪.png" sourcerect="0,0,1821,381" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/践行者/贴图/熔渣高热侦察步枪.png" sourcerect="0,0,1821,381" depth="0.55" origin="0.5,0.5" />
-    <Body width="123.8" height="25.9" density="32" />
+    <Body width="1821" height="381" density="32" />
 
     <Holdable
       slots="RightHand+LeftHand,Any"
@@ -114,7 +114,7 @@
 
     <InventoryIcon texture="%ModDir%/践行者/贴图/熔渣铝热弹匣.png" sourcerect="0,0,276,407" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/践行者/贴图/熔渣铝热弹匣.png" sourcerect="0,0,276,407" depth="0.56" origin="0.5,0.5" />
-    <Body width="18.8" height="27.7" density="25" />
+    <Body width="276" height="407" density="25" />
 
     <ItemContainer
       capacity="1"
@@ -237,7 +237,7 @@
     <PreferredContainer primary="secarmcab" secondary="armcab,weaponholder" />
     <InventoryIcon texture="%ModDir%/践行者/贴图/烙铁高热手枪.png" sourcerect="0,0,765,388" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/践行者/贴图/烙铁高热手枪.png" sourcerect="0,0,765,388" origin="0.5,0.5" depth="0.55" />
-    <Body width="52" height="26.4" density="25" />
+    <Body width="765" height="388" density="25" />
 
     <Holdable
       slots="Any,RightHand,LeftHand"
@@ -334,7 +334,7 @@
     <PreferredContainer primary="armcab" secondary="secarmcab" />
     <InventoryIcon texture="%ModDir%/践行者/贴图/烙铁铝热弹匣.png" sourcerect="0,0,213,374" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/践行者/贴图/烙铁铝热弹匣.png" sourcerect="0,0,213,374" origin="0.5,0.5" depth="0.56" />
-    <Body width="14.5" height="25.4" density="25" />
+    <Body width="213" height="374" density="25" />
 
     <ItemContainer
       capacity="1"
@@ -438,7 +438,7 @@
     identifier="aic_faithguard_dragon_flamethrower"
     category="Weapon"
     subcategory="护教军Faithguard"
-    tags="bigitem,weapon,gun,gunsmith,mountableweapon,provocativetohumanai,aic_faithguard_weapon"
+    tags="bigitem,weapon,gun,gunsmith,mountableweapon,provocativetohumanai,aic_faithguard_weapon,aic_ballistic_ai"
     scale="0.068"
     fireproof="true"
     cargocontaineridentifier="metalcrate"
@@ -453,7 +453,7 @@
     <PreferredContainer primary="secarmcab" secondary="armcab,weaponholder" />
     <InventoryIcon texture="%ModDir%/践行者/贴图/龙炎火焰喷射器.png" sourcerect="0,0,2005,544" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/践行者/贴图/龙炎火焰喷射器.png" sourcerect="0,0,2005,544" origin="0.5,0.5" depth="0.55" />
-    <Body width="136.3" height="37" density="40" />
+    <Body width="2005" height="544" density="40" />
 
     <Holdable
       slots="RightHand+LeftHand,Any"
@@ -582,7 +582,7 @@
         <Conditional inwater="true" />
       </StatusEffect>
       <StatusEffect type="OnNotContained" target="This" interval="0.5" disabledeltatime="true">
-        <Explosion range="20" force="0" structuredamage="5" levelwalldamage="0" itemdamage="3" severlimbsprobability="0" ballastfloradamage="20" showeffects="false" ignorecover="true">
+        <Explosion range="20" force="0" structuredamage="5" levelwalldamage="0" itemdamage="3" severlimbsprobability="0.1" ballastfloradamage="20" showeffects="false" ignorecover="true">
           <Affliction identifier="oxygenlow" strength="1" />
           <Affliction identifier="burn" strength="2" dividebylimbcount="false" />
           <Affliction identifier="aic_heat_buildup" strength="1" />
@@ -605,7 +605,7 @@
     category="Weapon"
     subcategory="护教军Faithguard"
     cargocontaineridentifier="metalcrate"
-    tags="bigitem,weapon,gun,gunsmith,mountableweapon,provocativetohumanai,aic_faithguard_weapon,aic_grenade_launcher,aic_scope_zoom2x"
+    tags="bigitem,weapon,gun,gunsmith,mountableweapon,provocativetohumanai,aic_faithguard_weapon,aic_grenade_launcher,aic_scope_zoom2x,aic_ballistic_preview,aic_ballistic_ai"
     scale="0.0952"
     fireproof="true"
     hideconditionbar="true"
@@ -624,7 +624,7 @@
     <PreferredContainer primary="secarmcab" secondary="armcab,weaponholder" />
     <InventoryIcon texture="%ModDir%/践行者/贴图/熔流热能投掷器.png" sourcerect="0,0,1758,488" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/践行者/贴图/熔流热能投掷器.png" sourcerect="0,0,1758,488" origin="0.5,0.5" depth="0.55" />
-    <Body width="167.4" height="46.5" density="40" />
+    <Body width="1758" height="488" density="40" />
 
     <Holdable
       slots="RightHand+LeftHand"
@@ -730,7 +730,7 @@
     </Projectile>
     <LightComponent lightcolor="255,110,35,150" range="130" ison="true" castshadows="false" />
   </Item>
-  <Item name="炽砂高热霰弹枪" identifier="aic_chisha_shotgun" category="Weapon" subcategory="护教军武器"
+  <Item name="炽砂高热霰弹枪" identifier="aic_chisha_shotgun" category="Weapon" subcategory="护教军Faithguard"
         tags="largeitem,weapon,gun,mountableweapon" scale="0.0666667" maxstacksize="1" isshootable="true" requireaimtouse="true"
         impactsoundtag="impact_metal_heavy" description="双膛近战霰弹枪。射击时灼热的火焰喷流会裹挟弹丸射出，造成额外灼伤。">
     <InsertionReload duration="0.9" ammotag="shotgunammo" soundatstart="true" endsound="true">

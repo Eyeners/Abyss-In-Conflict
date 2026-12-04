@@ -130,4 +130,9 @@
   <afflictionname.aic_panic>Panic</afflictionname.aic_panic>
   <afflictiondescription.aic_panic>Fleeing in terror.</afflictiondescription.aic_panic>
   <entityname.aic_exsequent_frame_hlf01>HLF-01 Veles Light Humanoid Frame</entityname.aic_exsequent_frame_hlf01>
+
+  <talentname.aic_battlefield_awareness>Battlefield Awareness</talentname.aic_battlefield_awareness>
+  <talentdescription.aic_battlefield_awareness>When this character suffers a ranged attack or suppression, the attacker is marked for 5 seconds. Visible attackers receive a thermal outline, while attackers outside view show a red edge indicator. Marks are shared with allies.</talentdescription.aic_battlefield_awareness>
+  <submarine.name.aic_gdf_adminmodule>GDF Administration Module</submarine.name.aic_gdf_adminmodule>
+  <submarine.name.aic_gdf_hall>GDF Hall</submarine.name.aic_gdf_hall>
 </infotexts>

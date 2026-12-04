@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
   <!--
-    区域光照控制标记物：透明、不可见。
+    天光组件标记物：透明、不可见。
     只做两件事：关闭所在潜艇的光照渲染（等价 lights 指令）＋可选地提亮手持物。
     不再写 Hull 环境光（那套光源填充已移除），删除后不会留下残留亮度。
     C# 实现见 CSharp/Shared/HullAmbientZone.cs。
@@ -11,7 +11,7 @@
     disableshadowcasting：是否关掉同艇所有灯的阴影
     helditembrightness：手持物亮度 0~255
   -->
-  <Item name="区域光照控制" identifier="aic_hull_ambient" category="Machine" subcategory="场景工具"
+  <Item name="天光组件" identifier="aic_hull_ambient" category="Machine" subcategory="场景工具"
         scale="1" description="关闭所在潜艇的光照渲染（等价 lights），可选提亮手持物。">
     <Sprite texture="%ModDir%/Items/Environment/transparent16.png" sourcerect="0,0,16,16" depth="0.9" origin="0.5,0.5" />
     <Body width="16" height="16" bodytype="Static" />

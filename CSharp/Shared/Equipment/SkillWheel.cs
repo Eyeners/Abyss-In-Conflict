@@ -157,6 +157,23 @@ namespace AIC.Components
                         string actionId = definitions != null && i < definitions.Length
                             ? definitions[i].GetAttributeString("aicwheelaction", "") : "";
                         bool active = !string.IsNullOrWhiteSpace(actionId);
+                        var definition = definitions != null && i < definitions.Length ? definitions[i] : null;
+                        string selectedProperty = definition?.GetAttributeString("wheelselectedproperty", "") ?? "";
+                        string selectedValue = definition?.GetAttributeString("wheelselectedvalue", "") ?? "";
+                        Func<bool> selected = null;
+                        if (control is GUITickBox tickBox)
+                            selected = () => tickBox.Selected;
+                        else if (selectedProperty.Length > 0)
+                        {
+                            var propertyId = selectedProperty.ToIdentifier();
+                            foreach (var entity in item.AllPropertyObjects)
+                            {
+                                if (!entity.SerializableProperties.TryGetValue(propertyId, out var property)) continue;
+                                selected = () => string.Equals(property.GetValue(entity)?.ToString(), selectedValue,
+                                    StringComparison.OrdinalIgnoreCase);
+                                break;
+                            }
+                        }
                         string id = active ? actionId : "interface:" + ci + ":" + i;
                         Action invoke = () => {
                             if (!Equipped(item) || item.Condition <= 0 || !control.Enabled) return;
@@ -165,7 +182,7 @@ namespace AIC.Components
                         };
                         if (active) AddActive(item, id, label, invoke);
                         else parent.Children.Add(new Entry { Item = item, Id = Key(item, id), Label = label,
-                            Activate = invoke, Selected = control is GUITickBox box ? () => box.Selected : null });
+                            Activate = invoke, Selected = selected });
                     }
                 }
                 if (parent.Children.Count > 0) entries.Add(parent);

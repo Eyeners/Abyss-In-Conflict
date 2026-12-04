@@ -2,4 +2,7 @@
   <Affliction identifier="aic_prosthetic_emp_offline" name="义体电磁瘫痪" description="电磁冲击暂时中断义体控制。" type="none" limbspecific="true" maxstrength="30" showiconthreshold="0.1" showinhealthscannerthreshold="0.1" affectmachines="true">
     <Effect minstrength="0" maxstrength="30" strengthchange="-1" />
   </Affliction>
+  <Affliction name="维勒斯弹道稳定" identifier="aic_veles_ballistic_stabilization" type="talentbuff" isbuff="true" limbspecific="false" affectmachines="true" maxstrength="1" duration="1" treatmentthreshold="1000" showiconthreshold="infinity" showicontoothersthreshold="infinity">
+    <Effect minstrength="0" maxstrength="1" strengthchange="-1" />
+  </Affliction>
 </Afflictions>

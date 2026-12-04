@@ -3,7 +3,7 @@
   <Item name="轨道追踪激光指示器" identifier="aic_orbital_tracking_designator" category="Weapon" tags="smallitem,weapon,gun" scale="0.068" impactsoundtag="impact_metal_light">
     <InventoryIcon texture="%ModDir%/践行者/贴图/烙铁高热手枪.png" sourcerect="0,0,765,388" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/践行者/贴图/烙铁高热手枪.png" sourcerect="0,0,765,388" origin="0.5,0.5" depth="0.55" />
-    <Body width="52" height="26.4" density="25" />
+    <Body width="765" height="388" density="25" />
     <Holdable slots="Any,RightHand,LeftHand" controlpose="true" aimpos="70,5" handle1="-278,-52" msg="ItemMsgPickUpSelect" />
     <AICOrbitalCooldown>
       <sound file="Content/Items/WarningBeepSlow.ogg" type="OnUse" range="750" frequencymultiplier="2.0" volume="0.3" />

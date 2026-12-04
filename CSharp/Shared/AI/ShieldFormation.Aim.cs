@@ -27,6 +27,20 @@ namespace AIC.Components
                 || !members.TryGetValue(c, out var m) || !Valid(m.Group)) return false;
             if (MedicalAim(c)) return true;
             var g = m.Group;
+            if (c == g.Leader && g.Shooters.Count == 0 && g.Holding && m.Arrived)
+            {
+                if (OpticalCamouflageAI.RawVisible(c, g.Enemy))
+                {
+                    float dx = g.Enemy.Position.X - c.Position.X;
+                    if (Math.Abs(dx) > 20) g.Facing = Math.Sign(dx);
+                }
+                // Keep native sidearm elevation while keeping the shield on the enemy's side.
+                if ((c.CursorPosition.X - c.Position.X) * g.Facing <= 0 || Combat(c) == null)
+                    c.CursorPosition = c.Position + new Vector2(g.Facing * 500, 0);
+                c.AnimController.TargetDir = g.Facing > 0 ? Direction.Right : Direction.Left;
+                c.SetInput(InputType.Aim, false, true);
+                return true;
+            }
             if (Combat(c) != null || Target(c) != null) return false;
             if (c == g.Leader && !g.Holding)
             {

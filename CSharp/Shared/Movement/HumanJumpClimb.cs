@@ -44,6 +44,7 @@ namespace AIC.Components
             internal Vector2 Contact;
             internal Submarine Sub;
             internal readonly List<Lease> Leases = new();
+            internal readonly HashSet<PhysicsBody> BodyScratch = new();
         }
         private struct Lease
         {
@@ -59,6 +60,7 @@ namespace AIC.Components
             internal Vector2 Movement;
         }
         private static readonly Dictionary<Character, State> states = new();
+        private static readonly List<Character> cleanupScratch = new();
         private static double nextCleanup;
         private static bool PlatformHang(State s) => s.Mantle && s.MantleStage == -1 && s.Wall?.IsPlatform == true;
         private static Direction? LockedFacing(HumanoidAnimController a)
@@ -128,7 +130,7 @@ namespace AIC.Components
                 || c.AnimController.Frozen || GameMain.World.Gravity.Y >= -0.1f
                 || HoverBike.Riding(c) || HoverJetpack.Flying(c) || FoehnJetJump.Equipped(c) != null
                 || ActiveCrawl.IsCrawling(c) || MagneticChainPack.Equipped(c)?.IsOn == true) return false;
-            foreach (var line in PoweredZipline.Lines) if (line.Rider == c) return false;
+            if (PoweredZipline.IsRiding(c)) return false;
 #if CLIENT
             if (c == Character.Controlled && (!GameMain.WindowActive || Screen.Selected is not GameScreen
                 || GUI.KeyboardDispatcher.Subscriber != null || GUI.InputBlockingMenuOpen)) return false;
@@ -150,12 +152,16 @@ namespace AIC.Components
             }
             s.Leases.Clear();
         }
-        private static void Bodies(HumanoidAnimController a, Action<PhysicsBody> action)
+        private static void Bodies(HumanoidAnimController a, State s, Action<PhysicsBody> action)
         {
-            var seen = new HashSet<PhysicsBody>();
-            if (a.Collider?.Enabled == true) { seen.Add(a.Collider); action(a.Collider); }
-            foreach (var l in a.Limbs)
-                if (!l.Removed && !l.IsSevered && l.body?.Enabled == true && seen.Add(l.body)) action(l.body);
+            s.BodyScratch.Clear();
+            try
+            {
+                if (a.Collider?.Enabled == true) { s.BodyScratch.Add(a.Collider); action(a.Collider); }
+                foreach (var l in a.Limbs)
+                    if (!l.Removed && !l.IsSevered && l.body?.Enabled == true && s.BodyScratch.Add(l.body)) action(l.body);
+            }
+            finally { s.BodyScratch.Clear(); }
         }
         private static void Launch(HumanoidAnimController a, State s, float horizontal)
         {
@@ -168,7 +174,7 @@ namespace AIC.Components
                 ? jump?.RunSpeedMultiplier ?? 1 : jump?.WalkSpeedMultiplier ?? 1);
             float vertical = (float)Math.Sqrt(2 * -GameMain.World.Gravity.Y * height);
             Vector2 change = new Vector2(horizontal, vertical) - a.Collider.LinearVelocity;
-            Bodies(a, b => b.LinearVelocity += change);
+            Bodies(a, s, b => b.LinearVelocity += change);
             s.Climbing = s.Mantle = false; s.Wall = null; s.Air = true; s.LeftGround = false;
             s.LandingTime = s.LegExtension = 0;
             s.Time = 0; s.Lock = 0.4f; a.onGround = false;
@@ -203,21 +209,25 @@ namespace AIC.Components
             Structure found = null; Vector2 edge = default; float best = float.MaxValue;
             // The raised arms no longer fit the old hips+1.05 search window.
             // Probe around each actual palm, then rank reachable top contacts.
-            foreach (var hand in new[] { leftHand, rightHand })
-            for (int probe = -1; probe <= 2; probe++)
+            void ProbeHand(Limb hand)
             {
-                float x = hand.SimPosition.X + side * probe * 0.09f * scale;
-                Vector2 top = new Vector2(x, hand.SimPosition.Y + reach);
-                Vector2 end = new Vector2(x, hand.SimPosition.Y - reach);
-                GameMain.World.RayCast((f, p, n, fraction) =>
+                for (int probe = -1; probe <= 2; probe++)
                 {
-                    if (f.IsSensor || f.Body.UserData is not Structure wall || wall.Removed || wall.StairDirection != Direction.None
-                        || wall.Submarine != c.Submarine || n.Y < 0.8f) return -1;
-                    float distance = Vector2.DistanceSquared(hand.SimPosition, p);
-                    if (distance > reach * reach || distance >= best) return -1;
-                    found = wall; edge = p; best = distance; return fraction;
-                }, top, end);
+                    float x = hand.SimPosition.X + side * probe * 0.09f * scale;
+                    Vector2 top = new Vector2(x, hand.SimPosition.Y + reach);
+                    Vector2 end = new Vector2(x, hand.SimPosition.Y - reach);
+                    GameMain.World.RayCast((f, p, n, fraction) =>
+                    {
+                        if (f.IsSensor || f.Body.UserData is not Structure wall || wall.Removed || wall.StairDirection != Direction.None
+                            || wall.Submarine != c.Submarine || n.Y < 0.8f) return -1;
+                        float distance = Vector2.DistanceSquared(hand.SimPosition, p);
+                        if (distance > reach * reach || distance >= best) return -1;
+                        found = wall; edge = p; best = distance; return fraction;
+                    }, top, end);
+                }
             }
+            ProbeHand(leftHand);
+            ProbeHand(rightHand);
             if (found == null) return false;
             // Catching only needs an unobstructed approach. Standing clearance is
             // checked on the next W press, so a low ceiling does not prevent hanging.
@@ -315,8 +325,11 @@ namespace AIC.Components
             if (Timing.TotalTime >= nextCleanup)
             {
                 nextCleanup = Timing.TotalTime + 2;
-                foreach (var old in new List<Character>(states.Keys))
-                    if (old.Removed) { Release(states[old]); states.Remove(old); }
+                cleanupScratch.Clear();
+                foreach (var old in states.Keys)
+                    if (old.Removed) cleanupScratch.Add(old);
+                foreach (var old in cleanupScratch)
+                    if (states.TryGetValue(old, out var oldState)) { Release(oldState); states.Remove(old); }
             }
             var c = __instance.Character;
             if (!states.TryGetValue(c, out var s)) states[c] = s = new State();
@@ -353,7 +366,7 @@ namespace AIC.Components
                     || c.IsKeyDown(InputType.Down))
                 {
                     RestoreCollider(__instance, s); s.Mantle = false; s.Lock = 0.5f;
-                    Bodies(__instance, b => b.LinearVelocity = new Vector2(0, Math.Min(0, b.LinearVelocity.Y)));
+                    Bodies(__instance, s, b => b.LinearVelocity = new Vector2(0, Math.Min(0, b.LinearVelocity.Y)));
                     if (c.IsKeyDown(InputType.Down) && MagneticBoots.EnabledFor(c)
                         && Scan(__instance, s, s.Side)) s.Climbing = true;
                 }
@@ -474,7 +487,7 @@ namespace AIC.Components
                         MathHelper.SmoothStep(0, 1, MathHelper.Clamp(s.StageTime / 0.4f, 0, 1)));
                 Vector2 desired = (goal - hips) * (s.MantleStage == 3 ? 8 : 5);
                 if (desired.LengthSquared() > 4) desired = Vector2.Normalize(desired) * 2;
-                Bodies(a, b => b.ApplyForce(((desired - b.LinearVelocity) * 12 - GameMain.World.Gravity) * b.Mass));
+                Bodies(a, s, b => b.ApplyForce(((desired - b.LinearVelocity) * 12 - GameMain.World.Gravity) * b.Mass));
                 Vector2 leadPlant = Plant(a, s, true, scale);
                 var leadShin = a.GetLimb(LimbType.LeftLeg);
                 bool kneeSupported = leadShin != null && !leadShin.IsSevered
@@ -482,7 +495,7 @@ namespace AIC.Components
                     && (leadShin.SimPosition.X - s.Edge.X) * s.Side >= -0.08f * scale;
                 if (s.MantleStage == 1 && Math.Abs(hips.X - goal.X) < 0.16f && s.StageTime > 0.35f
                     && (kneeSupported || Planted(a.GetLimb(LimbType.LeftFoot), leadPlant, scale)))
-                { s.MantleStage = 2; s.StageTime = 0; Bodies(a, b => b.LinearVelocity = Vector2.Zero); }
+                { s.MantleStage = 2; s.StageTime = 0; Bodies(a, s, b => b.LinearVelocity = Vector2.Zero); }
                 // Feet may intersect one-way platforms or remain just outside a
                 // solid lip. Once the rig is over the top, finish by standing up
                 // rather than waiting indefinitely for exact foot contacts.
@@ -495,7 +508,7 @@ namespace AIC.Components
                 if (s.MantleStage == 3 && s.StageTime > 0.45f && Math.Abs(hips.Y - goal.Y) < 0.1f
                     && Math.Abs(hips.X - goal.X) < 0.08f)
                 {
-                    Bodies(a, b => b.LinearVelocity = Vector2.Zero);
+                    Bodies(a, s, b => b.LinearVelocity = Vector2.Zero);
                     RestoreCollider(a, s); s.Mantle = false; s.Lock = 0.7f; Release(s); return;
                 }
                 if (!PlatformHang(s)) a.TargetDir = s.Side > 0 ? Direction.Right : Direction.Left;
@@ -504,7 +517,7 @@ namespace AIC.Components
             {
                 float x = s.Contact.X - s.Side * 0.45f * scale;
                 Vector2 desired = new Vector2(MathHelper.Clamp((x - hips.X) * 10, -2, 2), s.ClimbSpeed);
-                Bodies(a, b => b.ApplyForce(((desired - b.LinearVelocity) * 10 - GameMain.World.Gravity) * b.Mass));
+                Bodies(a, s, b => b.ApplyForce(((desired - b.LinearVelocity) * 10 - GameMain.World.Gravity) * b.Mass));
                 a.TargetDir = s.Side > 0 ? Direction.Right : Direction.Left;
             }
             float lowBlend = s.Mantle && s.MantleStage >= 0
@@ -665,7 +678,6 @@ namespace AIC.Components
             if (s.OriginalCollider < 0) return;
             a.Collider.FarseerBody.FixedRotation = s.OriginalFixedRotation;
             a.ColliderIndex = s.OriginalCollider;
-            a.Collider.FarseerBody.FixedRotation = s.OriginalFixedRotation;
             s.Collider = a.Collider; s.OriginalCollider = -1;
         }
         private static bool Planted(Limb foot, Vector2 target, float scale) => foot?.body != null

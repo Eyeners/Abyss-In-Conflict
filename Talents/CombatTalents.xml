@@ -17,4 +17,8 @@
     <Icon texture="%ModDir%/UI/Talents/silent_shadow.png" sourcerect="0,0,320,320" />
     <Description tag="talentdescription.aic_silent_shadow" />
   </Talent>
+  <Talent identifier="aic_battlefield_awareness">
+    <Icon texture="%ModDir%/UI/Talents/battlefield_awareness.png" sourcerect="0,0,320,320" />
+    <Description tag="talentdescription.aic_battlefield_awareness" />
+  </Talent>
 </Talents>

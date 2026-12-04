@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
-  <Item identifier="aic_clone_chamber" name="" category="Machine" tags="aic_clone_chamber" scale="0.75" pickdistance="180" health="1000" damagedbyexplosions="true" damagedbymeleeweapons="true" damagedbyprojectiles="true" damagedbyrepairtools="true">
+  <Item identifier="aic_clone_chamber" name="" category="Machine" tags="aic_clone_chamber" scale="0.75" pickdistance="180" health="1000" damagedbyexplosions="true" damagedbymeleeweapons="true" damagedbyprojectiles="true" damagedbyrepairtools="true" linkable="true" allowedlinks="locker,container,cabinet,steelcabinet,medcabinet,secarmcab,armcab,storagecontainer">
     <Body width="140" height="390" density="15" />
     <Holdable selectkey="Select" pickkey="Use" slots="RightHand+LeftHand" attachable="true" attachedbydefault="true" attachestofloor="false" allowattachinsidedoors="false" pickingtime="3" msg="ItemMsgDetach" msgwhendropped="ItemMsgPickupSelect" holdpos="30,-35" handle1="-45,0" handle2="45,0" aimable="false">
       <RequiredItem items="crowbar" type="Equipped" />

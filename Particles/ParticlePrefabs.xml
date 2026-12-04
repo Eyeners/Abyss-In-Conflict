@@ -1,5 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <prefabs>
+  <aic_test_thermobaric_fireball lifetime="0.5" startrotationmin="0" startrotationmax="360" velocitychange="0,5"
+    startsizemin="1,0.5" startsizemax="1.5,0.75" sizechangemin="-1,-0.5" sizechangemax="-2,-1" growtime="0.2"
+    startcolor="255,150,0,255" endcolor="255,100,0,255" drawtarget="Both" blendstate="Additive" animduration="1" loopanim="false">
+    <animatedsprite texture="Content/Particles/FlameRoundParticleSheet.png" sourcerect="0,0,2048,2048" columns="10" rows="5" origin="0.5,0.8" premultiplyalpha="false" />
+  </aic_test_thermobaric_fireball>
+  <aic_test_thermobaric_flash lifetime="5" startrotationmin="-2" startrotationmax="2" startsizemin="4,4" startsizemax="4,4"
+    sizechangemin="-5,-5" sizechangemax="-5,-5" growtime="0.01" startcolor="255,255,255,255" endcolor="255,100,0,0"
+    drawtarget="Both" blendstate="Additive" usecollision="false">
+    <sprite texture="%ModDir:2852411866%/ParticlePrefabs/lightflare.png" sourcerect="0,0,256,256" origin="0.5,0.5" />
+  </aic_test_thermobaric_flash>
+  <aic_thermite_spark lifetime="0.16" lifetimemin="0.16" startsizemin="4,1" startsizemax="7,1.5"
+    startcolor="255,205,95,255" endcolor="255,120,25,0" rotatetodirection="true"
+    drag="0" waterdrag="0" usecollision="false" drawtarget="Both" drawontop="true" blendstate="Additive">
+    <sprite texture="Content/Particles/ParticleAtlas.png" sourcerect="106,75,1,1" origin="0.5,0.5" />
+  </aic_thermite_spark>
+  <aic_sticky_fragment_tracer lifetime="0.085"
+    startcolor="255,255,255,235" endcolor="255,255,255,0" rotatetodirection="false"
+    drag="0" waterdrag="0" usecollision="false" drawtarget="Both" drawontop="true" blendstate="Additive">
+    <sprite texture="Content/Particles/ParticleAtlas.png" sourcerect="106,75,1,1" origin="0.5,0.5" />
+  </aic_sticky_fragment_tracer>
   <aic_prism_overcharge_halo lifetime="0.24" lifetimemin="0.24" startsizemin="1,1" startsizemax="1,1" sizechangemin="0,0" sizechangemax="0,0" drag="0" waterdrag="0" usecollision="false" canentersubs="true" startcolor="255,185,35,180" endcolor="255,150,20,0" drawtarget="Both" drawontop="true" blendstate="Additive" priority="5">
     <sprite texture="Content/Particles/ParticleAtlas.png" sourcerect="106,75,1,1" origin="0.5,0.5" />
   </aic_prism_overcharge_halo>

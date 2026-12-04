@@ -360,7 +360,7 @@
 
     <InventoryIcon texture="%ModDir%/卫戍者/贴图/GDF阔剑战斗步枪.png" sourcerect="0,0,1657,538" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/卫戍者/贴图/GDF阔剑战斗步枪.png" sourcerect="0,0,1657,538" depth="0.55" origin="0.5,0.5" />
-    <Body width="112.7" height="36.6" density="32" />
+    <Body width="1657" height="538" density="32" />
 
     <Holdable
       slots="RightHand+LeftHand,Any"
@@ -472,7 +472,7 @@
 
     <InventoryIcon texture="%ModDir%/卫戍者/贴图/GDF骤雨反跳帮武器.png" sourcerect="0,0,1244,458" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/卫戍者/贴图/GDF骤雨反跳帮武器.png" sourcerect="0,0,1244,458" depth="0.55" origin="0.5,0.5" />
-    <Body width="70.8" height="25.8" density="30" />
+    <Body width="1244" height="458" density="30" />
 
     <Holdable
       slots="RightHand+LeftHand,Any"
@@ -584,7 +584,7 @@
 
     <InventoryIcon texture="%ModDir%/卫戍者/贴图/GDF短剑个人防卫武器.png" sourcerect="0,0,1093,474" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/卫戍者/贴图/GDF短剑个人防卫武器.png" sourcerect="0,0,1093,474" depth="0.55" origin="0.5,0.5" />
-    <Body width="61.7" height="26.7" density="30" />
+    <Body width="1093" height="474" density="30" />
 
     <Holdable
       slots="RightHand,LeftHand,Any"
@@ -675,20 +675,34 @@
     category="Weapon"
     subcategory="GDF军用武器"
     cargocontaineridentifier="metalcrate"
-    tags="bigitem,weapon,gun,gunsmith,provocativetohumanai,mountableweapon,aic_gdf_weapon,aic_wardens_weapon,aic_grenade_launcher,aic_scope_zoom2x"
+    tags="bigitem,weapon,gun,gunsmith,provocativetohumanai,mountableweapon,aic_gdf_weapon,aic_wardens_weapon,aic_grenade_launcher,aic_scope_zoom_gavel,aic_ballistic_preview,aic_ballistic_ai"
     scale="0.0952"
     impactsoundtag="impact_metal_light"
     description="GDF制式手提转轮榴弹发射器，内置十二发弹仓，可装填多种不同榴弹，自带弹道计算机，可以帮助士兵简单预测榴弹轨迹。">
     <InsertionReload duration="0.2" peritem="true">
       <Sound file="%ModDir%/Items/Weapons/gavel_shell_insert.ogg" type="OnUse" range="200" volume="0.7" />
     </InsertionReload>
+    <GavelBallistics />
+    <CustomInterface drawhudwhenequipped="true">
+      <GuiFrame relativesize="0.18,0.14" anchor="BottomLeft" relativeoffset="0,0.35" style="ItemUI" />
+      <Button text="远射模式" wheelselectedproperty="GavelMode" wheelselectedvalue="0">
+        <StatusEffect type="OnUse" target="This" GavelMode="0" setvalue="true" />
+      </Button>
+      <Button text="曲射模式" wheelselectedproperty="GavelMode" wheelselectedvalue="1">
+        <StatusEffect type="OnUse" target="This" GavelMode="1" setvalue="true" />
+      </Button>
+      <Button text="近程模式" wheelselectedproperty="GavelMode" wheelselectedvalue="2">
+        <StatusEffect type="OnUse" target="This" GavelMode="2" setvalue="true" />
+      </Button>
+      <TickBox text="弹道解算" propertyname="GavelAutoSolve" continuoussignal="false" getvalueinterval="0.25" />
+    </CustomInterface>
 
 
     <PreferredContainer primary="secarmcab" secondary="armcab,weaponholder" />
 
     <InventoryIcon texture="%ModDir%/卫戍者/贴图/GDF法槌转轮榴弹发射器.png" sourcerect="0,0,1509,502" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/卫戍者/贴图/GDF法槌转轮榴弹发射器.png" sourcerect="0,0,1509,502" depth="0.55" origin="0.5,0.5" />
-    <Body width="144.2" height="47.6" density="40" />
+    <Body width="1509" height="502" density="40" />
 
     <Holdable
       slots="RightHand+LeftHand"
@@ -794,7 +808,7 @@
 
     <InventoryIcon texture="%ModDir%/卫戍者/贴图/GDF阔剑盒装弹匣.png" sourcerect="0,0,239,421" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/卫戍者/贴图/GDF阔剑盒装弹匣.png" sourcerect="0,0,239,421" depth="0.56" origin="0.5,0.5" />
-    <Body width="16.3" height="28.6" density="25" />
+    <Body width="239" height="421" density="25" />
 
     <ItemContainer
       hideitems="true"
@@ -1169,7 +1183,7 @@
     <PreferredContainer primary="secarmcab" secondary="armcab,weaponholder" />
     <InventoryIcon texture="%ModDir%/卫戍者/贴图/锻锤加速霰弹枪.png" sourcerect="0,0,1263,408" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/卫戍者/贴图/锻锤加速霰弹枪.png" sourcerect="0,0,1263,408" origin="0.5,0.5" depth="0.55" />
-    <Body width="71.6" height="23.1" density="30" />
+    <Body width="1263" height="408" density="30" />
 
     <Holdable
       slots="RightHand,LeftHand,Any"

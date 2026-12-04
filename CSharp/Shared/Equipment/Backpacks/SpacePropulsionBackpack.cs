@@ -124,7 +124,9 @@ namespace AIC.Components
                 if (limb.Removed || limb.IsSevered || limb.body == null || !limb.body.Enabled || limb.body == collider) continue;
                 limb.body.ApplyForce(thrust * limb.body.Mass);
             }
-            if (GameMain.NetworkMember?.IsClient != true && !MagneticBoots.EnabledFor(user))
+            if (thrust.Y > 0 && !braking && !MagneticBoots.EnabledFor(user))
+                user.IsFlyingWithItem = true;
+            else if (GameMain.NetworkMember?.IsClient != true && !MagneticBoots.EnabledFor(user))
             {
                 var existing = user.CharacterHealth.GetAffliction(ReleaseId);
                 if (existing != null) existing.Strength = Math.Max(existing.Strength, 0.3f);

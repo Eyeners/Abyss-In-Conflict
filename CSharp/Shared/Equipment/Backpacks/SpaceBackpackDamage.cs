@@ -59,6 +59,8 @@ namespace AIC.Components
                 float angle = torso.Rotation + (user.AnimController.Dir < 0 ? MathHelper.Pi : 0)
                     + (float)Math.Sin(phase) * 1.1f;
                 Vector2 thrust = new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle)) * 19.64f;
+                if (thrust.Y > 0 && !MagneticBoots.EnabledFor(user))
+                    user.IsFlyingWithItem = true;
                 if (authority)
                 {
                     var boots = MagneticBoots.Get(user);

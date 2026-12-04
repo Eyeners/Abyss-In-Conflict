@@ -328,7 +328,14 @@ namespace AIC.Components
                 && Math.Abs(t.Position.Y - g.Leader.Position.Y) < 100
                 && (t.Position.X - g.Leader.Position.X) * g.Facing < -20
                 && Vector2.DistanceSquared(t.Position, g.Leader.Position) < 250 * 250);
-            if (intruder != null) { g.Enemy = intruder; FailFormation(g); return; }
+            if (intruder != null)
+            {
+                g.Enemy = intruder;
+                if (g.Shooters.Count != 0 || !g.Holding) { FailFormation(g); return; }
+                // A lone braced shield has no rear ranks to evacuate.
+                g.Facing = Math.Sign(intruder.Position.X - g.Leader.Position.X);
+                g.LastThreat = Timing.TotalTime;
+            }
             if (g.Enemy?.Removed == false && !g.Enemy.IsDead
                 && !g.Shooters.Prepend(g.Leader).Any(o => Usable(o) && OpticalCamouflageAI.RawVisible(o, g.Enemy)))
             {

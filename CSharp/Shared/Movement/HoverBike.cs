@@ -44,6 +44,12 @@ namespace AIC.Components
         [Serialize("0.9,-0.35", IsPropertySaveable.No)] public Vector2 FrontExhaust { get; set; }
         private static readonly FieldInfo Impact = AccessTools.Field(typeof(Ragdoll), "strongestImpact");
         private static readonly HashSet<HoverBike> active = new();
+#if CLIENT
+        private static readonly LimbType[] frontDepthLimbs =
+            { LimbType.Torso, LimbType.Waist, LimbType.RightThigh, LimbType.RightLeg, LimbType.RightFoot };
+        private static readonly LimbType[] rearDepthLimbs =
+            { LimbType.LeftThigh, LimbType.LeftLeg, LimbType.LeftFoot, LimbType.LeftHand };
+#endif
         private Character rider;
         private HumanoidAnimController anim;
         private PhysicsBody collider;
@@ -502,9 +508,9 @@ namespace AIC.Components
                 && Equipped(ragdoll.Character) == this;
             if (!pendingDraw) return;
             float front = 0, rear = 1;
-            foreach (var type in new[] { LimbType.Torso, LimbType.Waist, LimbType.RightThigh, LimbType.RightLeg, LimbType.RightFoot })
+            foreach (var type in frontDepthLimbs)
                 if (ragdoll.GetLimb(type)?.ActiveSprite is Sprite s) front = Math.Max(front, s.Depth);
-            foreach (var type in new[] { LimbType.LeftThigh, LimbType.LeftLeg, LimbType.LeftFoot, LimbType.LeftHand })
+            foreach (var type in rearDepthLimbs)
                 if (ragdoll.GetLimb(type)?.ActiveSprite is Sprite s) rear = Math.Min(rear, s.Depth);
             rideDepth = (rear > front ? (front + rear) * 0.5f : front + 0.00001f) + ragdoll.GetDepthOffset();
         }

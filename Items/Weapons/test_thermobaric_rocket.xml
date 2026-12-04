@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item name="测试温压火箭筒" identifier="aic_test_thermobaric_launcher" category="Weapon"
+        tags="bigitem,weapon,gunsmith,mountableweapon,bulkyweapon" scale="0.28" impactsoundtag="impact_metal_light">
+    <InventoryIcon texture="%ModDir:2852411866%/items/weapons/其他/重型武器.png" sourcerect="1539,1799,189,189" origin="0.5,0.5" />
+    <Sprite texture="%ModDir:2852411866%/items/weapons/其他/重型武器.png" sourcerect="22,201,504,177" depth="0.55" origin="0.5,0.5" />
+    <Body width="504" height="170" density="60" />
+    <Holdable slots="RightHand+LeftHand" controlpose="true" aimpos="20,8" handle1="70,-23"
+              handle2="150,-22" holdangle="-20" holdpos="25,12" msg="ItemMsgPickUpSelect" />
+    <RangedWeapon barrelpos="250,15" reload="2.8" spread="0" unskilledspread="0" drawhudwhenequipped="true" crosshairscale="0.2">
+      <Crosshair texture="Content/Items/Weapons/Crosshairs.png" sourcerect="0,256,256,256" />
+      <CrosshairPointer texture="Content/Items/Weapons/Crosshairs.png" sourcerect="256,256,256,256" />
+      <Sound file="%ModDir:2852411866%/items/weapons/其他/rpg1.ogg" type="OnUse" range="1000" />
+      <RequiredItems items="aic_test_thermobaric_rocket" type="Contained" msg="ItemMsgAmmoRequired" />
+    </RangedWeapon>
+    <ItemContainer capacity="1" maxstacksize="1" itempos="260,17" hideitems="false" containedspritedepth="0.56"
+                   containedstateindicatorslot="0" containedstateindicatorstyle="bullet">
+      <Containable items="aic_test_thermobaric_rocket" />
+    </ItemContainer>
+  </Item>
+
+  <Item name="测试温压火箭弹" identifier="aic_test_thermobaric_rocket" category="Weapon" tags="smallitem,handheldammo"
+        scale="0.28" maxstacksize="1" impactsoundtag="impact_metal_light">
+    <InventoryIcon texture="%ModDir:2852411866%/items/weapons/其他/重型武器.png" sourcerect="1728,1601,124,126" origin="0.5,0.5" />
+    <Sprite texture="%ModDir:2852411866%/items/weapons/其他/重型武器.png" sourcerect="1654,84,328,57" depth="0.55" origin="0.5,0.5" />
+    <Body width="328" height="57" density="10" gravityscale="0" waterdragcoefficient="1" />
+    <Pickable slots="Any" msg="ItemMsgPickUpSelect" />
+    <Projectile characterusable="false" launchimpulse="40" maxtargetstohit="1" removeonhit="false" sticktocharacters="false">
+      <StatusEffect type="OnImpact" target="This" tags="aic_pressure_wave_impact" setvalue="true" />
+    </Projectile>
+    <OutpostPressureWave peakoverpressure="150" waverange="2000" wavespeed="3000" waveimpulse="10" autoactivateonuse="false" characterusable="false">
+      <StatusEffect type="OnUse" target="This">
+        <Sound file="Content/Items/Weapons/ExplosionDebris2.ogg" range="2000" />
+        <Explosion range="300" force="5" structuredamage="20" itemdamage="40" shockwave="false" flames="false" underwaterbubble="true">
+          <Affliction identifier="explosiondamage" strength="40" />
+        </Explosion>
+      </StatusEffect>
+      <StatusEffect type="OnSecondaryUse" target="This">
+        <Sound file="%ModDir:2852411866%/items/weapons/其他/巴祖卡.ogg" range="3000" />
+        <ParticleEmitter particle="aic_test_thermobaric_fireball" particleamount="1" scalemultiplier="3,3" lifetimemultiplier="1.5" />
+        <ParticleEmitter particle="aic_test_thermobaric_flash" particleamount="2" velocitymin="0" velocitymax="0"
+                         scalemin="1.5" scalemax="1.5" />
+      </StatusEffect>
+    </OutpostPressureWave>
+  </Item>
+</Items>

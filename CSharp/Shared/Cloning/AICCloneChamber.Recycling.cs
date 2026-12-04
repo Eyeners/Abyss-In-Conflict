@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using Barotrauma;
@@ -79,8 +81,7 @@ namespace AIC.Components
                 }
                 // Return equipment intact; removing the frame must not delete its inventory.
                 material.GetComponent<AICCloneSubstrate>()?.Recover(pollution, target.IsDead);
-                if (target.Inventory != null)
-                    foreach (var equipment in target.Inventory.AllItems.Distinct().ToArray()) equipment.Drop(target);
+                RecycleEquipment(target, user);
                 Seat.Select(target);
                 if (source != null)
                 {
@@ -97,6 +98,63 @@ namespace AIC.Components
                 Entity.Spawner.AddEntityToRemoveQueue(target);
                 RecoveredFrames.Remove(target);
             });
+        }
+
+        private void RecycleEquipment(Character target, Character user)
+        {
+            var inventory = target?.Inventory;
+            if (inventory == null) return;
+            var items = new List<Item>();
+            for (int i = 0; i < inventory.Capacity; i++)
+            {
+                var item = inventory.GetItemAt(i);
+                if (item != null && !items.Contains(item)) items.Add(item);
+            }
+            foreach (var equipment in items)
+            {
+                if (equipment == null || equipment.Removed) continue;
+                // Only the identity card occupying the dedicated Card slot is destroyed.
+                // ID cards in bags or on the ground may be keys for other mods/doors.
+                bool cardSlot = inventory.IsInLimbSlot(equipment, InvSlotType.Card);
+                inventory.RemoveItem(equipment);
+                if (cardSlot && IsIdCard(equipment))
+                {
+                    Entity.Spawner?.AddItemToRemoveQueue(equipment);
+                    continue;
+                }
+                if (!TryStoreInLinkedContainer(equipment, user))
+                    equipment.Drop(target);
+            }
+        }
+
+        private static bool IsIdCard(Item item)
+            => item?.Prefab != null
+               && (string.Equals(item.Prefab.Identifier.Value, "idcard", StringComparison.OrdinalIgnoreCase)
+                   || item.HasTag("idcard".ToIdentifier()));
+
+        private bool TryStoreInLinkedContainer(Item equipment, Character user)
+        {
+            foreach (var container in LinkedContainers())
+            {
+                var inventory = container?.Inventory;
+                if (inventory == null) continue;
+                if (inventory.TryPutItem(equipment, 0, allowSwapping: false, allowCombine: true, user: user))
+                    return true;
+            }
+            return false;
+        }
+
+        // Cabinets are attached through the editor's item-link system, matching how
+        // the vanilla deconstructor looks up its linked output containers.
+        private IEnumerable<ItemContainer> LinkedContainers()
+        {
+            var seen = new HashSet<Item>();
+            foreach (var entity in Item.linkedTo)
+            {
+                if (entity is not Item linked || linked == Item || !seen.Add(linked)) continue;
+                var container = linked.GetComponent<ItemContainer>();
+                if (container?.Inventory != null) yield return container;
+            }
         }
     }
 }

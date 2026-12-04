@@ -168,10 +168,14 @@ namespace AIC.Components
             {
                 if (fixture.Body.UserData is Limb limb && limb.character is Character target
                     && target != c && !target.Removed && !target.IsDead && target.Submarine == c.Submarine
-                    && !c.IsOnFriendlyTeam(target) && !hitUntil.ContainsKey(target)
-                    && Vector2.Dot(limb.SimPosition - center, frame.Right) * direction >= 0
-                    && Math.Pow(Vector2.Dot(limb.SimPosition - center, frame.Right) / reach, 2)
-                       + Math.Pow(Vector2.Dot(limb.SimPosition - center, frame.Up) / height, 2) <= 1) candidates.TryAdd(target, limb);
+                    && !c.IsOnFriendlyTeam(target) && !hitUntil.ContainsKey(target))
+                {
+                    Vector2 offset = limb.SimPosition - center;
+                    float horizontal = Vector2.Dot(offset, frame.Right) / reach;
+                    float vertical = Vector2.Dot(offset, frame.Up) / height;
+                    if (horizontal * direction >= 0 && horizontal * horizontal + vertical * vertical <= 1)
+                        candidates.TryAdd(target, limb);
+                }
                 return true;
             }, ref bounds);
             foreach (var candidate in candidates)

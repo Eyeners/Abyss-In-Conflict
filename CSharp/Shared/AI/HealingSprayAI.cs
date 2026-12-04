@@ -43,22 +43,23 @@ namespace AIC.Components
             var medic = __instance.character;
             var target = __instance.Target;
             if (ShieldFormation.MedicControls(medic)) return false;
-            if (target == null || !medic.CanInteractWith(target)) return true;
+            if (target == null || target != medic && !medic.CanInteractWith(target)) return true;
             return UseSpray(medic, target, deltaTime, attempts.GetValue(__instance, _ => new Attempt()));
         }
         // Returns false while this treatment owns the hands; true permits native fallback.
         internal static bool UseSpray(Character medic, Character target, float deltaTime, Attempt state, bool keepMoving = false)
         {
+            bool self = target == medic;
             if (GameMain.NetworkMember?.IsClient == true || medic?.IsAIControlled != true
-                || target == null || target == medic || target.Removed || target.IsDead
+                || target == null || target.Removed || target.IsDead
                 || medic.IsIncapacitated || medic.Stun > 0 || !medic.CanAim || !medic.AllowInput
                 || ChrononFreeze.Frozen(medic) || target.Oxygen < 0
-                || !HumanAIController.IsFriendly(medic, target, onlySameTeam: true)
+                || (!self && !HumanAIController.IsFriendly(medic, target, onlySameTeam: true))
                 || !NeedsSpray(target)) return true;
             if (Timing.TotalTime < state.RetryAt) return true;
             var item = FindSpray(medic);
             var tool = item?.GetComponent<RepairTool>();
-            if (tool == null || !medic.CanSeeTarget(target)) return true;
+            if (tool == null || (!self && !medic.CanSeeTarget(target))) return true;
             // One second of the existing buff is enough to wait before dosing again.
             if (target.CharacterHealth.GetAfflictionStrengthByIdentifier("aic_minor_miracle".ToIdentifier()) >= 10)
             { state.Aiming = 0; return false; }
@@ -67,11 +68,21 @@ namespace AIC.Components
             if (!medic.HeldItems.Contains(item)
                 && !medic.Inventory.TryPutItem(item, medic, new[] { InvSlotType.RightHand, InvSlotType.LeftHand })) return true;
             if (item.body == null) return true;
-            medic.DeselectCharacter();
+            if (!self) medic.DeselectCharacter();
             if (!keepMoving) medic.AIController.SteeringManager.Reset();
-            Vector2 aim = target.AnimController.MainLimb.WorldPosition;
+            Vector2 aim;
+            if (self)
+            {
+                // The ray skips its own user, but the spray's "Character" OnUse
+                // effect treats the operator: point the nozzle at the deck instead.
+                aim = medic.WorldPosition + new Vector2(medic.AnimController.Dir * 1.5f, 0.9f);
+            }
+            else
+            {
+                aim = target.AnimController.MainLimb.WorldPosition;
+                medic.AnimController.TargetDir = aim.X >= medic.WorldPosition.X ? Direction.Right : Direction.Left;
+            }
             medic.CursorPosition = aim - (medic.Submarine?.Position ?? Vector2.Zero);
-            medic.AnimController.TargetDir = aim.X >= medic.WorldPosition.X ? Direction.Right : Direction.Left;
             medic.SetInput(InputType.Aim, false, true);
             Vector2 delta = aim - (item.WorldPosition + tool.TransformedBarrelPos);
             float angle = item.body.Rotation + MathHelper.ToRadians(tool.BarrelRotation);

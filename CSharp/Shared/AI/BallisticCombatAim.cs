@@ -11,16 +11,14 @@ namespace AIC.Components
 {
     internal static partial class ShieldFormation
     {
-        private static bool BallisticWeapon(Item i) => i?.Prefab.Identifier == "aic_gdf_gavelrotary_grenadelauncher".ToIdentifier()
-            || i?.Prefab.Identifier == "aic_faithguard_molten_thermal_launcher".ToIdentifier()
-            || i?.Prefab.Identifier == "aic_faithguard_dragon_flamethrower".ToIdentifier();
+        private static readonly Identifier BallisticAiTag = "aic_ballistic_ai".ToIdentifier();
+        private static bool BallisticWeapon(Item item) => item?.HasTag(BallisticAiTag) == true;
         private static float BallisticReach(Item item)
         {
             var rw = item?.GetComponent<RangedWeapon>();
             var p = rw?.FindProjectile(false);
             if (rw == null || p == null) return 0;
-            float speed = MathHelper.Clamp(p.LaunchImpulse + rw.LaunchImpulse,
-                0, NetConfig.MaxPhysicsBodyVelocity * 0.95f);
+            float speed = GavelBallistics.Speed(rw, p);
             float gravity = Math.Abs(GameMain.World.Gravity.Y * (p.Item?.body?.FarseerBody?.GravityScale ?? 1f));
             if (speed <= 0.01f || gravity <= 0.01f) return 0;
             float physical = speed * speed / gravity * 0.9f;
@@ -30,14 +28,20 @@ namespace AIC.Components
         private static bool BallisticPoint(Character c, Item item, Character target, out Vector2 point)
         {
             point = default;
-            var rw = item?.GetComponent<RangedWeapon>(); var p = rw?.FindProjectile(false);
+            var rw = item?.GetComponent<RangedWeapon>();
+            var p = rw?.FindProjectile(false);
             if (!BallisticWeapon(item) || rw == null || p == null || item.body == null
                 || target?.Removed != false || target.IsDead || target.Submarine != c.Submarine) return false;
             var origin = item.body.SimPosition + rw.TransformedBarrelPos;
             var d = target.AnimController.MainLimb.SimPosition - origin;
+            if (item.GetComponent<GavelBallistics>() != null && !c.InWater && GavelBallistics.SupportsSolution(item, p))
+            {
+                if (!GavelBallistics.TrySolve(rw, p, origin, origin + d, out var velocity, out _)) return false;
+                point = origin + Vector2.Normalize(velocity) * 300f;
+                return true;
+            }
             float x = Math.Abs(d.X);
-            float speed = MathHelper.Clamp(p.LaunchImpulse + rw.LaunchImpulse,
-                0, NetConfig.MaxPhysicsBodyVelocity * 0.95f);
+            float speed = GavelBallistics.Speed(rw, p);
             float gravityScale = p.Item?.body?.FarseerBody?.GravityScale ?? 1f;
             float gravity = GameMain.World.Gravity.Y * gravityScale;
             if (speed <= 0.01f || Math.Abs(gravity) <= 0.01f)

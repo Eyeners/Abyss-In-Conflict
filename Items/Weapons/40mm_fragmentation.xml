@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item name="40mm 破片榴弹" identifier="aic_40mm_fragmentation" category="Weapon"
+        tags="smallitem,grenade" scale="0.5" maxstacksize="8" maxstacksizecharacterinventory="8"
+        impactsoundtag="impact_metal_light">
+    <InventoryIcon texture="Content/Items/InventoryIconAtlas.png" sourcerect="704,960,64,64" origin="0.5,0.5" />
+    <Sprite texture="Content/Items/Weapons/weapons_new.png" sourcerect="215,286,41,17" depth="0.55" origin="0.5,0.5" />
+    <Body width="38" height="15" density="30" />
+    <Pickable slots="Any" msg="ItemMsgPickUpSelect" />
+    <Projectile characterusable="false" launchimpulse="20" maxtargetstohit="1" removeonhit="false">
+      <StatusEffect type="OnImpact" target="This" tags="aic_fragmentation_impact" setvalue="true" />
+    </Projectile>
+    <StickyFragmentCharge fragmentcount="120" ricochetchance="0.25" maxricochets="30" fragmentrange="700" minimumrangefactor="0.9"
+                          tracerspeedmultiplier="4" impacttriggertag="aic_fragmentation_impact">
+      <FragmentAttack itemdamage="3" structuredamage="1" targetforce="0.2" severlimbsprobability="0.8" penetration="0.2">
+        <Affliction identifier="lacerations" strength="32" />
+        <Affliction identifier="gunshotwound" strength="20" />
+        <Affliction identifier="bleeding" strength="20" />
+        <Affliction identifier="bleedingnonstop" strength="20" />
+      </FragmentAttack>
+      <StatusEffect type="OnUse" target="This">
+        <Sound file="Content/Items/Weapons/ExplosionDebris2.ogg" range="2000" />
+        <Explosion range="50" force="2" itemdamage="12" structuredamage="8" flames="false">
+          <Affliction identifier="explosiondamage" strength="15" />
+        </Explosion>
+      </StatusEffect>
+    </StickyFragmentCharge>
+  </Item>
+</Items>

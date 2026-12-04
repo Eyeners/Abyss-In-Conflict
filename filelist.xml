@@ -1,6 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
-<contentpackage name="Abyss In Conflict" modversion="0.1.35" corepackage="False" steamworkshopid="3724647577" gameversion="1.15.24.0">
-  <Character file="%ModDir%/Characters/MechanicalHumanoid/MechanicalHumanoid.xml" />
+﻿<?xml version="1.0" encoding="utf-8"?>
+<contentpackage name="Abyss In Conflict" modversion="0.1.38" corepackage="False" steamworkshopid="3724647577" gameversion="1.15.34.1" AccentColor="{R:255 G:255 B:255 A:255}">
+  <Dependency identifier="" names="" ids="" SteamAppIds="3714450" isoptional="False" order="Above" />
+  <Character file="%ModDir%/Characters/HLF-01 Veles/HLF-01 Veles.xml" />
   <Item file="%ModDir%/Items/veles_prosthetics.xml" />
   <Item file="%ModDir%/Items/barrier_generator.xml" />
   <Item file="%ModDir%/Items/Environment/sandbag_cover.xml" />
@@ -69,6 +70,7 @@
   <Item file="%ModDir%/践行者/武器/t2武器.xml" />
   <Item file="%ModDir%/践行者/武器/护教军武器.xml" />
   <Item file="%ModDir%/践行者/装备/t1护甲.xml" />
+  <Item file="%ModDir%/践行者/装备/t2护甲.xml" />
   <Item file="%ModDir%/践行者/装备/t3护甲.xml" />
   <Item file="%ModDir%/践行者/装备/装备物品.xml" />
   <Item file="%ModDir%/预视科技/武器/t1武器.xml" />
@@ -102,6 +104,11 @@
   <Item file="%ModDir%/Characters/Humanbiodragger/PlagueDraggerTongue.xml" />
   <Character file="%ModDir%/Characters/Humanbiodragger/Humanbiodragger.xml" />
   <Item file="%ModDir%/Items/Weapons/smart_sniper.xml" />
+  <Item file="%ModDir%/Items/Weapons/40mm_penetration_test.xml" />
+  <Item file="%ModDir%/Items/Weapons/40mm_thermite.xml" />
+  <Item file="%ModDir%/Items/Weapons/test_thermobaric_rocket.xml" />
+  <Item file="%ModDir%/Items/Weapons/40mm_fragmentation.xml" />
+  <Item file="%ModDir%/Items/Weapons/sticky_launcher.xml" />
   <Item file="%ModDir%/Items/test_shoulder_cannon_armor.xml" />
   <Item file="%ModDir%/Items/Weapons/breaching_charge.xml" />
   <Submarine file="%ModDir%/Submarines/静风级护卫舰.sub" />
@@ -123,6 +130,7 @@
   <Item file="%ModDir%/Items/vortex_shield_pack.xml" />
   <Item file="%ModDir%/Items/Environment/background_tree_test.xml" />
   <Item file="%ModDir%/Items/Environment/hull_ambient_zone.xml" />
+  <Item file="%ModDir%/Items/Environment/hull_clean_zone.xml" />
   <Structure file="%ModDir%/Map/aic_cloudwalls.xml" />
   <Structure file="%ModDir%/Map/aic_sky_layers.xml" />
   <Structure file="%ModDir%/Map/aic_nature_layers.xml" />
@@ -131,4 +139,7 @@
   <Character file="%ModDir%/Characters/HHF01_Paladin/Hhf01_Paladin.xml" />
   <Item file="%ModDir%/Items/HHF01/paladin_blade.xml" />
   <Item file="%ModDir%/Items/HHF01/paladin_shield.xml" />
+  <PurchasableOutpostModules file="%ModDir%/卫戍者/站点/GDF_BuildableModules.xml" />
+  <OutpostModule file="%ModDir%/卫戍者/站点/gdf管理者模块.sub" />
+  <OutpostModule file="%ModDir%/卫戍者/站点/gdf大厅.sub" />
 </contentpackage>

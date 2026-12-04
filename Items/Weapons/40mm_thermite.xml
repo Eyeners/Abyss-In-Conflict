@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item name="40mm 铝热榴弹" identifier="aic_40mm_thermite" category="Weapon"
+        tags="smallitem,grenade" scale="0.5" maxstacksize="8" maxstacksizecharacterinventory="8"
+        impactsoundtag="impact_metal_light">
+    <InventoryIcon texture="Content/Items/InventoryIconAtlas.png" sourcerect="704,960,64,64" origin="0.5,0.5" />
+    <Sprite texture="Content/Items/Weapons/weapons_new.png" sourcerect="215,286,41,17" depth="0.55" origin="0.5,0.5" color="255,175,105,255" />
+    <Body width="38" height="15" density="30" />
+    <Pickable slots="Any" msg="ItemMsgPickUpSelect" />
+    <Projectile characterusable="false" launchimpulse="20" maxtargetstohit="1" removeonhit="false"
+                doesstick="true" sticktostructures="true" sticktoitems="true" sticktodoors="true"
+                sticktocharacters="true" sticktodeflective="true" sticktolighttargets="true"
+                prismatic="false" stickduration="8">
+      <Attack penetration="1">
+        <Affliction identifier="blunttrauma" strength="8" />
+      </Attack>
+      <StatusEffect type="OnImpact" target="This" tags="aic_thermite_ignited" setvalue="true" delay="1.5" />
+    </Projectile>
+    <ItemComponent>
+      <StatusEffect type="OnNotContained" target="This" interval="0.25" condition="-5" disabledeltatime="true">
+        <Conditional hastag="aic_thermite_ignited" />
+        <Explosion range="65" structuredamage="25" itemdamage="25" force="0" showeffects="false" severlimbsprobability="1" penetration="1">
+          <Affliction identifier="burn" strength="10" />
+        </Explosion>
+      </StatusEffect>
+      <StatusEffect type="OnNotContained" target="This" interval="0.0667">
+        <Conditional hastag="aic_thermite_ignited" />
+        <ParticleEmitter particle="flameburningcharacter" particleamount="2" velocitymin="0" velocitymax="10" scalemin="0.15" scalemax="0.28" drawontop="true" />
+        <ParticleEmitter particle="aic_thermite_spark" particleamount="5" anglemin="0" anglemax="360" velocitymin="280" velocitymax="330" />
+      </StatusEffect>
+      <StatusEffect type="OnBroken" target="This">
+        <Conditional hastag="aic_thermite_ignited" />
+        <Explosion range="130" structuredamage="100" itemdamage="200" force="3" severlimbsprobability="2" penetration="1">
+          <Affliction identifier="burn" strength="100" />
+          <Affliction identifier="explosiondamage" strength="100" />
+          <Affliction identifier="aic_heat_buildup" strength="200" />
+        </Explosion>
+        <Remove />
+      </StatusEffect>
+    </ItemComponent>
+  </Item>
+</Items>

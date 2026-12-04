@@ -15,12 +15,10 @@
     <ItemContainer capacity="1" maxstacksize="1" hideitems="true" containedstateindicatorstyle="bullet" containedstateindicatorslot="0">
       <Containable items="aic_smart_sniper_mag" />
     </ItemContainer>
+    <SmartTargeting legacytag="aic_smart_sniper_enabled" />
     <CustomInterface canbeselected="true" drawhudwhenequipped="true">
       <GuiFrame relativesize="0.16,0.07" anchor="BottomLeft" relativeoffset="0,0.35" style="ItemUI" />
-      <TickBox text="智能模式">
-        <StatusEffect type="OnUse" target="This"><LuaHook name="aic_smart_sniper_on" /></StatusEffect>
-        <StatusEffect type="OnSecondaryUse" target="This"><LuaHook name="aic_smart_sniper_off" /></StatusEffect>
-      </TickBox>
+      <TickBox text="智能模式" propertyname="TargetingEnabled" continuoussignal="false" getvalueinterval="0.25" />
     </CustomInterface>
     <aitarget sightrange="1500" soundrange="2500" fadeouttime="3" />
   </Item>
@@ -39,9 +37,9 @@
     <Sprite texture="%ModDir%/Items/Weapons/smart_sniper_jsz.png" sourcerect="0,0,1,1" color="0,0,0,0" />
     <Body radius="1" density="10" bullet="true" />
     <Pickable slots="Any" msg="ItemMsgPickUpSelect" />
-    <Projectile characterusable="false" hitscan="true" removeonhit="true" maxtargetstohit="1" penetration="0.5">
+    <Projectile characterusable="false" hitscan="true" removeonhit="true" maxtargetstohit="1">
       <ParticleEmitter particle="tracerfirearm" particleamount="1" velocitymin="0" velocitymax="0" />
-      <Attack structuredamage="5" itemdamage="5">
+      <Attack structuredamage="5" itemdamage="5" penetration="0.5">
         <Affliction identifier="gunshotwound" strength="80" />
       </Attack>
     </Projectile>

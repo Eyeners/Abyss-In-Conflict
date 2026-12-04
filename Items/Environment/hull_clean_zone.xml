@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item name="远景无污渍区域" identifier="aic_hull_clean_zone" category="Machine" subcategory="场景工具" scale="1">
+    <Sprite texture="%ModDir%/Items/Environment/transparent16.png" sourcerect="0,0,16,16" depth="0.9" origin="0.5,0.5" />
+    <Body width="16" height="16" bodytype="Static" />
+    <HullCleanZone enabled="true" />
+  </Item>
+</Items>

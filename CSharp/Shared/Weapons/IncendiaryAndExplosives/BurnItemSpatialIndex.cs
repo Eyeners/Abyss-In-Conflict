@@ -25,6 +25,8 @@ namespace AIC.Components
             internal readonly Dictionary<(int X, int Y), List<Entry>> Cells = new();
         }
         private static readonly List<Grid> grids = new();
+        private static readonly Dictionary<Submarine, Grid> gridLookup = new();
+        private static Grid uncontainedGrid;
         private static readonly List<Entry> moving = new();
         private static readonly HashSet<Item> indexed = new();
         private static readonly Stack<List<Entry>> pool = new();
@@ -72,6 +74,7 @@ namespace AIC.Components
         private static void Clear()
         {
             grids.Clear(); moving.Clear(); indexed.Clear(); pool.Clear();
+            gridLookup.Clear(); uncontainedGrid = null;
             builtAt = double.NaN; itemCount = 0;
         }
 
@@ -121,6 +124,28 @@ namespace AIC.Components
                 || !float.IsFinite(range) || range < 0 || range > 2000
                 || !float.IsFinite(position.X) || !float.IsFinite(position.Y)
                 || queryFrames == null || queryFrames.Count == 0 || queryFrames.Peek() != null) return Item.ItemList;
+            var result = Query(position, range, null, false, false);
+            if (ReferenceEquals(result, Item.ItemList)) return result;
+            queryFrames.Pop(); queryFrames.Push(result);
+            return result;
+        }
+
+        internal static List<Item> BurnCandidates(Vector2 position, Submarine submarine, float range)
+        {
+            if (!float.IsFinite(range) || range < 0 || range > 2000
+                || !float.IsFinite(position.X) || !float.IsFinite(position.Y)) return Item.ItemList;
+            return Query(position, range, submarine, true, true);
+        }
+
+        internal static void ReturnCandidates(List<Item> candidates)
+        {
+            if (candidates != null && !ReferenceEquals(candidates, Item.ItemList))
+                ScratchLists<Item>.Return(candidates);
+        }
+
+        private static List<Item> Query(Vector2 position, float range, Submarine submarine,
+            bool restrictSubmarine, bool burnOnly)
+        {
             if (builtAt != Timing.TotalTime || itemCount != Item.ItemList.Count) Rebuild();
             var selected = ScratchLists<Entry>.Rent();
             List<Item> result = null;
@@ -129,6 +154,7 @@ namespace AIC.Components
             {
                 foreach (var grid in grids)
                 {
+                    if (restrictSubmarine && grid.Submarine != submarine) continue;
                     Vector2 local = position - (grid.Submarine?.Position ?? Vector2.Zero);
                     float reach = range + grid.Radius;
                     int left = Cell(local.X - reach), right = Cell(local.X + reach);
@@ -138,14 +164,15 @@ namespace AIC.Components
                     for (int x = left; x <= right; x++)
                     for (int y = bottom; y <= top; y++)
                         if (grid.Cells.TryGetValue((x, y), out var entries))
-                            foreach (var entry in entries) AddCandidate(selected, entry, position, range);
+                            foreach (var entry in entries) AddCandidate(selected, entry, position, range,
+                                submarine, restrictSubmarine, burnOnly);
                 }
                 // Dynamic bodies and inventories can move between explosions in one update.
-                foreach (var entry in moving) AddCandidate(selected, entry, position, range);
+                foreach (var entry in moving)
+                    AddCandidate(selected, entry, position, range, submarine, restrictSubmarine, burnOnly);
                 selected.Sort(static (a, b) => a.Order.CompareTo(b.Order));
                 result = ScratchLists<Item>.Rent();
                 foreach (var entry in selected) result.Add(entry.Item);
-                queryFrames.Pop(); queryFrames.Push(result);
                 committed = true;
                 return result;
             }
@@ -155,10 +182,12 @@ namespace AIC.Components
                 if (!committed) ScratchLists<Item>.Return(result);
             }
         }
-        private static void AddCandidate(List<Entry> selected, Entry entry, Vector2 position, float range)
+        private static void AddCandidate(List<Entry> selected, Entry entry, Vector2 position, float range,
+            Submarine submarine, bool restrictSubmarine, bool burnOnly)
         {
             var item = entry.Item;
-            if (item.Removed) return;
+            if (item.Removed || (restrictSubmarine && item.Submarine != submarine)
+                || (burnOnly && !item.HasTag(BurnTag))) return;
             float radius = item.body == null ? 0 : ConvertUnits.ToDisplayUnits(item.body.GetMaxExtent());
             // Conservative box test; leave the exact native circle test untouched.
             if (Overlaps(position, item.WorldPosition, range + radius)) selected.Add(entry);
@@ -173,7 +202,7 @@ namespace AIC.Components
         {
             foreach (var grid in grids)
                 foreach (var entries in grid.Cells.Values) { entries.Clear(); pool.Push(entries); }
-            grids.Clear(); moving.Clear(); indexed.Clear();
+            grids.Clear(); gridLookup.Clear(); uncontainedGrid = null; moving.Clear(); indexed.Clear();
             for (int i = 0; i < Item.ItemList.Count; i++)
             {
                 var item = Item.ItemList[i];
@@ -182,8 +211,23 @@ namespace AIC.Components
                 if (item.ParentInventory != null || (item.body != null && item.body.BodyType != BodyType.Static))
                 { moving.Add(entry); continue; }
                 indexed.Add(item);
-                var grid = grids.Find(g => g.Submarine == item.Submarine);
-                if (grid == null) { grid = new Grid { Submarine = item.Submarine }; grids.Add(grid); }
+                Grid grid;
+                if (item.Submarine == null)
+                {
+                    grid = uncontainedGrid;
+                    if (grid == null)
+                    {
+                        grid = new Grid();
+                        uncontainedGrid = grid;
+                        grids.Add(grid);
+                    }
+                }
+                else if (!gridLookup.TryGetValue(item.Submarine, out grid))
+                {
+                    grid = new Grid { Submarine = item.Submarine };
+                    gridLookup.Add(item.Submarine, grid);
+                    grids.Add(grid);
+                }
                 Vector2 local = item.WorldPosition - (item.Submarine?.Position ?? Vector2.Zero);
                 var key = (Cell(local.X), Cell(local.Y));
                 if (!grid.Cells.TryGetValue(key, out var entries))

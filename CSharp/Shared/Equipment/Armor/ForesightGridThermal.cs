@@ -13,7 +13,9 @@ namespace AIC.Components
 {
     public sealed class ForesightGridThermal : IAssemblyPlugin
     {
-        private const float Range = 5000, RefreshInterval = 0.3f;
+        // The XML StatusHUD range is the authoritative thermal range for the T3 grid.
+        // Range is only the fallback used by the Foenn path when no HUD range is supplied.
+        private const float Range = 5000, RefreshInterval = 0.5f;
         private readonly struct Shape
         {
             internal readonly Vector2 Center, Half;
@@ -79,7 +81,8 @@ namespace AIC.Components
         {
             __state = replacingThermal;
             replacingThermal = __instance.Item.Prefab.Identifier == "aic_foresight_t3_armor" ? (byte)1
-                : __instance.Item.Prefab.Identifier == "aic_wardens_gdf_foehn_powerarmor" ? (byte)2 : (byte)0;
+                : __instance.Item.Prefab.Identifier == "aic_wardens_gdf_foehn_powerarmor" ? (byte)2
+                : BattlefieldAwareness.HasMarks(Character.Controlled) ? (byte)2 : (byte)0;
         }
         private static void EndHud(byte __state) { replacingThermal = __state; }
         private static void InvalidateFoehn() => foehnUser = null;
@@ -103,14 +106,22 @@ namespace AIC.Components
             foehnNextRefresh = Timing.TotalTime + FoehnCandidateInterval;
         }
 
-        private static bool DrawGrid(SpriteBatch spriteBatch, Character user, bool showDeadCharacters)
+        private static bool DrawGrid(StatusHUD __instance, SpriteBatch spriteBatch, Character user, bool showDeadCharacters, float range)
         {
             if (replacingThermal == 0 || user == null || user != Character.Controlled || Screen.Selected?.Cam == null) return true;
+            // A T3 suit keeps StatusHUD attached while thermal goggles are off.
+            // Skip the grid rebuild entirely in that state unless Battlefield Awareness
+            // has an active mark that must still be rendered through this overlay.
+            if (replacingThermal == 1 && __instance.ThermalGoggles != true
+                && !BattlefieldAwareness.HasMarks(user)) return true;
             if (replacingThermal == 2) return DrawFoehn(spriteBatch, user, showDeadCharacters);
             var camera = Screen.Selected.Cam;
             var view = camera.WorldView;
             Vector2 size = new Vector2(view.Width, view.Height);
             Vector2 center = new Vector2(view.X + view.Width * 0.5f, view.Y - view.Height * 0.5f);
+            // Do not scan the old hard-coded 5000-unit radius when the equipped HUD asks for
+            // a much smaller thermal range (T3 XML range=800). The grid only draws the overlay.
+            float reach = range > 0 ? Math.Min(Range, range) : Range;
             // Native thermal rendering also flushes the HUD batch and restores this state.
             // Flush before updating textures that the previous batch may still reference.
             spriteBatch.End();
@@ -118,12 +129,11 @@ namespace AIC.Components
             try
             {
                 if (session != GameMain.GameSession || cachedUser != user) Clear();
-                if (cachedUser != user || cachedShowDead != showDeadCharacters || Timing.TotalTime >= nextRefresh
-                    || (Timing.TotalTime >= nextRefresh - 0.2
-                        && (Vector2.DistanceSquared(center, viewCenter) > 256 * 256
-                            || size.X > viewSize.X + 256 || size.Y > viewSize.Y + 256)))
+                // Rebuild at a fixed low rate. The previous "view moved" shortcut could rebuild
+                // much more often while the player was swimming and was the main periodic stutter.
+                if (cachedUser != user || cachedShowDead != showDeadCharacters || Timing.TotalTime >= nextRefresh)
                 {
-                    Rebuild(spriteBatch.GraphicsDevice, user, showDeadCharacters, center, size);
+                    Rebuild(spriteBatch.GraphicsDevice, user, showDeadCharacters, center, size, reach);
                     cachedUser = user; session = GameMain.GameSession; cachedShowDead = showDeadCharacters;
                     nextRefresh = Timing.TotalTime + RefreshInterval; viewCenter = center; viewSize = size;
                 }
@@ -214,15 +224,33 @@ namespace AIC.Components
 
         private static void PrepareFoehnOutline(GameScreen __instance, GraphicsDevice __0)
         {
-            FoehnThermalOutline.Hide();
             var user = Character.Controlled;
             var armor = user?.GetEquippedItem("aic_wardens_gdf_foehn_powerarmor".ToIdentifier(), InvSlotType.OuterClothes);
             var hud = armor?.GetComponent<StatusHUD>();
-            if (hud?.ThermalGoggles != true || user.Removed || user.IsDead || __instance.Cam == null) return;
+            if ((hud?.ThermalGoggles != true && !BattlefieldAwareness.HasMarks(user))
+                || user.Removed || user.IsDead || __instance.Cam == null)
+            { FoehnThermalOutline.Hide(); return; }
             try
             {
-                RefreshFoehnCandidates(user);
-                FoehnThermalOutline.Prepare(__0, __instance.Cam, user, hud.ShowDeadCharacters, foehnCandidates);
+                if (hud?.ThermalGoggles == true)
+                {
+                    // Normal Foenn thermal HUD: outline every thermal-visible character.
+                    RefreshFoehnCandidates(user);
+                    BattlefieldAwareness.AddThermalTargets(user, foehnCandidates);
+                }
+                else
+                {
+                    // Battlefield Awareness without the Foenn HUD: only outline the
+                    // marked attackers, never the whole nearby character list.
+                    foehnCandidates.Clear();
+                    BattlefieldAwareness.AddThermalTargets(user, foehnCandidates);
+                    if (foehnCandidates.Count == 0)
+                    {
+                        FoehnThermalOutline.Hide();
+                        return;
+                    }
+                }
+                FoehnThermalOutline.Prepare(__0, __instance.Cam, user, hud?.ShowDeadCharacters == true, foehnCandidates);
                 reportedError = false;
             }
             catch (Exception error)
@@ -233,14 +261,14 @@ namespace AIC.Components
             }
         }
 
-        private static void Rebuild(GraphicsDevice device, Character user, bool showDead, Vector2 center, Vector2 size)
+        private static void Rebuild(GraphicsDevice device, Character user, bool showDead, Vector2 center, Vector2 size, float reach)
         {
             foreach (var layer in layers) layer.Shapes.Clear();
             Vector2 halfView = size * 0.5f + new Vector2(256);
             foreach (var target in Character.CharacterList)
             {
                 if (target == user || !target.Enabled || target.Removed || (!showDead && target.IsDead)
-                    || target.AnimController == null || Vector2.DistanceSquared(user.WorldPosition, target.WorldPosition) > Range * Range) continue;
+                    || target.AnimController == null || Vector2.DistanceSquared(user.WorldPosition, target.WorldPosition) > reach * reach) continue;
                 byte relation = user.TeamID != CharacterTeamType.None && user.TeamID == target.TeamID ? (byte)2
                     : user.IsOnFriendlyTeam(target) ? (byte)1 : (byte)3;
                 Layer targetLayer = null;

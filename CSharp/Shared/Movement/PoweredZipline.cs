@@ -19,10 +19,12 @@ namespace AIC.Components
         internal Item Item;
         internal static double InteractionLock;
         internal Item A, B;
-        internal Character Rider;
+        internal Character Rider { get; private set; }
         internal float TravelDirection = 1;
         private bool interactDown;
         private double nextMount;
+        private readonly HashSet<PhysicsBody> bodyScratch = new();
+        private static readonly LimbType[] handTypes = { LimbType.LeftHand, LimbType.RightHand };
 #if CLIENT
         private readonly Sprite pulley, wheel;
 #endif
@@ -44,7 +46,14 @@ namespace AIC.Components
             B.WorldPosition - A.WorldPosition) / Vector2.DistanceSquared(A.WorldPosition, B.WorldPosition), 0, 1);
         internal Vector2 Handle => Vector2.Lerp(A.WorldPosition, B.WorldPosition,
             Along(Rider.WorldPosition + new Vector2(0, 65)));
-        internal void Release() { Rider = null; nextMount = Timing.TotalTime + 0.5; }
+        private void SetRider(Character rider)
+        {
+            if (Rider == rider) return;
+            if (Rider != null) PoweredZipline.UnregisterRider(this, Rider);
+            Rider = rider;
+            if (Rider != null) PoweredZipline.RegisterRider(this, Rider);
+        }
+        internal void Release() { SetRider(null); nextMount = Timing.TotalTime + 0.5; }
         internal void Update(float dt, Camera cam)
         {
             if (GameMain.NetworkMember != null) { Release(); return; }
@@ -58,12 +67,12 @@ namespace AIC.Components
             if (Rider == c) { InteractionLock = Timing.TotalTime + 0.2; Release(); return; }
             if (!Ready || c.IsDead || c.IsIncapacitated || c.IsClimbing || c.IsAttachedToController()
                 || Timing.TotalTime < nextMount) return;
-            foreach (var line in PoweredZipline.Lines) if (line.Rider == c) return;
+            if (PoweredZipline.IsRiding(c)) return;
             var head = c.WorldPosition + new Vector2(0, 65);
             float t = Along(head);
             if (Vector2.DistanceSquared(head, Vector2.Lerp(A.WorldPosition, B.WorldPosition, t)) > 85 * 85) return;
             InteractionLock = Timing.TotalTime + 0.2;
-            Rider = c; TravelDirection = t < 0.5f ? 1 : -1;
+            SetRider(c); TravelDirection = t < 0.5f ? 1 : -1;
 #endif
         }
         internal void Move(HumanoidAnimController anim)
@@ -83,23 +92,28 @@ namespace AIC.Components
             Vector2 correction = ConvertUnits.ToSimUnits(target - c.WorldPosition) * 8;
             if (correction.LengthSquared() > 9) correction = Vector2.Normalize(correction) * 3;
             Vector2 velocity = direction * (3 * TravelDirection) + correction;
-            var bodies = new HashSet<PhysicsBody> { anim.Collider };
-            foreach (var limb in anim.Limbs)
-                if (!limb.Removed && !limb.IsSevered && limb.body != null) bodies.Add(limb.body);
-            foreach (var body in bodies)
+            bodyScratch.Clear();
+            try
             {
-                if (body == null || !body.Enabled) continue;
-                Vector2 acceleration = (velocity - body.LinearVelocity) * 12 - GameMain.World.Gravity;
-                if (acceleration.LengthSquared() > 3600) acceleration = Vector2.Normalize(acceleration) * 60;
-                body.ApplyForce(acceleration * body.Mass);
+                if (anim.Collider != null) bodyScratch.Add(anim.Collider);
+                foreach (var limb in anim.Limbs)
+                    if (!limb.Removed && !limb.IsSevered && limb.body != null) bodyScratch.Add(limb.body);
+                foreach (var body in bodyScratch)
+                {
+                    if (!body.Enabled) continue;
+                    Vector2 acceleration = (velocity - body.LinearVelocity) * 12 - GameMain.World.Gravity;
+                    if (acceleration.LengthSquared() > 3600) acceleration = Vector2.Normalize(acceleration) * 60;
+                    body.ApplyForce(acceleration * body.Mass);
+                }
             }
+            finally { bodyScratch.Clear(); }
             var id = "aic_ground_adhesion_release".ToIdentifier();
             var affliction = c.CharacterHealth.GetAffliction(id);
             if (affliction != null) affliction.Strength = Math.Max(affliction.Strength, 0.3f);
             else if (AfflictionPrefab.Prefabs.TryGet(id, out var prefab)) c.CharacterHealth.ApplyAffliction(null, prefab.Instantiate(0.3f));
             anim.TargetDir = direction.X * TravelDirection >= 0 ? Direction.Right : Direction.Left;
             anim.Collider.SmoothRotate(0, Math.Max(1, anim.Collider.Mass) * 12);
-            foreach (var type in new[] { LimbType.LeftHand, LimbType.RightHand })
+            foreach (var type in handTypes)
             {
                 var hand = anim.GetLimb(type);
                 if (hand?.body == null || hand.IsSevered || !hand.body.Enabled) continue;
@@ -130,6 +144,7 @@ namespace AIC.Components
     {
         internal static readonly List<ZiplineCable> Lines = new();
         internal static readonly List<PoweredZipline> Guns = new();
+        private static readonly Dictionary<Character, ZiplineCable> riderLookup = new();
         private readonly ContentXElement config;
         private Item pending;
         private Item flying;
@@ -139,6 +154,22 @@ namespace AIC.Components
 #endif
         public PoweredZipline(Item item, ContentXElement element) : base(item, element)
         { config = element; IsActive = true; Guns.Add(this); }
+        internal static bool IsRiding(Character character) => character != null && riderLookup.ContainsKey(character);
+        internal static bool TryGetRider(Character character, out ZiplineCable cable)
+        {
+            if (character == null) { cable = null; return false; }
+            return riderLookup.TryGetValue(character, out cable);
+        }
+        internal static void RegisterRider(ZiplineCable cable, Character rider)
+        {
+            if (rider != null) riderLookup[rider] = cable;
+        }
+        internal static void UnregisterRider(ZiplineCable cable, Character rider)
+        {
+            if (rider != null && riderLookup.TryGetValue(rider, out var current) && current == cable)
+                riderLookup.Remove(rider);
+        }
+        internal static void ClearRiders() => riderLookup.Clear();
         internal void Launch(Item anchor) { flying = anchor; }
         internal void Anchor(Item anchor)
         {
@@ -263,8 +294,8 @@ namespace AIC.Components
         }
         private static void Animate(HumanoidAnimController __instance)
         {
-            foreach (var line in PoweredZipline.Lines)
-                if (!line.Item.Removed && line.Rider == __instance.Character) line.Move(__instance);
+            if (PoweredZipline.TryGetRider(__instance.Character, out var line)
+                && !line.Item.Removed) line.Move(__instance);
         }
 #if CLIENT
         private static void Draw(Limb __instance, SpriteBatch __0)
@@ -280,7 +311,9 @@ namespace AIC.Components
 #if CLIENT
             foreach (var gun in PoweredZipline.Guns) gun.StopSounds(ActionType.OnSuccess);
 #endif
-            PoweredZipline.Guns.Clear(); PoweredZipline.Lines.Clear(); ZiplineCable.InteractionLock = 0;
+            foreach (var line in PoweredZipline.Lines) line.Release();
+            PoweredZipline.Guns.Clear(); PoweredZipline.Lines.Clear();
+            PoweredZipline.ClearRiders(); ZiplineCable.InteractionLock = 0;
         }
         public void PreInitPatching() { }
         public void OnLoadCompleted() { }

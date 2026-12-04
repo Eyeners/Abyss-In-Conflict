@@ -52,6 +52,7 @@ namespace AIC.Components
                             if (d < distance) { distance = d; closest = pointOnPath; nearest = limb; }
                         }
                     if (distance > Radius * Radius) continue;
+                    BattlefieldAwareness.Observe(actor, shooter);
                     var point = new SuppressionPoint(closest, sub);
                     if (!actor.CanSeeTarget(point, checkFacing: false)) continue;
                     processed.Add(actor);

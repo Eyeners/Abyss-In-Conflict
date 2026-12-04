@@ -1,35 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
   <Item name="维勒斯机械臂" identifier="aic_veles_prosthetic_arm" scale="0.25" category="Equipment" tags="smallitem,prosthetic" description="" cargocontaineridentifier="metalcrate" impactsoundtag="impact_metal_light">
-    <InventoryIcon texture="%ModDir%/Characters/MechanicalHumanoid/jiq1_right.png" sourcerect="532,318,82,288" origin="0.5,0.5" />
-    <Sprite texture="%ModDir%/Characters/MechanicalHumanoid/jiq1_right.png" sourcerect="532,318,82,288" origin="0.5,0.5" />
+    <InventoryIcon texture="%ModDir%/Characters/HLF-01 Veles/HLF-01 Veles.png" sourcerect="532,318,82,288" origin="0.5,0.5" />
+    <Sprite texture="%ModDir%/Characters/HLF-01 Veles/HLF-01 Veles.png" sourcerect="532,318,82,288" origin="0.5,0.5" />
     <Body radius="8" height="60" density="15" />
     <Wearable limbtype="RightForearm" prostheticsLimbTypes="RightForearm,RightHand" slots="Any,RightHandProsthetic" msg="ItemMsgPickUpSelect">
-      <sprite name="Basic Prosthetic Wearable Forearm" texture="%ModDir%/Characters/MechanicalHumanoid/jiq1_right.png" sourcerect="532,318,82,187" limb="RightForearm" hidelimb="true" inheritlimbdepth="true" inheritscale="true" ignorelimbscale="true" scale="0.36" hideotherwearables="true" hidewearablesoftype="Item" origin="0.45,0.6" ignoretexturescale="true" />
-      <sprite name="Basic Prosthetic Wearable Hand" texture="%ModDir%/Characters/MechanicalHumanoid/jiq1_right.png" sourcerect="538,519,67,87" limb="RightHand" hidelimb="true" hideotherwearables="true" scale="0.36" origin="0.45,0.6" depthLimb="RightForearm" inheritscale="true" ignorelimbscale="true" ignoretexturescale="true" />
+      <sprite name="Basic Prosthetic Wearable Forearm" texture="%ModDir%/Characters/HLF-01 Veles/HLF-01 Veles.png" sourcerect="532,318,82,187" limb="RightForearm" hidelimb="true" inheritlimbdepth="true" inheritscale="true" ignorelimbscale="true" scale="0.36" origin="0.45,0.6" ignoretexturescale="true" />
+      <sprite name="Basic Prosthetic Wearable Hand" texture="%ModDir%/Characters/HLF-01 Veles/HLF-01 Veles.png" sourcerect="538,519,67,87" limb="RightHand" hidelimb="true" scale="0.36" origin="0.45,0.6" depthLimb="RightForearm" inheritscale="true" ignorelimbscale="true" ignoretexturescale="true" />
       <Sound file="Content/Items/Jobgear/OTHER_prostheticsInstall.ogg" range="500" type="OnEquippedAsProsthetic" />
     </Wearable>
     <Wearable limbtype="LeftForearm" prostheticsLimbTypes="LeftForearm,LeftHand" slots="Any,LeftHandProsthetic" msg="ItemMsgPickUpSelect">
-      <sprite name="Basic Prosthetic Wearable Forearm" texture="%ModDir%/Characters/MechanicalHumanoid/jiq1_right.png" sourcerect="316,320,81,185" limb="LeftForearm" hidelimb="true" inheritlimbdepth="true" inheritscale="true" ignorelimbscale="true" scale="0.36" hideotherwearables="true" hidewearablesoftype="Item" origin="0.45,0.6" ignoretexturescale="true" />
-      <sprite name="Basic Prosthetic Wearable Hand" texture="%ModDir%/Characters/MechanicalHumanoid/jiq1_right.png" sourcerect="331,519,65,87" limb="LeftHand" hidelimb="true" hideotherwearables="true" scale="0.36" origin="0.45,0.6" depthLimb="LeftForearm" inheritscale="true" ignorelimbscale="true" ignoretexturescale="true" />
+      <sprite name="Basic Prosthetic Wearable Forearm" texture="%ModDir%/Characters/HLF-01 Veles/HLF-01 Veles.png" sourcerect="316,320,81,185" limb="LeftForearm" hidelimb="true" inheritlimbdepth="true" inheritscale="true" ignorelimbscale="true" scale="0.36" origin="0.45,0.6" ignoretexturescale="true" />
+      <sprite name="Basic Prosthetic Wearable Hand" texture="%ModDir%/Characters/HLF-01 Veles/HLF-01 Veles.png" sourcerect="331,519,65,87" limb="LeftHand" hidelimb="true" scale="0.36" origin="0.45,0.6" depthLimb="LeftForearm" inheritscale="true" ignorelimbscale="true" ignoretexturescale="true" />
       <Sound file="Content/Items/Jobgear/OTHER_prostheticsInstall.ogg" range="500" type="OnEquippedAsProsthetic" />
     </Wearable>
     <VelesProsthetic />
   </Item>
   <Item name="维勒斯机械腿" identifier="aic_veles_prosthetic_leg" scale="0.18" category="Equipment" tags="smallitem,prosthetic" description="" cargocontaineridentifier="metalcrate" impactsoundtag="impact_metal_light">
-    <InventoryIcon texture="%ModDir%/Characters/MechanicalHumanoid/jiq1_right.png" sourcerect="1363,321,189,436" origin="0.5,0.5" />
-    <Sprite texture="%ModDir%/Characters/MechanicalHumanoid/jiq1_right.png" sourcerect="1363,321,189,436" origin="0.5,0.5" />
+    <InventoryIcon texture="%ModDir%/Characters/HLF-01 Veles/HLF-01 Veles.png" sourcerect="1363,321,189,436" origin="0.5,0.5" />
+    <Sprite texture="%ModDir%/Characters/HLF-01 Veles/HLF-01 Veles.png" sourcerect="1363,321,189,436" origin="0.5,0.5" />
     <Body radius="10" height="70" density="15" />
     <Wearable limbtype="RightLeg" prostheticsLimbTypes="RightLeg,RightFoot" slots="Any,RightLegProsthetic" msg="ItemMsgPickUpSelect">
-      <sprite name="Basic Prosthetic Wearable Leg" texture="%ModDir%/Characters/MechanicalHumanoid/jiq1_right.png" limb="RightLeg" hidelimb="true" inheritlimbdepth="true" inheritscale="true" ignorelimbscale="true" scale="0.36" rotation="0" hideotherwearables="true" sourcerect="1363,321,146,309" origin="0.5,0.5" depth="0.6" ignoretexturescale="true" />
-      <sprite name="Basic Prosthetic Wearable Foot" texture="%ModDir%/Characters/MechanicalHumanoid/jiq1_right.png" limb="RightFoot" sound="footstep_armor_heavy" hidelimb="true" hideotherwearables="true" sourcerect="1371,643,181,114" origin="0.5,0.5" scale="0.36" inheritscale="true" ignorelimbscale="true" ignoretexturescale="true" />
+      <sprite name="Basic Prosthetic Wearable Leg" texture="%ModDir%/Characters/HLF-01 Veles/HLF-01 Veles.png" limb="RightLeg" hidelimb="true" inheritlimbdepth="true" inheritscale="true" ignorelimbscale="true" scale="0.36" rotation="0" sourcerect="1363,321,146,309" origin="0.5,0.5" depth="0.6" ignoretexturescale="true" />
+      <sprite name="Basic Prosthetic Wearable Foot" texture="%ModDir%/Characters/HLF-01 Veles/HLF-01 Veles.png" limb="RightFoot" sound="footstep_armor_heavy" hidelimb="true" sourcerect="1371,643,181,114" origin="0.5,0.5" scale="0.36" inheritscale="true" ignorelimbscale="true" ignoretexturescale="true" />
       <Sound file="Content/Items/Jobgear/OTHER_prostheticsInstall.ogg" range="500" type="OnEquippedAsProsthetic" />
     </Wearable>
     <Wearable limbtype="LeftLeg" prostheticsLimbTypes="LeftLeg,LeftFoot" slots="Any,LeftLegProsthetic" msg="ItemMsgPickUpSelect">
-      <sprite name="Basic Prosthetic Wearable Leg" texture="%ModDir%/Characters/MechanicalHumanoid/jiq1_right.png" limb="LeftLeg" hidelimb="true" inheritlimbdepth="true" inheritscale="true" ignorelimbscale="true" scale="0.36" rotation="0" hideotherwearables="true" sourcerect="1116,321,146,309" origin="0.5,0.5" depth="0.6" ignoretexturescale="true" />
-      <sprite name="Basic Prosthetic Wearable Foot" texture="%ModDir%/Characters/MechanicalHumanoid/jiq1_right.png" limb="LeftFoot" sound="footstep_armor_heavy" hidelimb="true" hideotherwearables="true" sourcerect="1124,643,181,114" origin="0.5,0.5" scale="0.36" inheritscale="true" ignorelimbscale="true" ignoretexturescale="true" />
+      <sprite name="Basic Prosthetic Wearable Leg" texture="%ModDir%/Characters/HLF-01 Veles/HLF-01 Veles.png" limb="LeftLeg" hidelimb="true" inheritlimbdepth="true" inheritscale="true" ignorelimbscale="true" scale="0.36" rotation="0" sourcerect="1116,321,146,309" origin="0.5,0.5" depth="0.6" ignoretexturescale="true" />
+      <sprite name="Basic Prosthetic Wearable Foot" texture="%ModDir%/Characters/HLF-01 Veles/HLF-01 Veles.png" limb="LeftFoot" sound="footstep_armor_heavy" hidelimb="true" sourcerect="1124,643,181,114" origin="0.5,0.5" scale="0.36" inheritscale="true" ignorelimbscale="true" ignoretexturescale="true" />
       <Sound file="Content/Items/Jobgear/OTHER_prostheticsInstall.ogg" range="500" type="OnEquippedAsProsthetic" />
     </Wearable>
     <VelesProsthetic />
+  </Item>
+  <Item name="维勒斯弹道稳定臂" identifier="aic_veles_ballistic_arm" variantof="aic_veles_prosthetic_arm" description="装配 FPGA 电路的维勒斯仿生臂，持枪时修正受伤引起的瞄准摆动，并辅助锁定头部。">
+    <SmartTargeting targetingenabled="true" />
+    <Fabricate suitablefabricators="fabricator" requiredtime="15">
+      <RequiredItem identifier="aic_veles_prosthetic_arm" />
+      <RequiredItem identifier="fpgacircuit" />
+    </Fabricate>
   </Item>
 </Items>

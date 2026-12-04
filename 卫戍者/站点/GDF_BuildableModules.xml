@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PurchasableOutpostModules>
+  <PurchasableOutpostModule identifier="aic_gdf_adminmodule" name="submarine.name.aic_gdf_adminmodule" category="admin" modulefile="%ModDir%/卫戍者/站点/gdf管理者模块.sub" price="200" TimeStepsToBuild="1" MaxCountPerCategory="1">
+    <ResourceCost item="constructionmaterials" amount="1" />
+    <ResourceCost item="fpgacircuit" amount="1" />
+    <RequiredResearch identifier="outpostessentials" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="aic_gdf_hall" name="submarine.name.aic_gdf_hall" category="basic" modulefile="%ModDir%/卫戍者/站点/gdf大厅.sub" price="300" TimeStepsToBuild="1">
+    <ResourceCost item="constructionmaterials" amount="1" />
+    <RequiredResearch identifier="outpostessentials" />
+  </PurchasableOutpostModule>
+</PurchasableOutpostModules>

@@ -11,7 +11,7 @@
   <bloodemitter particle="spark" particleamount="4" anglemin="0" anglemax="360" scalemin="0.3" scalemax="0.7" velocitymin="10" velocitymax="80" emitinterval="0" particlespersecond="0" highqualitycollisiondetection="False" copyentityangle="False" />
   <gibemitter particle="spark" particleamount="12" anglemin="0" anglemax="360" scalemin="0.5" scalemax="1" velocitymin="50" velocitymax="300" emitinterval="0" particlespersecond="0" highqualitycollisiondetection="False" copyentityangle="False" />
 
-  <health Vitality="100" DoesBleed="False" CrushDepth="Infinity" UseHealthWindow="True" BleedingReduction="10" BurnReduction="0" ConstantHealthRegeneration="0" HealthRegenerationWhenEating="0" StunImmunity="False" PoisonImmunity="True" PoisonVulnerability="0" EmpVulnerability="2" ApplyMovementPenalties="True" DieFromBeheading="False" AllowSeveringLegs="False" ApplyAfflictionColors="False">
+  <health Vitality="100" DoesBleed="False" CrushDepth="Infinity" UseHealthWindow="True" BleedingReduction="10" BurnReduction="0" ConstantHealthRegeneration="0" HealthRegenerationWhenEating="0" StunImmunity="False" PoisonImmunity="True" PoisonVulnerability="0" EmpVulnerability="2" ApplyMovementPenalties="True" DieFromBeheading="False" AllowSeveringLegs="True" ApplyAfflictionColors="False">
     <MedUISilhouette texture="Content/UI/Health/MedUI_Silhouette.png" columns="8" rows="2" sourcerect="0,0,1008,748" />
     <MedUIExtra texture="Content/UI/Health/MedUIExtra.png" columns="4" rows="4" sourcerect="0,0,1024,1024" />
     <Limb name="Head">

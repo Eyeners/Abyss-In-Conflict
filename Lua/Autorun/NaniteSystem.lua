@@ -3,6 +3,7 @@ if CLIENT and Game.IsMultiplayer then return end
 local EMP_IDENTIFIER = "emp"
 local SHOCK_IDENTIFIER = "electricshock"
 local INFECTION_IDENTIFIER = "aic_nanite_infection"
+local EROSION_IDENTIFIER = "aic_nanite_erosion"
 local DIFFUSION_IDENTIFIER = "aic_nanite_diffusion"
 local MINOR_MIRACLE_IDENTIFIER = "aic_minor_miracle"
 local IFF_IDENTIFIER = "aic_nanite_iff_code"
@@ -75,7 +76,8 @@ local function ConvertNaniteInfection(character)
     local health = character.CharacterHealth
     if character.IsHusk or health.GetAfflictionStrengthByIdentifier(HOSTILE_BIOLOGY_IDENTIFIER, false) > 0 then
         local miracle = health.GetAffliction(MINOR_MIRACLE_IDENTIFIER)
-        local prefab = AfflictionPrefab.Prefabs[INFECTION_IDENTIFIER]
+        local damageIdentifier = character.IsHusk and EROSION_IDENTIFIER or INFECTION_IDENTIFIER
+        local prefab = AfflictionPrefab.Prefabs[damageIdentifier]
         if miracle ~= nil and miracle.Strength > 0 and prefab ~= nil then
             -- A null target spreads a limb-specific affliction to all health regions natively.
             -- Undo max-vitality scaling because the measured miracle dose was already scaled.

@@ -69,10 +69,38 @@ namespace AIC.Components
             if (Timing.TotalTime >= evidence.NextClue)
             { evidence.NextClue = Timing.TotalTime + 0.25; Clue(thief, 0.35f); }
         }
+        private static string ExistingEvidenceToken(Item item)
+        {
+            if (item == null) return null;
+            var tag = item.GetTags().FirstOrDefault(t => t.Value.StartsWith(EvidencePrefix, StringComparison.Ordinal));
+            return tag.IsEmpty ? null : tag.Value;
+        }
+        private static bool HasTrackedEvidence(Item item)
+        {
+            // Stolen containers can have the evidence tag on the outer item while native
+            // round-end accounting checks the contained item separately.
+            for (var current = item; current != null;)
+            {
+                if (ExistingEvidenceToken(current) != null) return true;
+                var root = current.RootContainer;
+                if (root == null || ReferenceEquals(root, current)) return false;
+                current = root;
+            }
+            return false;
+        }
         private static bool TheftPenalty(Item item, ref float __result)
         {
-            if (!Authority || context?.File is not Case file || item == null) return true;
-            string token = EvidenceToken(item);
+            if (!Authority || item == null) return true;
+            if (context?.File is not Case file)
+            {
+                // CampaignMode.End -> Location.RegisterTakenItems calls this outside ItemTaken,
+                // with no AIC theft scope. Suppress vanilla's end-of-round loss only when AIC
+                // already recorded evidence; stealth cases must be decided by ChargeEvidence.
+                if (!HasTrackedEvidence(item)) return true;
+                __result = 0; return false;
+            }
+            if (!HasTrackedEvidence(item)) return true;
+            string token = ExistingEvidenceToken(item) ?? ExistingEvidenceToken(item.RootContainer);
             var evidence = file.Evidence.FirstOrDefault(e => e.Token == token);
             if (evidence == null) return true;
             if (evidence.Charged) { __result = 0; return false; }

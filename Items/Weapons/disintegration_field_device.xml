@@ -133,9 +133,7 @@
       </StatusEffect>
     </ItemComponent>
     <TriggerComponent triggeredby="Human,Creature,Item" width="800" height="300" force="0" directionalforce="0,500" relativedirectionalforce="false" distancebasedforce="false">
-      <StatusEffect type="OnActive" target="Character" interval="0.5" stackable="false" setvalue="true" disabledeltatime="true">
-        <Affliction identifier="aic_ground_adhesion_release" strength="3" />
-      </StatusEffect>
+      <StatusEffect type="OnActive" target="Character" IsFlyingWithItem="true" />
     </TriggerComponent>
   </Item>
 </Items>

@@ -31,7 +31,7 @@
              allowattachitems="false" body="false" width="16" height="16"
              resizehorizontal="true" resizevertical="true"
              texturescale="1,1"
-             aic_scrollspeed="3" aic_anchor="bottom"
+             aic_scrollspeed="15" aic_anchor="bottom"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_cloudsea">
     <sprite texture="%ModDir%/Map/cloud_sea_far.png" sourcerect="0,0,4096,949" depth="0.95" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>
@@ -40,7 +40,7 @@
              allowattachitems="false" body="false" width="16" height="16"
              resizehorizontal="true" resizevertical="true"
              texturescale="1,1"
-             aic_scrollspeed="7" aic_anchor="bottom"
+             aic_scrollspeed="20" aic_anchor="bottom"
              category="Decorative" subcategory="地表背景" tags="backgroundwall,aic_cloudsea">
     <sprite texture="%ModDir%/Map/cloud_sea.png" sourcerect="0,0,4096,949" depth="0.97" premultiplyalpha="false" origin="0.5,0.5" />
   </structure>

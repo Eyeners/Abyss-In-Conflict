@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item name="四联粘弹发射器" identifier="aic_sticky_launcher" category="Weapon" tags="mediumitem,weapon,gun" scale="0.16" requireaimtouse="false" cargocontaineridentifier="metalcrate" impactsoundtag="impact_metal_light">
+    <InventoryIcon texture="%ModDir%/Items/粘弹发射器.png" sourcerect="0,0,621,280" origin="0.5,0.5" />
+    <Sprite texture="%ModDir%/Items/粘弹发射器.png" sourcerect="0,0,621,280" origin="0.5,0.5" depth="0.55" />
+    <Body width="570" height="150" density="25" />
+    <Holdable slots="Any,RightHand+LeftHand" controlpose="true" holdpos="50,-24" aimpos="60,-6"
+              handle1="-93,-36" handle2="98,-30" holdangle="-15" msg="ItemMsgPickUpSelect" />
+    <RangedWeapon barrelpos="299,32" projectilecount="1" reload="0.06" holdtrigger="false"
+                  spread="4.5" unskilledspread="7" drawhudwhenequipped="true" crosshairscale="0.2">
+      <Crosshair texture="Content/Items/Weapons/Crosshairs.png" sourcerect="0,256,256,256" />
+      <RequiredItems items="aic_sticky_launcher_round" type="Contained" />
+    </RangedWeapon>
+    <ItemContainer capacity="4" maxstacksize="1" hideitems="true" drawinventory="false" canbeselected="false"
+                   containedstateindicatorstyle="bullet" showtotalstackcapacityincontainedstateindicator="true">
+      <Containable items="aic_sticky_launcher_round" />
+    </ItemContainer>
+    <StickyLauncherMagazine>
+      <StatusEffect type="OnSuccess" target="This">
+        <Sound file="%ModDir%/Items/Weapons/Fire1nd.ogg" range="1200" />
+      </StatusEffect>
+      <StatusEffect type="OnUse" target="This">
+        <Sound file="%ModDir%/Items/Weapons/ReloadEndnd.ogg" range="350" />
+      </StatusEffect>
+      <StatusEffect type="OnSecondaryUse" target="This">
+        <Sound file="%ModDir%/Items/Weapons/ReloadStartnd.ogg" range="350" />
+      </StatusEffect>
+    </StickyLauncherMagazine>
+    <AITarget sightrange="850" soundrange="1200" fadeouttime="3" />
+  </Item>
+
+  <Item name="粘弹" identifier="aic_sticky_launcher_round" category="Weapon" hideinmenus="true" tags="smallitem" scale="0.38">
+    <Sprite texture="Content/Items/Weapons/weapons_new.png" sourcerect="215,286,41,17" origin="0.5,0.5" depth="0.54" />
+    <Body width="38" height="15" density="20" />
+    <Pickable slots="Any" />
+    <Projectile characterusable="false" launchimpulse="20" maxtargetstohit="1" removeonhit="false"
+                sticktocharacters="true" sticktostructures="true" sticktoitems="true" sticktodoors="true"
+                sticktodeflective="true" sticktolighttargets="true" prismatic="false">
+      <Attack itemdamage="5" structuredamage="5" targetforce="5"/>
+    </Projectile>
+    <StickyFragmentCharge fragmentcount="14">
+      <FragmentAttack itemdamage="3" structuredamage="1" targetforce="0.2" severlimbsprobability="0.8">
+        <Affliction identifier="lacerations" strength="7" />
+        <Affliction identifier="bleeding" strength="5" />
+      </FragmentAttack>
+      <StatusEffect type="OnUse" target="This">
+        <Sound file="%ModDir%/Items/Weapons/Explode1nd.ogg" range="850" />
+      </StatusEffect>
+    </StickyFragmentCharge>
+  </Item>
+</Items>

@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Afflictions>
+  <Affliction name="超压" identifier="aic_overpressure" type="aic_overpressure" description="冲击波造成的全身超压。达到 90 点时触发压碎。"
+              limbspecific="false" indicatorlimb="Torso" maxstrength="100" activationthreshold="0.01"
+              showiconthreshold="0.01" showicontoothersthreshold="0.01" showinhealthscannerthreshold="0.01" resetbetweenrounds="true" affectmachines="true">
+    <Effect minstrength="0" maxstrength="100" minvitalitydecrease="0" maxvitalitydecrease="1" multiplybymaxvitality="true" strengthchange="-4" />
+  </Affliction>
   <!-- Glare affects the afflicted shooter's outgoing projectiles, not incoming attacks. -->
   <Affliction name="眩光" identifier="aic_projectile_evasion" description="使自身射出的射弹发生射失并增加散布。每点强度增加2%射失概率，最高30点、60%；每秒衰减2点。散布惩罚为同强度压制的三分之一。" type="debuff" isbuff="false" limbspecific="false" indicatorlimb="Head" maxstrength="30" activationthreshold="0" showiconthreshold="0.1" showicontoothersthreshold="0.1" showinhealthscannerthreshold="0.1" affectmachines="true" resetbetweenrounds="true" healableinmedicalclinic="false">
     <Effect minstrength="0" maxstrength="5" strengthchange="-2"><StatValue stattype="RangedSpreadReduction" value="-0.11666667" /></Effect>
@@ -319,7 +324,7 @@
       <StatusEffect target="Character">
         <Conditional IsHusk="false" />
         <Conditional aic_nanite_hostile_biology="lt 0.1" />
-        <ReduceAffliction identifier="bleeding" amount="20" />
+        <ReduceAffliction type="bleeding" amount="20" />
         <ReduceAffliction identifier="gunshotwound" amount="8" />
         <ReduceAffliction identifier="blunttrauma" amount="8" />
         <ReduceAffliction identifier="bitewounds" amount="8" />
@@ -348,7 +353,7 @@
       <StatusEffect type="OnActive" target="Character" disabledeltatime="true">
         <Conditional IsHusk="false" />
         <Conditional aic_nanite_hostile_biology="lt 0.1" />
-        <ReduceAffliction identifier="bleeding" amount="4" />
+        <ReduceAffliction type="bleeding" amount="4" />
         <ReduceAffliction identifier="gunshotwound" amount="1.6" />
         <ReduceAffliction identifier="blunttrauma" amount="1.6" />
         <ReduceAffliction identifier="bitewounds" amount="1.6" />

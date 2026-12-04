@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -6,9 +7,11 @@ using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using Barotrauma;
+using Barotrauma.Items.Components;
 using Barotrauma.LuaCs;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
+using FarseerPhysics;
 
 namespace AIC.Components
 {
@@ -71,6 +74,38 @@ namespace AIC.Components
         }
 
         public void OnLoadCompleted() { }
+#if CLIENT
+        private static readonly System.Reflection.FieldInfo LimbHealths =
+            AccessTools.Field(typeof(CharacterHealth), "limbHealths");
+        private static readonly System.Reflection.MethodInfo VitalityMultiplier =
+            AccessTools.Method(typeof(CharacterHealth), "GetVitalityMultiplier");
+
+        internal static float ScoreLimb(Limb limb, Vector2 from, float penetration)
+        {
+            var health = limb.character.CharacterHealth;
+            var bullet = AfflictionPrefab.Prefabs["gunshotwound".ToIdentifier()];
+            var affliction = bullet.Instantiate(1f);
+            var groups = (IList)LimbHealths.GetValue(health);
+            float score = limb.HealthIndex < groups.Count
+                ? (float)VitalityMultiplier.Invoke(null, new[] { (object)affliction, groups[limb.HealthIndex] })
+                : 1f;
+            var offsets = ReadOffsets(limb);
+            var hit = limb.SimPosition + ConvertUnits.ToSimUnits(from - limb.WorldPosition);
+            foreach (var modifier in limb.DamageModifiers.Concat(
+                limb.WearingItems.SelectMany(w => w.WearableComponent.DamageModifiers)))
+            {
+                if (!modifier.MatchesAffliction(affliction)) continue;
+                score *= MathHelper.Clamp(modifier.ProbabilityMultiplier, 0f, 1f);
+                if (!limb.SectorHit(modifier.ArmorSectorInRadians, hit)) continue;
+                float damage = modifier.DamageMultiplier;
+                if (modifier.DeflectProjectiles && damage < 1f)
+                    damage = InterpolatePenetration(damage, 1f, penetration, modifier, offsets.X + offsets.Z);
+                score *= damage;
+            }
+            if (VelesProsthetic.Covers(limb.character, limb)) score *= 0.5f;
+            return score * (1f - health.GetResistance(bullet, limb.type));
+        }
+#endif
         private static void AdjustHeatResistance(Affliction __instance, Identifier __0, ref float __result)
         {
             // Native afflictions select one active Effect: overlapping XML Effects cannot
@@ -129,6 +164,12 @@ namespace AIC.Components
             var id = affliction.Identifier;
             if (id == "gunshotwound".ToIdentifier() || id == "lacerations".ToIdentifier() || id == "blunttrauma".ToIdentifier())
                 offset += offsets.Z;
+            return InterpolatePenetration(damage, unarmored, penetration, modifier, offset);
+        }
+
+        private static float InterpolatePenetration(float damage, float unarmored, float penetration,
+            DamageModifier modifier, float offset)
+        {
             bool configured = settings.TryGetValue(modifier, out var value);
             if (configured) penetration = penetration * value.Multiplier + value.Offset;
             if (configured || offset != 0) penetration = MathHelper.Clamp(penetration + offset, 0, 1);

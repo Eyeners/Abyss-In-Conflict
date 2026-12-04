@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item name="遏火外勤技术护甲" identifier="aic_practitioner_firebreak_field_t2_armor" category="Equipment,Diving" subcategory="践行者护甲" tags="mediumitem,armor,clothing,diving,divinggear_wearableindoors,human,aic_practitioner_armor,aic_fearless,aic_faction_practitioner" scale="0.167" fireproof="true" allowasextracargo="true" allowdroppingonswapwith="diving" impactsoundtag="impact_metal_heavy" botpriority="5" cargocontaineridentifier="metalcrate" description="践行者列装的中型外勤技术护甲，以地球防卫部队轨道防御作战护甲改装设计而来，拥有全封闭的抗压系统，钨钢动力骨架和复合装甲在提供射击稳定的同时还能提供较好的辐射防护，可装载医用泡沫自动止血">
+    <ArmorJump heightmultiplier="1.2" walkspeedmultiplier="1.2" runspeedmultiplier="1.2" />
+    <PreferredContainer primary="divingsuitcontainer,locker,divingsuitlocker,armcab" secondary="metalcrate" />
+    <Price baseprice="1280" sold="false">
+      <Price storeidentifier="merchantmilitary" multiplier="0.95" sold="false" />
+      <Price storeidentifier="merchantarmory" multiplier="0.95" sold="false" />
+      <Price storeidentifier="merchantoutpost" multiplier="1.15" sold="false" />
+      <Price storeidentifier="merchantcity" multiplier="1.1" sold="false" />
+    </Price>
+    <Fabricate suitablefabricators="fabricator" requiredtime="45">
+      <RequiredSkill identifier="mechanical" level="60" />
+      <RequiredSkill identifier="weapons" level="50" />
+      <RequiredSkill identifier="electrical" level="45" />
+      <RequiredItem identifier="aic_material_superconductive_bearing" amount="4" />
+      <RequiredItem identifier="aic_material_tungsten_steel" amount="4" />
+      <RequiredItem identifier="aic_material_tritium_fuelrod" amount="1" />
+      <RequiredItem identifier="fpgacircuit" amount="2" />
+      <RequiredItem identifier="aic_material_cerametal_composite" amount="2" />
+    </Fabricate>
+    <Deconstruct time="20">
+      <Item identifier="ballisticfiber" amount="2" />
+      <Item identifier="titaniumaluminiumalloy" amount="1" />
+      <Item identifier="fpgacircuit" amount="1" />
+    </Deconstruct>
+    <InventoryIcon texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" sourcerect="239,1229,584,350" scale="0.2" origin="0.5,0.5" />
+    <Sprite texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" sourcerect="239,1229,584,350" depth="0.55" origin="0.5,0.5" />
+    <Body width="584" height="350" density="24" />
+    <Wearable slots="OuterClothes+Head" msg="ItemMsgEquipSelect" displaycontainedstatus="true" canbepicked="true" pickkey="Select">
+      <StatusEffect type="OnWearing" target="Character" HideFace="true" setvalue="true" disabledeltatime="true" />
+      <sprite name="Firebreak Suit Helmet" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" hidelimb="true" limb="Head" depthlimb="RightThigh" inheritlimbdepth="true" inheritscale="true" ignoreragdollscale="false" ignoretexturescale="true" ignorelimbscale="true" scale="0.21" hidewearablesoftype="Hair" sourcerect="24,31,284,302" origin="0.48,0.5">
+        <LightComponent LightColor="220,220,220,120" range="5000" castshadows="false" powerconsumption="infinity" IsOn="true" flicker="0.1" flickerspeed="0.5" pulsefrequency="0.1" pulseamount="0.1" />
+      </sprite>
+      <sprite name="Firebreak Suit Torso" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" limb="Torso" inheritscale="true" ignoreragdollscale="false" ignorelimbscale="true" ignoretexturescale="true" scale="0.22" hidelimb="true" inherittexturescale="true" hideotherwearables="true" origin="0.55,0.6" sourcerect="664,114,432,635" depth="0.0011" inheritlimbdepth="true" />
+      <sprite name="Firebreak Suit Waist" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" limb="Waist" inheritscale="true" ignoreragdollscale="false" ignorelimbscale="true" ignoretexturescale="true" scale="0.22" hidelimb="true" inherittexturescale="true" hideotherwearables="true" origin="0.38,0.40" sourcerect="782,833,245,211" />
+      <sprite name="Firebreak Suit Right Arm" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" limb="RightArm" inheritscale="true" ignoreragdollscale="false" ignorelimbscale="true" ignoretexturescale="true" scale="0.2" hidelimb="true" inherittexturescale="true" hideotherwearables="true" origin="0.5,0.45" sourcerect="1275,73,233,477" inheritlimbdepth="true" depth="0.001" />
+      <sprite name="Firebreak Suit Right Forearm" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" limb="RightForearm" inheritscale="true" ignoreragdollscale="false" ignorelimbscale="true" ignoretexturescale="true" scale="0.2" hidelimb="true" inherittexturescale="true" hideotherwearables="true" origin="0.5,0.35" sourcerect="1326,591,188,373" depth="0.001" inheritlimbdepth="true" />
+      <sprite name="Firebreak Suit Right Hand" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" limb="RightHand" inheritscale="true" ignoreragdollscale="false" ignorelimbscale="true" ignoretexturescale="true" scale="0.2" hidelimb="true" inherittexturescale="true" hideotherwearables="true" origin="0.3,0.3" sourcerect="1392,995,153,196" depth="0.001" inheritlimbdepth="true" />
+      <sprite name="Firebreak Suit Left Arm" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" limb="LeftArm" inheritscale="true" ignoreragdollscale="false" ignorelimbscale="true" ignoretexturescale="true" scale="0.2" hidelimb="true" inherittexturescale="true" hideotherwearables="true" origin="0.5,0.45" sourcerect="1704,69,237,485" />
+      <sprite name="Firebreak Suit Left Forearm" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" limb="LeftForearm" inheritscale="true" ignoreragdollscale="false" ignorelimbscale="true" ignoretexturescale="true" scale="0.2" hidelimb="true" inherittexturescale="true" hideotherwearables="true" origin="0.5,0.35" sourcerect="1750,593,188,373" />
+      <sprite name="Firebreak Suit Left Hand" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" limb="LeftHand" inheritscale="true" ignoreragdollscale="false" ignorelimbscale="true" ignoretexturescale="true" scale="0.2" hidelimb="true" inherittexturescale="true" hideotherwearables="true" origin="0.5,0.5" sourcerect="1794,995,153,196" />
+      <sprite name="Firebreak Suit Right Thigh" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" limb="RightThigh" inheritscale="true" ignoreragdollscale="false" ignorelimbscale="true" ignoretexturescale="true" scale="0.22" hidelimb="true" inherittexturescale="true" hideotherwearables="true" origin="0.5,0.54" sourcerect="2173,82,283,530" />
+      <sprite name="Firebreak Suit Right Leg" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" limb="RightLeg" inheritscale="true" ignoreragdollscale="false" ignorelimbscale="true" ignoretexturescale="true" scale="0.22" hidelimb="true" inherittexturescale="true" hideotherwearables="true" origin="0.5,0.54" sourcerect="2190,711,224,439" inheritlimbdepth="false" />
+      <sprite name="Firebreak Suit Right Foot" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" limb="RightFoot" inheritscale="true" ignoreragdollscale="false" ignorelimbscale="true" ignoretexturescale="true" scale="0.22" hidelimb="true" inherittexturescale="true" hideotherwearables="true" origin="0.5,0.54" sourcerect="2178,1263,278,179" inheritlimbdepth="true" depth="0.001" />
+      <sprite name="Firebreak Suit Left Thigh" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" limb="LeftThigh" inheritscale="true" ignoreragdollscale="false" ignorelimbscale="true" ignoretexturescale="true" scale="0.22" hidelimb="true" inherittexturescale="true" hideotherwearables="true" origin="0.5,0.54" sourcerect="2645,85,276,523" />
+      <sprite name="Firebreak Suit Left Leg" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" limb="LeftLeg" inheritscale="true" ignoreragdollscale="false" ignorelimbscale="true" ignoretexturescale="true" sound="footstep_armor_heavy" scale="0.22" hidelimb="true" inherittexturescale="true" hideotherwearables="true" origin="0.5,0.5" sourcerect="2657,711,224,439" />
+      <sprite name="Firebreak Suit Left Foot" texture="%ModDir%/践行者/贴图/遏火外勤技术护甲.png" limb="LeftFoot" inheritscale="true" ignoreragdollscale="false" ignorelimbscale="true" ignoretexturescale="true" inheritlimbdepth="true" sound="footstep_armor_heavy" scale="0.22" hidelimb="true" inherittexturescale="true" hideotherwearables="true" origin="0.5,0.5" sourcerect="2621,1263,278,179" />
+      <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="gunshotwound" damagemultiplier="0.13" damagesound="LimbArmor" deflectprojectiles="true" penetrationmultiplier="0.65" />
+      <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="aic_suppression" damagemultiplier="0.53" />
+      <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="bitewounds,lacerations,blunttrauma" damagemultiplier="0.15" damagesound="LimbArmor" deflectprojectiles="true" penetrationmultiplier="0.4" penetrationoffset="-0.1" />
+      <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="explosiondamage" damagemultiplier="0.3" damagesound="LimbArmor" deflectprojectiles="true" penetrationmultiplier="0.5" />
+      <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="bleeding" damagemultiplier="0.25" damagesound="LimbArmor" />
+      <damagemodifier armorsector="0.0,360.0" afflictiontypes="burn" damagemultiplier="0.35" deflectprojectiles="true" penetrationmultiplier="0.7" penetrationoffset="-0.05" />
+      <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="aic_heat_buildup" damagemultiplier="0.25" />
+      <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="acidburn" damagemultiplier="0.35" />
+      <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="radiationsickness" damagemultiplier="0.2" />
+      <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="electricshock" damagemultiplier="0.35" damagesound="LimbArmor" />
+      <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="stun" damagemultiplier="0.3" damagesound="LimbArmor" />
+      <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="concussion" damagemultiplier="0.0" deflectprojectiles="true" />
+      <damagemodifier armorsector="0.0,360.0" afflictiontypes="alieninfection" probabilitymultiplier="0.2" damagesound="LimbArmor" />
+      <damagemodifier armorsector="0.0,360.0" afflictionidentifiers="aic_nanite_infection" probabilitymultiplier="0.2" damagesound="LimbArmor" />
+      <StatusEffect type="OnWearing" target="Character" UseHullOxygen="true" PressureProtection="9500.0" setvalue="true" disabledeltatime="true" />
+      <StatusEffect type="OnContained" target="Contained" Condition="1.0" targetslot="0" interval="1" disabledeltatime="true">
+        <Conditional Voltage="gt 0.01" targetcontainer="true" targetgrandparent="true" targetitemcomponent="Powered" />
+        <RequiredItem items="refillableoxygensource" type="Contained" excludebroken="false" />
+      </StatusEffect>
+      <StatusEffect type="OnWearing" target="Contained,Character" UseHullOxygen="false" OxygenAvailable="1000.0" comparison="And" targetslot="0">
+        <RequiredItem items="oxygensource" type="Contained" />
+      </StatusEffect>
+      <StatusEffect type="OnWearing" target="Contained" UseHullOxygen="false" Condition="-0.3" comparison="And" targetslot="0">
+        <Conditional targetcontainer="true" targetgrandparent="true" IsDead="false" />
+        <Conditional targetcontainer="true" targetgrandparent="true" DecreasedOxygenConsumption="lt 99" />
+        <Conditional targetcontainer="true" targetgrandparent="true" HullOxygenPercentage="lt 50" />
+        <Conditional targetcontainer="true" targetgrandparent="true" NeedsAir="true" />
+        <Conditional InWater="false" />
+        <RequiredItem items="oxygensource" type="Contained" />
+      </StatusEffect>
+      <StatusEffect type="OnWearing" target="Contained" UseHullOxygen="false" Condition="-0.3" comparison="And" targetslot="0">
+        <Conditional targetcontainer="true" targetgrandparent="true" IsDead="false" />
+        <Conditional targetcontainer="true" targetgrandparent="true" DecreasedOxygenConsumption="lt 99" />
+        <Conditional targetcontainer="true" targetgrandparent="true" NeedsAir="true" />
+        <Conditional InWater="true" />
+        <RequiredItem items="oxygensource" type="Contained" />
+      </StatusEffect>
+      <StatusEffect type="OnWearing" target="Character" interval="1.5" disabledeltatime="true">
+        <Affliction identifier="aic_practitioner_assisted_exoskeleton" amount="1" />
+      </StatusEffect>
+      <StatusEffect type="OnWearing" target="Character,This" disabledeltatime="true">
+        <Affliction identifier="aic_nightvision" amount="60" />
+        <Conditional targetself="true" targetitemcomponent="LightComponent" IsOn="true" />
+      </StatusEffect>
+      <StatusEffect type="OnWearing" target="This,Character" voltage="1.0" interval="0.1" setvalue="true" comparison="And">
+        <Conditional IsLocalPlayer="true" aic_nightvision="gt 0" />
+      </StatusEffect>
+      <StatusEffect type="OnWearing" target="Character" stunresistance="15" setvalue="true" disabledeltatime="true" />
+      <StatValue stattype="MaximumHealthMultiplier" value="0.18" />
+      <StatValue stattype="WalkingSpeed" value="0.12" />
+      <StatValue stattype="SwimmingSpeed" value="0.08" />
+      <StatValue stattype="PropulsionSpeed" value="0.08" />
+      <StatValue stattype="FlowResistance" value="0.50" />
+      <SkillModifier skillidentifier="weapons" skillvalue="25" />
+    </Wearable>
+    <StatusHUD drawhudwhenequipped="true" />
+    <StatusHUD range="150" overlaycolor="140,255,180,35">
+      <StatusEffect type="OnWearing" target="This,Character" drawhudwhenequipped="true" setvalue="true" comparison="And">
+        <Conditional IsLocalPlayer="true" aic_nightvision="gt 0" />
+      </StatusEffect>
+    </StatusHUD>
+    <CustomInterface canbeselected="true" drawhudwhenequipped="true" allowuioverlap="true">
+      <GuiFrame relativesize="0.09,0.07" anchor="CenterRight" pivot="CenterRight" relativeoffset="-0.02,0.09" style="ItemUI" />
+      <TickBox text="夜视">
+        <StatusEffect type="OnUse" targettype="This" IsOn="true" HudTint="50,255,50,30" interval="0.1" />
+        <StatusEffect type="OnSecondaryUse" targettype="This" IsOn="false" HudTint="0,0,0,0" interval="0.1" />
+      </TickBox>
+    </CustomInterface>
+    <Holdable slots="RightHand+LeftHand,Any" controlpose="true" holdpos="0,-50" handle1="-10,-20" handle2="10,-20" holdangle="45" msg="ItemMsgPickUpUse" canbepicked="true" pickkey="Use" />
+    <ItemContainer capacity="0" maxstacksize="0" hideitems="true" containedstateindicatorstyle="tank" containedstateindicatorslot="0" autoinject="true">
+      <SlotIcon slotindex="0" texture="Content/UI/StatusMonitorUI.png" sourcerect="64,448,64,64" origin="0.5,0.5" />
+      <SlotIcon slotindex="1" texture="Content/UI/StatusMonitorUI.png" sourcerect="384,448,64,64" origin="0.5,0.5" />
+      <SubContainer capacity="1" maxstacksize="1">
+        <Containable items="oxygensource" excludeditems="oxygenitetank" />
+        <Containable items="oxygensource">
+          <StatusEffect type="OnWearing" target="Character" OxygenAvailable="1000.0" UseHullOxygen="false" />
+        </Containable>
+        <Containable items="oxygenitetank">
+          <StatusEffect type="OnWearing" target="Character" SpeedMultiplier="1.2" setvalue="true" targetslot="0" comparison="And">
+            <Conditional IsDead="false" />
+            <Conditional HullOxygenPercentage="lt 50" />
+            <Conditional DecreasedOxygenConsumption="lt 99" />
+            <Conditional NeedsAir="true" />
+          </StatusEffect>
+        </Containable>
+      </SubContainer>
+      <SubContainer capacity="1" maxstacksize="1">
+        <Containable items="chem,syringe" />
+      </SubContainer>
+      <SubContainer capacity="6" maxstacksize="8" slotsperrow="3">
+        <Containable items="smallitem,toolbelt,toolbox,bandolier" excludeditems="largemobilecontainer" />
+      </SubContainer>
+    </ItemContainer>
+  </Item>
+</Items>

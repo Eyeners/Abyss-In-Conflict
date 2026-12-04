@@ -10,12 +10,10 @@
       <sprite name="Aim Assist Helmet Overlay" texture="%ModDir%/预视科技/贴图/头灯.png" limb="Head" origin="0.1642,0.7867" scale="0.22" depth="0" hidelimb="false" inheritscale="true" ignoreragdollscale="false" ignoretexturescale="true" ignorelimbscale="true" inheritlimbdepth="true" canbehiddenbyotherwearables="true" depthlimb="LeftForearm" />
     </Wearable>
     <Holdable slots="Any,RightHand,LeftHand" handle1="0,0" msg="ItemMsgPickUpSelect" />
+    <SmartTargeting legacytag="aic_foresight_aim_assist_enabled" />
     <CustomInterface canbeselected="true" drawhudwhenequipped="true">
       <GuiFrame relativesize="0.16,0.07" anchor="BottomLeft" relativeoffset="0,0.43" style="ItemUI" />
-      <TickBox text="辅助瞄准">
-        <StatusEffect type="OnUse" target="This"><LuaHook name="aic_aim_helmet_on" /></StatusEffect>
-        <StatusEffect type="OnSecondaryUse" target="This"><LuaHook name="aic_aim_helmet_off" /></StatusEffect>
-      </TickBox>
+      <TickBox text="辅助瞄准" propertyname="TargetingEnabled" continuoussignal="false" getvalueinterval="0.25" />
     </CustomInterface>
   </Item>
 </Items>

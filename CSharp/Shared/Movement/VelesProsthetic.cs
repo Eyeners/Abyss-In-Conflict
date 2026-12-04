@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Emit;
 using Barotrauma;
 using Barotrauma.Items.Components;
 using HarmonyLib;
@@ -8,6 +10,30 @@ namespace AIC.Components
 {
     public sealed class VelesProsthetic : ItemComponent
     {
+        internal static readonly Identifier Stabilizer = "aic_veles_ballistic_arm".ToIdentifier();
+        internal static readonly Identifier Stabilization = "aic_veles_ballistic_stabilization".ToIdentifier();
+        private static readonly (InvSlotType Slot, LimbType Hand)[] ArmSlots =
+        {
+            (InvSlotType.LeftHandProsthetic, LimbType.LeftHand),
+            (InvSlotType.RightHandProsthetic, LimbType.RightHand)
+        };
+        internal static bool HasWorkingStabilizer(Character character, Item requiredArm = null,
+            bool requireTargeting = false, Item heldWeapon = null)
+        {
+            foreach (var side in ArmSlots)
+            {
+                var handSlot = side.Hand == LimbType.LeftHand ? InvSlotType.LeftHand : InvSlotType.RightHand;
+                if (heldWeapon != null && character.Inventory?.GetItemInLimbSlot(handSlot) != heldWeapon)
+                    continue;
+                var arm = character.Inventory?.GetItemInLimbSlot(side.Slot);
+                if (arm != null && (requiredArm == null || arm == requiredArm) && !arm.Removed
+                    && arm.Condition > 0 && arm.Prefab.Identifier == Stabilizer
+                    && (!requireTargeting || arm.GetComponent<SmartTargeting>()?.TargetingEnabled == true)
+                    && character.AnimController.GetLimb(side.Hand) is { Disabled: false, IsSevered: false })
+                    return true;
+            }
+            return false;
+        }
         public VelesProsthetic(Item item, ContentXElement element) : base(item, element) { IsActive = true; }
         internal static bool Covers(Character c, Limb limb)
         {
@@ -32,6 +58,12 @@ namespace AIC.Components
             if (GameMain.NetworkMember?.IsClient == true || (timer -= deltaTime) > 0) return;
             timer = 0.25f;
             if (Item.ParentInventory?.Owner is not Character c) return;
+            if (Item.Prefab.Identifier == Stabilizer && Item.Condition > 0
+                && AfflictionPrefab.Prefabs.TryGet(Stabilization, out var stabilization))
+            {
+                if (HasWorkingStabilizer(c, Item))
+                    c.CharacterHealth.ApplyAffliction(null, stabilization.Instantiate(1f), allowStacking: false);
+            }
             foreach (var a in c.CharacterHealth.GetAllAfflictions().ToArray())
                 if (Biological(a) && Covers(c, c.CharacterHealth.GetAfflictionLimb(a)))
                     a.Strength = 0;
@@ -55,6 +87,36 @@ namespace AIC.Components
                 postfix: new HarmonyMethod(typeof(VelesProstheticEffects), nameof(Functional)));
             harmony.Patch(AccessTools.Method(typeof(Character), "Update", new[] { typeof(float), typeof(Camera) }),
                 prefix: new HarmonyMethod(typeof(VelesProstheticEffects), nameof(ReleaseHands)));
+            harmony.Patch(AccessTools.Method(typeof(AnimController), "GetAimWobble"),
+                transpiler: new HarmonyMethod(typeof(VelesProstheticEffects), nameof(PatchAimWobble)));
+        }
+        private static IEnumerable<CodeInstruction> PatchAimWobble(IEnumerable<CodeInstruction> instructions)
+        {
+            var damage = AccessTools.Method(typeof(CharacterHealth), nameof(CharacterHealth.GetLimbDamage));
+            var stableDamage = AccessTools.Method(typeof(VelesProstheticEffects), nameof(AimInjury));
+            foreach (var instruction in instructions)
+            {
+                if (instruction.Calls(damage))
+                {
+                    var loadHeldItem = new CodeInstruction(OpCodes.Ldarg_3);
+                    loadHeldItem.labels.AddRange(instruction.labels);
+                    loadHeldItem.blocks.AddRange(instruction.blocks);
+                    instruction.labels.Clear();
+                    instruction.blocks.Clear();
+                    yield return loadHeldItem;
+                    instruction.opcode = OpCodes.Call;
+                    instruction.operand = stableDamage;
+                }
+                yield return instruction;
+            }
+        }
+
+        private static float AimInjury(CharacterHealth health, Limb hand, Identifier afflictionType, Item heldItem)
+        {
+            if (heldItem?.GetComponent<RangedWeapon>() != null
+                && VelesProsthetic.HasWorkingStabilizer(health.Character, heldWeapon: heldItem))
+                return 0f;
+            return health.GetLimbDamage(hand, afflictionType);
         }
         private static bool Apply(CharacterHealth __instance, Limb targetLimb, Affliction affliction)
         {

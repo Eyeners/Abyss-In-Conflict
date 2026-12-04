@@ -494,7 +494,7 @@
       depth="0.55"
       origin="0.5,0.5" />
 
-    <Body width="176" height="60" density="30" />
+    <Body width="500" height="170" density="30" />
     <Holdable canbecombined="true" slots="Any,RightHand,LeftHand" handle1="0,0" msg="ItemMsgPickUpSelect" attachable="true" reattachable="false" />
     <StatusEffect type="OnBroken" target="This">
       <Remove />

@@ -28,6 +28,7 @@ namespace AIC.Components
         private static SpriteBatch batch;
         private static Character owner;
         private static bool showDead;
+        private static double nextPrepare;
         private static readonly BlendState Union = AlphaBlend(BlendFunction.Add, Blend.One, Blend.InverseSourceAlpha);
         private static readonly BlendState Maximum = AlphaBlend(BlendFunction.Max, Blend.One, Blend.One);
         private static readonly BlendState Subtract = AlphaBlend(BlendFunction.ReverseSubtract, Blend.One, Blend.One);
@@ -39,13 +40,14 @@ namespace AIC.Components
         internal static void Clear()
         {
             foreach (var entry in entries.Values) entry.Dispose();
-            entries.Clear(); ready.Clear(); parts.Clear(); expired.Clear(); owner = null;
+            entries.Clear(); ready.Clear(); parts.Clear(); expired.Clear(); owner = null; nextPrepare = 0;
             mask?.Dispose(); mask = null; batch?.Dispose(); batch = null;
         }
         internal static bool Ready(Character user, bool dead) => owner == user && showDead == dead;
         internal static void Hide() { owner = null; ready.Clear(); }
         internal static void Prepare(GraphicsDevice device, Camera cam, Character user, bool dead, List<Character> candidates)
         {
+            if (owner == user && showDead == dead && Timing.TotalTime < nextPrepare) return;
             Hide();
             if (mask == null || mask.IsDisposed || mask.GraphicsDevice != device)
             {
@@ -112,6 +114,7 @@ namespace AIC.Components
                     if (pair.Key.Removed || Timing.TotalTime - pair.Value.Used > 2) expired.Add(pair.Key);
                 foreach (var target in expired) { entries[target].Dispose(); entries.Remove(target); }
                 owner = user; showDead = dead;
+                nextPrepare = Timing.TotalTime + 0.1;
             }
             finally
             {

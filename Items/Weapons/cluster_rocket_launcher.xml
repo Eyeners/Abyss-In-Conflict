@@ -7,7 +7,7 @@
 
     <InventoryIcon texture="%ModDir%/卫戍者/贴图/GDF法槌转轮榴弹发射器.png" sourcerect="0,0,1509,502" origin="0.5,0.5" />
     <Sprite texture="%ModDir%/卫戍者/贴图/GDF法槌转轮榴弹发射器.png" sourcerect="0,0,1509,502" depth="0.55" origin="0.5,0.5" />
-    <Body width="144.2" height="47.6" density="40" />
+    <Body width="1509" height="502" density="40" />
     <Holdable slots="RightHand+LeftHand" controlpose="true" holdpos="5,-84" aimpos="5,-84" handle1="-644,-34" handle2="390,176" holdangle="-10" msg="ItemMsgPickUpSelect">
       <StatusEffect type="OnActive" target="Character" speedmultiplier="0.55" setvalue="true" />
       <StatusEffect type="OnSecondaryUse" target="Character" speedmultiplier="0.4" setvalue="true" />

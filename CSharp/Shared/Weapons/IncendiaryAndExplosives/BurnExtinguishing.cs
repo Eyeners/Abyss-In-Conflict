@@ -72,12 +72,16 @@ namespace AIC.Components
             Vector2 offset = sub?.Position ?? Vector2.Zero;
             Vector2 start = ConvertUnits.ToDisplayUnits(rayStart) + offset;
             Vector2 end = ConvertUnits.ToDisplayUnits(Vector2.Lerp(rayStart, rayEnd, MathHelper.Clamp(endFraction, 0, 1))) + offset;
-            // Condition changes can remove items through status effects. Snapshot only the
-            // registered burns so removal callbacks cannot invalidate this enumeration.
-            var snapshot = ScratchLists<Item>.Rent();
+            // Use the same spatial broad phase as incendiary explosions. The returned
+            // list is independent of the registry, so removal callbacks are safe.
+            // The broad phase covers the complete spray segment. The exact closest
+            // point and wall checks below still decide whether a burn is hit.
+            Vector2 segment = end - start;
+            Vector2 queryCenter = (start + end) * 0.5f;
+            float queryRange = segment.Length() * 0.5f + SprayRadius;
+            var snapshot = BurnItemSpatialIndex.BurnCandidates(queryCenter, sub, queryRange);
             try
             {
-                snapshot.AddRange(burns);
                 foreach (var burn in snapshot)
                 {
                     if (burn.Removed || burn.Condition <= 0 || burn.ParentInventory != null
@@ -105,7 +109,7 @@ namespace AIC.Components
                     if (burn.Condition <= 0) Entity.Spawner.AddItemToRemoveQueue(burn);
                 }
             }
-            finally { ScratchLists<Item>.Return(snapshot); }
+            finally { BurnItemSpatialIndex.ReturnCandidates(snapshot); }
         }
 
         private static bool TryGetSprayPoint(Vector2 start, Vector2 end, Vector2 target, out Vector2 closest)
