@@ -31,7 +31,7 @@
       breakfrommiddle="false">
       <Sprite name="tongue" texture="Content/Characters/Latcher/Latcher.png" sourcerect="16,0,480,256" depth="0.57" origin="0.5,0.5" />
       <StatusEffect type="OnUse" target="This" snapped="true" delay="2" />
-      <StatusEffect type="Always" target="This" delay="1" checkconditionalalways="true">
+      <StatusEffect type="Always" target="This" delay="1" stackable="false" checkconditionalalways="true">
         <Conditional snapped="true" />
         <Remove />
       </StatusEffect>

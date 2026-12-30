@@ -103,4 +103,14 @@
       <input name="set_state" displayname="connection.setstate" />
     </ConnectionPanel>
   </Item>
+  <Item name="GDF 消洗气闸控制器" identifier="aic_gdf_decon_controller" category="Electrical" scale="0.5">
+    <Sprite texture="Content/Items/Electricity/signalcomp.png" sourcerect="192,258,64,64" origin="0.5,0.5" depth="0.9" />
+    <Airlock sprayduration="3" groupwait="2.5" doortraveltime="0.6" />
+    <ConnectionPanel selectkey="Action" canbeselected="true" msg="ItemMsgRewireScrewdriver">
+      <GuiFrame relativesize="0.2,0.32" minsize="400,350" anchor="Center" style="ConnectionPanel" />
+      <RequiredItem identifier="screwdriver" type="Equipped" />
+      <input name="right_feedback" /><input name="left_feedback" /><input name="request_exit" />
+      <output name="right_state" /><output name="left_state" /><output name="spray_state" />
+    </ConnectionPanel>
+  </Item>
 </Items>

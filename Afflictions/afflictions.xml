@@ -515,4 +515,12 @@
       </StatusEffect>
     </Effect>
   </Affliction>
+  <Affliction name="肢体冻结" identifier="aic_limb_freeze" type="none" limbspecific="true" maxstrength="100" activationthreshold="0.1" showiconthreshold="0.1" showinhealthscannerthreshold="0.1" treatmentthreshold="1000" affectmachines="true" damageparticles="false">
+    <Effect minstrength="0" maxstrength="25" strengthchange="-1.5" minspeedmultiplier="1.0" maxspeedmultiplier="1.0" />
+    <Effect minstrength="25" maxstrength="75" strengthchange="-1.5" minfractureprobability="0.15" maxfractureprobability="0.95" fracturethresholdstart="1.0" fracturethresholdfull="0.25" minspeedmultiplier="1.0" maxspeedmultiplier="0.55" maxaimwobbledegrees="8" minmeleespeed="0.55" maxheadaimwobbledegrees="6" minheadsightmultiplier="0.60" progressionslowdown="1.0" />
+    <Effect minstrength="75" maxstrength="100" strengthchange="-1.5" minspeedmultiplier="0.55" maxspeedmultiplier="0.55" jointlockthreshold="75" falldamagemultiplier="1.75" fallfractureprobabilityscale="0.5" />
+  </Affliction>
+  <Affliction name="焚毁进度" identifier="aic_incineration" type="none" limbspecific="true" maxstrength="100" activationthreshold="0.1" showiconthreshold="0.1" showinhealthscannerthreshold="0.1" treatmentthreshold="1000" affectmachines="true" damageparticles="false">
+    <Effect minstrength="0" maxstrength="100" strengthchange="-0.35" severthreshold="99" />
+  </Affliction>
 </Afflictions>

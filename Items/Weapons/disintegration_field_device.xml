@@ -5,17 +5,18 @@
     <Sprite texture="%ModDir%/Items/崩解发生装置（暗）.png" sourcerect="0,0,290,320" depth="0.55" origin="0.5,0.5" />
     <BrokenSprite texture="%ModDir%/Items/崩解发生装置（亮）.png" sourcerect="0,0,290,320" depth="0.55" origin="0.5,0.5" maxcondition="99" />
     <Body width="40" height="44" density="10" />
-    <ItemComponent characterusable="false">
+    <ItemComponent characterusable="false" updatewhenbroken="true">
+      <IsActiveConditional condition="lt 30" />
       <StatusEffect type="OnUse" target="This" stackable="false" setvalue="true" condition="15" />
-      <StatusEffect type="Always" target="This,NearbyCharacters" delay="0.5" duration="0.5" stackable="false" range="600" checkconditionalalways="true">
+      <StatusEffect type="OnActive" target="This,NearbyCharacters" delay="0.5" duration="0.5" stackable="false" range="600" checkconditionalalways="true" allowwhenbroken="true">
         <Conditional condition="lt 30" />
         <Affliction identifier="aic_higgs_field_decoupling" amount="2" />
       </StatusEffect>
-      <StatusEffect type="Always" target="This" delay="30" checkconditionalalways="true">
+      <StatusEffect type="Always" target="This" delay="30" stackable="false" checkconditionalalways="true">
         <Conditional condition="lt 30" />
         <ParticleEmitter particle="spark" anglemin="0" anglemax="360" particleamount="8" velocitymin="100" velocitymax="500" scalemin="0.75" scalemax="1" />
       </StatusEffect>
-      <StatusEffect type="Always" target="This" delay="30.5" checkconditionalalways="true">
+      <StatusEffect type="Always" target="This" delay="30.5" stackable="false" checkconditionalalways="true">
         <Conditional condition="lt 30" />
         <ParticleEmitter particle="spark" anglemin="0" anglemax="360" particleamount="12" velocitymin="100" velocitymax="500" scalemin="0.75" scalemax="1" />
         <Remove />
@@ -39,11 +40,11 @@
       <StatusEffect type="OnUse" target="This" stackable="false" setvalue="true" condition="15">
         <LuaHook name="aic_rectangular_gravity_field_activate" />
       </StatusEffect>
-      <StatusEffect type="Always" target="This" delay="30" checkconditionalalways="true">
+      <StatusEffect type="Always" target="This" delay="30" stackable="false" checkconditionalalways="true">
         <Conditional condition="lt 30" />
         <ParticleEmitter particle="spark" anglemin="0" anglemax="360" particleamount="8" velocitymin="100" velocitymax="500" scalemin="0.75" scalemax="1" />
       </StatusEffect>
-      <StatusEffect type="Always" target="This" delay="30.5" checkconditionalalways="true">
+      <StatusEffect type="Always" target="This" delay="30.5" stackable="false" checkconditionalalways="true">
         <Conditional condition="lt 30" />
         <ParticleEmitter particle="spark" anglemin="0" anglemax="360" particleamount="12" velocitymin="100" velocitymax="500" scalemin="0.75" scalemax="1" />
         <Remove />
@@ -93,11 +94,11 @@
       <StatusEffect type="OnUse" target="This" stackable="false" setvalue="true" condition="15">
         <LuaHook name="aic_rectangular_gravity_field_activate" />
       </StatusEffect>
-      <StatusEffect type="Always" target="This" delay="30" checkconditionalalways="true">
+      <StatusEffect type="Always" target="This" delay="30" stackable="false" checkconditionalalways="true">
         <Conditional condition="lt 30" />
         <ParticleEmitter particle="spark" anglemin="0" anglemax="360" particleamount="8" velocitymin="100" velocitymax="500" scalemin="0.75" scalemax="1" />
       </StatusEffect>
-      <StatusEffect type="Always" target="This" delay="30.5" checkconditionalalways="true">
+      <StatusEffect type="Always" target="This" delay="30.5" stackable="false" checkconditionalalways="true">
         <Conditional condition="lt 30" />
         <ParticleEmitter particle="spark" anglemin="0" anglemax="360" particleamount="12" velocitymin="100" velocitymax="500" scalemin="0.75" scalemax="1" />
         <Remove />

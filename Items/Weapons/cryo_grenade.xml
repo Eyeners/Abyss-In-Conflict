@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item name="冷冻手榴弹" identifier="aic_cryo_grenade" category="Weapon" subcategory="Abyss In Conflict" health="100" maxstacksize="16" maxstacksizecharacterinventory="8" cargocontaineridentifier="explosivecrate" tags="smallitem,weapon,demolitionsexpert,handgrenade,grenade,aic_item,aic_suspicious_when_armed" scale="0.42" impactsoundtag="impact_metal_light" description="拔销约2秒后释放五团过冷蒸汽。每团蒸汽持续约4秒，每0.5秒对范围内所有角色的各部位施加40点肢体冻结。多团蒸汽的效果可以叠加。">
+    <InventoryIcon texture="%ModDir%/Items/Equipment/cryo_grenade_icon.png" sourcerect="0,0,96,184" origin="0.5,0.5" />
+    <Sprite texture="%ModDir%/Items/Equipment/cryo_grenade.png" sourcerect="0,0,32,64" depth="0.55" origin="0.5,0.5" />
+    <Body width="16" height="33.333333" density="30" friction="0.7" angulardamping="20" />
+    <Throwable characterusable="false" slots="Any,RightHand,LeftHand" throwforce="4" aimpos="35,-10" msg="ItemMsgPickUpSelect">
+      <StatusEffect type="OnBroken" target="This">
+        <Sound file="Content/Items/Weapons/ExplosionSmall1.ogg" range="2400" volume="0.65" selectionmode="All" />
+        <Sound file="Content/Sounds/Damage/IceCreak1.ogg" range="1800" volume="0.75" selectionmode="All" />
+        <ParticleEmitter particle="aic_cryo_vapor" particleamount="5" anglemin="0" anglemax="360" velocitymin="70" velocitymax="175" scalemin="1.1" scalemax="1.5" />
+        <ParticleEmitter particle="aic_cryo_flecks" particleamount="28" anglemin="0" anglemax="360" velocitymin="85" velocitymax="285" scalemin="1" scalemax="1.7" />
+        <SpawnItem identifier="aic_cryo_vapor_emitter" count="5" aimspread="360" impulse="30" rotationtype="Collider" rotation="0" />
+        <Remove />
+      </StatusEffect>
+      <StatusEffect type="OnUse" target="This" condition="0" setvalue="true" comparison="OR">
+        <Conditional hastag="detonator" targetcontainer="true" />
+        <Conditional hastag="railgunammo" targetcontainer="true" />
+        <Conditional hastag="depthchargeammo" targetcontainer="true" />
+      </StatusEffect>
+      <StatusEffect type="OnSecondaryUse" target="This" disabledeltatime="true">
+        <Conditional isactive="false" targetitemcomponent="ItemComponent" />
+        <Use />
+      </StatusEffect>
+    </Throwable>
+    <ItemComponent isactive="false" characterusable="true">
+      <StatusEffect type="OnUse" target="This" isactive="true" dontcleanup="true" comparison="AND" condition="-1">
+        <Conditional hastag="neq detonator" targetcontainer="true" />
+        <Conditional hastag="neq railgunammo" targetcontainer="true" />
+        <Conditional hastag="neq depthchargeammo" targetcontainer="true" />
+        <Conditional isactive="false" targetitemcomponent="ItemComponent" />
+        <ParticleEmitter particle="grenadepin" emitinterval="10" particleamount="1" anglemin="70" anglemax="100" velocitymin="100" velocitymax="200" copyentityangle="true" scalemin="0.25" scalemax="0.25" />
+        <ParticleEmitter particle="grenadelever" emitinterval="10" particleamount="1" anglemin="120" anglemax="210" velocitymin="100" velocitymax="200" copyentityangle="true" scalemin="0.25" scalemax="0.25" />
+        <Sound file="Content/Items/Weapons/pinpull.ogg" type="OnUse" range="720" />
+      </StatusEffect>
+      <StatusEffect type="OnActive" target="This" condition="-50" />
+    </ItemComponent>
+  </Item>
+
+  <Item name="过冷蒸汽" identifier="aic_cryo_vapor_emitter" category="Misc" scale="1" health="4.1" fireproof="true" showhealthbar="false" shownameinhealthbar="false" tags="gas,aic_cloud_shot_passthrough,aic_suspicious" sonarsize="0" hideinmenus="true" isdangerous="true" noninteractable="true" damagedbyexplosions="false" damagedbyprojectiles="false" damagedbymeleeweapons="false" damagedbyrepairtools="false">
+    <Sprite texture="Content/Items/Weapons/weapons_new.png" sourcerect="0,0,2,2" color="0,0,0,0" depth="0.1" origin="0.5,0.5" />
+    <Body radius="50" density="15" gravityscale="0" lineardamping="1.5" />
+    <CryogenicVapor radius="200" interval="0.5" strength="40" />
+    <ItemComponent>
+      <StatusEffect type="Always" target="This" condition="-1" />
+      <StatusEffect type="Always" target="This">
+        <Conditional condition="gt 0.9" />
+        <ParticleEmitter particle="aic_cryo_vapor" particlespersecond="3" anglemin="0" anglemax="360" velocitymin="5" velocitymax="28" scalemin="1.45" scalemax="1.7" />
+      </StatusEffect>
+      <StatusEffect type="Always" target="This">
+        <ParticleEmitter particle="aic_cryo_flecks" particlespersecond="10" anglemin="0" anglemax="360" velocitymin="12" velocitymax="55" distancemin="15" distancemax="155" />
+      </StatusEffect>
+      <StatusEffect type="OnBroken" target="This"><Remove /></StatusEffect>
+    </ItemComponent>
+  </Item>
+</Items>

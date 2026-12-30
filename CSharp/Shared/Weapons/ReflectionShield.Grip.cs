@@ -12,6 +12,9 @@ namespace AIC.Components
     internal sealed partial class ReflectionShield
     {
         private static bool changingGrip;
+        private static Category cachedCharacterCategories;
+        private static int cachedCharacterCount = -1;
+        private static double nextCharacterCategoryRefresh;
         private static readonly InvSlotType BothHands = InvSlotType.LeftHand | InvSlotType.RightHand;
         internal bool SingleHand => Holder is Character c
             && (c.Inventory.IsInLimbSlot(Item, InvSlotType.LeftHand) != c.Inventory.IsInLimbSlot(Item, InvSlotType.RightHand));
@@ -23,6 +26,36 @@ namespace AIC.Components
             || c == Character.Controlled
 #endif
             ;
+
+        private static Category CharacterCollisionCategories()
+        {
+            int characterCount = Character.CharacterList.Count;
+            double now = Timing.TotalTime;
+            if (characterCount != cachedCharacterCount || now >= nextCharacterCategoryRefresh)
+            {
+                Category categories = (Category)0;
+                foreach (Character other in Character.CharacterList)
+                {
+                    var collider = other?.AnimController?.Collider;
+                    if (collider != null) categories |= collider.FarseerBody.CollisionCategories;
+                    var limbs = other?.AnimController?.Limbs;
+                    if (limbs != null)
+                        foreach (Limb limb in limbs)
+                            if (limb?.body != null) categories |= limb.body.FarseerBody.CollisionCategories;
+                }
+                cachedCharacterCategories = categories;
+                cachedCharacterCount = characterCount;
+                nextCharacterCategoryRefresh = now + 0.25;
+            }
+            return cachedCharacterCategories;
+        }
+
+        internal static void ResetCharacterCollisionCategories()
+        {
+            cachedCharacterCategories = (Category)0;
+            cachedCharacterCount = -1;
+            nextCharacterCategoryRefresh = 0;
+        }
 
         internal bool SetGrip(Character c, InvSlotType slots)
         {
@@ -128,16 +161,7 @@ namespace AIC.Components
             {
                 // 只排除所有角色（含肢体）的碰撞类别，保留盾体与地形/物品的碰撞，
                 // 这样不会把盾卡在自己身上，也不会整块退出物理。
-                Category characterCategories = (Category)0;
-                foreach (Character other in Character.CharacterList)
-                {
-                    var collider = other?.AnimController?.Collider;
-                    if (collider != null) characterCategories |= collider.FarseerBody.CollisionCategories;
-                    var limbs = other?.AnimController?.Limbs;
-                    if (limbs != null)
-                        foreach (Limb limb in limbs)
-                            if (limb?.body != null) characterCategories |= limb.body.FarseerBody.CollisionCategories;
-                }
+                Category characterCategories = CharacterCollisionCategories();
                 Item.body.FarseerBody.CollidesWith &= ~characterCategories;
             }
             if (c != null && PushEnemyLimbs)

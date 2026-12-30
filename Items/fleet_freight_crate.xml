@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item name="" identifier="aicfreightcrate" category="Equipment" tags="crate,allowcleanup" scale="0.38" maxstacksize="1" hideinmenus="true" description="">
+    <Sprite texture="Content/Items/Containers/containers.png" sourcerect="407,376,152,89" depth="0.55" origin="0.5,0.5" />
+    <Body width="150" height="75" density="20" />
+    <PreferredContainer primary="crateshelf" secondary="cargocontainer" />
+    <Holdable slots="RightHand+LeftHand" holdpos="0,-65" handle1="-26,14" handle2="26,14" aimable="false" msg="ItemMsgPickUpSelect" />
+    <AICFreightManifest characterusable="true" drawhudwhenequipped="true">
+      <GuiFrame relativesize="0.13,0.15" minsize="150,126" maxsize="260,180" anchor="CenterRight" pivot="CenterRight" relativeoffset="-0.02,0.22" draggable="false" style="ItemUI" />
+    </AICFreightManifest>
+  </Item>
+</Items>

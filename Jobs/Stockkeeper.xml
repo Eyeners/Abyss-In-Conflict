@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Jobs>
+  <Job identifier="aicstockkeeper" hiddenjob="true" onlyjobspecificdialog="false" minnumber="0" maxnumber="0"
+       initialcount="0" idlebehavior="StayInHull" uicolor="220,181,108">
+    <JobIcon>
+      <Sprite texture="Content/UI/CampaignUIAtlas2.png" sourcerect="256,256,128,128" origin="0.5,0.5" />
+    </JobIcon>
+    <JobIconSmall>
+      <Sprite texture="Content/UI/CampaignUIAtlas2.png" sourcerect="256,256,128,128" origin="0.5,0.5" />
+    </JobIconSmall>
+    <AutonomousObjectives>
+      <Order identifier="extinguishfires" prioritymodifier="0.99" />
+      <Order identifier="rescue" prioritymodifier="0.66" />
+      <Order identifier="fightintruders" prioritymodifier="0.33" />
+    </AutonomousObjectives>
+  </Job>
+</Jobs>

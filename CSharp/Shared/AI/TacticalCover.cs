@@ -17,6 +17,9 @@ namespace AIC.Components
     public sealed class TacticalCover : ItemComponent
     {
         internal static readonly HashSet<TacticalCover> Live = new();
+        private static readonly Dictionary<Submarine, HashSet<TacticalCover>> bySubmarine = new();
+        private static readonly HashSet<TacticalCover> external = new();
+        private static readonly TacticalCover[] empty = Array.Empty<TacticalCover>();
         [Serialize(1000f, IsPropertySaveable.No)] public float SearchRange { get; set; }
         [Serialize(8f, IsPropertySaveable.No)] public float RetryDelay { get; set; }
         [Serialize(8f, IsPropertySaveable.No)] public float MoveTimeout { get; set; }
@@ -26,14 +29,19 @@ namespace AIC.Components
         [Serialize(0.5f, IsPropertySaveable.No)] public float SuppressionMultiplier { get; set; }
         internal static float SuppressionScale(Character actor)
         {
+            if (actor == null) return 1;
             float multiplier = 1;
-            foreach (var cover in Live)
-                if (cover.Item.Submarine == actor.Submarine && cover.Contains(actor.WorldPosition)
+            foreach (var cover in ForSubmarine(actor?.Submarine))
+                if (cover.Contains(actor.WorldPosition)
                     && float.IsFinite(cover.SuppressionMultiplier))
                     multiplier = Math.Min(multiplier, Math.Clamp(cover.SuppressionMultiplier, 0, 1));
             return multiplier;
         }
+        internal static IEnumerable<TacticalCover> ForSubmarine(Submarine submarine)
+            => submarine != null && bySubmarine.TryGetValue(submarine, out var covers) ? covers : submarine == null ? external : empty;
         internal readonly Character[] Occupants = new Character[2];
+        private PhysicsBody configuredBody;
+        private Submarine indexedSubmarine;
         internal static bool CanOccupy(Character actor) => actor != null && !actor.Removed && !actor.IsDead
             && !actor.IsIncapacitated && actor.CharacterHealth?.Vitality > 0;
         internal bool HasSpace => Array.IndexOf(Occupants, null) >= 0;
@@ -64,11 +72,36 @@ namespace AIC.Components
         private void Configure()
         {
             PruneOccupants();
+            UpdateIndex();
             if (Item.body == null) return;
-            Item.BodyType = BodyType.Static;
-            Item.body.CollisionCategories = Physics.CollisionItemBlocking;
-            Item.body.CollidesWith = Physics.CollisionProjectile;
-            Item.body.Enabled = Item.Condition > 0 && Item.ParentInventory == null;
+            bool enabled = Item.Condition > 0 && Item.ParentInventory == null;
+            if (configuredBody != Item.body)
+            {
+                configuredBody = Item.body;
+                Item.BodyType = BodyType.Static;
+                Item.body.CollisionCategories = Physics.CollisionItemBlocking;
+                Item.body.CollidesWith = Physics.CollisionProjectile;
+            }
+            if (Item.body.Enabled != enabled) Item.body.Enabled = enabled;
+        }
+        private void UpdateIndex()
+        {
+            var submarine = Item.Submarine;
+            if (indexedSubmarine == submarine && (submarine != null || external.Contains(this))) return;
+            if (indexedSubmarine != null && bySubmarine.TryGetValue(indexedSubmarine, out var previous))
+            {
+                previous.Remove(this);
+                if (previous.Count == 0) bySubmarine.Remove(indexedSubmarine);
+            }
+            else external.Remove(this);
+            indexedSubmarine = submarine;
+            if (submarine == null) external.Add(this);
+            else
+            {
+                if (!bySubmarine.TryGetValue(submarine, out var current))
+                    bySubmarine.Add(submarine, current = new HashSet<TacticalCover>());
+                current.Add(this);
+            }
         }
         public override void Update(float deltaTime, Camera cam) => Configure();
         public override void UpdateBroken(float deltaTime, Camera cam) => Configure();
@@ -87,7 +120,16 @@ namespace AIC.Components
             return head == null || Contains(head.WorldPosition, 4);
         }
         protected override void RemoveComponentSpecific()
-        { Live.Remove(this); Array.Clear(Occupants, 0, Occupants.Length); base.RemoveComponentSpecific(); }
+        {
+            Live.Remove(this);
+            if (indexedSubmarine != null && bySubmarine.TryGetValue(indexedSubmarine, out var covers))
+            {
+                covers.Remove(this);
+                if (covers.Count == 0) bySubmarine.Remove(indexedSubmarine);
+            }
+            else external.Remove(this);
+            Array.Clear(Occupants, 0, Occupants.Length); base.RemoveComponentSpecific();
+        }
     }
 
     // Query the physics broadphase, never CharacterList per projectile or ray segment.
@@ -160,7 +202,7 @@ namespace AIC.Components
         internal static IConcealmentSource Source(Character c)
             => c != null && hidden.TryGetValue(c, out var source) && Safe(c) && source.Cover?.Hides(c) == true ? source : null;
         internal static TacticalCover Containing(Character actor)
-            => TacticalCover.Live.FirstOrDefault(c => c.Item.Submarine == actor.Submarine && c.Hides(actor));
+            => TacticalCover.ForSubmarine(actor?.Submarine).FirstOrDefault(c => c.Hides(actor));
         private static bool Opaque(Fixture fixture)
             => (fixture?.Body.UserData as Item)?.GetComponent<TacticalCover>() == null;
         private static void Visibility(ref Predicate<Fixture> blocksVisibilityPredicate)
@@ -188,7 +230,7 @@ namespace AIC.Components
             launches.Remove(__instance);
             var point = ConvertUnits.ToDisplayUnits(simPosition) + (__instance.Item.Submarine?.Position ?? Vector2.Zero);
             Launch launch = null;
-            foreach (var cover in TacticalCover.Live)
+            foreach (var cover in TacticalCover.ForSubmarine(__instance.Item.Submarine))
                 if (cover.Item.Submarine == __instance.Item.Submarine && cover.Contains(point))
                     (launch ??= new Launch()).Inside.Add(cover);
             if (launch != null) launches.Add(__instance, launch);

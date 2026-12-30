@@ -256,7 +256,10 @@ local function IsHeldBy(character, item)
     if character == nil or character.Removed or character.Inventory == nil then return false end
     local rightHand = character.Inventory.GetItemInLimbSlot(InvSlotType.RightHand)
     local leftHand = character.Inventory.GetItemInLimbSlot(InvSlotType.LeftHand)
-    return rightHand == item or leftHand == item
+    local anim = character.AnimController
+    return anim ~= nil and (rightHand == item or leftHand == item)
+        and (rightHand ~= item or anim.HasFunctionalLimb(LimbType.RightHand, true))
+        and (leftHand ~= item or anim.HasFunctionalLimb(LimbType.LeftHand, true))
 end
 
 local function ResetCharge(weapon, state)

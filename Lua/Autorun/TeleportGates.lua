@@ -39,6 +39,7 @@ end
 Hook.Add("signalReceived.aic_teleport_gate_a", "AIC.TeleportGateA", HandleTeleportSignal)
 Hook.Add("signalReceived.aic_teleport_gate_b", "AIC.TeleportGateB", HandleTeleportSignal)
 Hook.Add("signalReceived.aic_bidirectional_teleport_gate", "AIC.BidirectionalTeleportGate", HandleTeleportSignal)
+Hook.Add("signalReceived.aic_oneway_teleport_exit", "AIC.OneWayTeleportExit", HandleTeleportSignal)
 
 Hook.Add("roundEnd", "AIC.TeleportGates.ClearCooldowns", function()
     lastTeleportTime = {}

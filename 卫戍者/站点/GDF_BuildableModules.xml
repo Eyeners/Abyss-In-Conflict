@@ -9,4 +9,14 @@
     <ResourceCost item="constructionmaterials" amount="1" />
     <RequiredResearch identifier="outpostessentials" />
   </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="aic_gdf_fleetcommand" name="submarine.name.aic_gdf_fleetcommand" category="aicfleetcommand" MaxCountPerCategory="1" modulefile="%ModDir%/卫戍者/站点/gdf舰队指挥室.sub" price="1500" TimeStepsToBuild="2">
+    <ResourceCost item="constructionmaterials" amount="2" />
+    <ResourceCost item="fpgacircuit" amount="1" />
+    <RequiredResearch identifier="outpostessentials" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="aic_gdf_marinemanagement" name="submarine.name.aic_gdf_marinemanagement" category="aicmarinemanagement" MaxCountPerCategory="1" modulefile="%ModDir%/卫戍者/站点/gdf陆战队管理模块.sub" price="1500" TimeStepsToBuild="2">
+    <ResourceCost item="constructionmaterials" amount="2" />
+    <ResourceCost item="fpgacircuit" amount="1" />
+    <RequiredResearch identifier="outpostessentials" />
+  </PurchasableOutpostModule>
 </PurchasableOutpostModules>

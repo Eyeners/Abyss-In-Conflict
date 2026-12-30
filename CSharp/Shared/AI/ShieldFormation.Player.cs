@@ -41,6 +41,7 @@ namespace AIC.Components
         private static readonly Dictionary<Character, PlayerEscort> playerEscorts = new();
         private static readonly Dictionary<ReflectionShield, List<PlayerEscort>> playerSquads = new();
         private static readonly Dictionary<ReflectionShield, int> playerLayouts = new();
+        private static readonly List<PlayerEscort> playerEscortSnapshot = new();
         private static double nextPlayerRecruit;
         private static bool PlayerLeaderValid(Character c) => c != null && !c.Removed && !c.IsDead && !c.IsIncapacitated
             && !c.IsAIControlled && c.AnimController is HumanoidAnimController && c.CurrentHull != null
@@ -102,7 +103,9 @@ namespace AIC.Components
         {
             if (Timing.TotalTime < nextPlayerRecruit) return;
             nextPlayerRecruit = Timing.TotalTime + .25;
-            foreach (var e in playerEscorts.Values.ToArray())
+            playerEscortSnapshot.Clear();
+            playerEscortSnapshot.AddRange(playerEscorts.Values);
+            foreach (var e in playerEscortSnapshot)
             {
                 if (!PlayerEscortValid(e) || Vector2.DistanceSquared(e.Actor.WorldPosition, e.Leader.WorldPosition) > 1500 * 1500)
                 { ReleasePlayerEscort(e.Actor); continue; }
@@ -120,14 +123,20 @@ namespace AIC.Components
                 if (!PlayerLeaderValid(leader)) continue;
                 if (!playerSquads.TryGetValue(shield, out var squad))
                     playerSquads[shield] = squad = new List<PlayerEscort>(4);
-                var candidates = Character.CharacterList.Where(c => Usable(c) && c.TeamID == leader.TeamID
-                    && Available(c)
-                    && c.AIController is HumanAIController ai && (EscortOrders(ai.ObjectiveManager.CurrentOrders, leader)
-                        || HasSpray(c) && EscortOrders(ai.ObjectiveManager.CurrentOrders, leader, medical: true))
-                    && Vector2.DistanceSquared(c.WorldPosition, leader.WorldPosition) < 1500 * 1500)
-                    .OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, leader.WorldPosition)).ThenBy(c => c.ID).Take(4).ToArray();
-                foreach (var c in candidates)
+                recruitmentCandidates.Clear();
+                foreach (var c in Character.CharacterList)
                 {
+                    if (!Usable(c) || c.TeamID != leader.TeamID || !Available(c)
+                        || c.AIController is not HumanAIController ai
+                        || !(EscortOrders(ai.ObjectiveManager.CurrentOrders, leader)
+                            || HasSpray(c) && EscortOrders(ai.ObjectiveManager.CurrentOrders, leader, medical: true))) continue;
+                    float distanceSquared = Vector2.DistanceSquared(c.WorldPosition, leader.WorldPosition);
+                    if (distanceSquared >= 1500 * 1500) continue;
+                    KeepNearestRecruitmentCandidate(c, distanceSquared, c.ID, 4);
+                }
+                foreach (var candidate in recruitmentCandidates)
+                {
+                    var c = candidate.Character;
                     if (playerEscorts.ContainsKey(c)) continue;
                     if (squad.Count >= 4) break;
                     if (members.TryGetValue(c, out var old))

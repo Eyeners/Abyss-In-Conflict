@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RandomEvents>
+  <EventPrefabs>
+    <ScriptedEvent identifier="aicjanitorconversation">
+      <WaitAction time="1" />
+      <Label name="beginning" />
+      <ClearTagAction tag="triggerer_player" />
+      <ConversationAction speakertag="aicoutpostjanitor" waitforinteraction="true" invokertag="triggerer_player"
+                          text="aic.janitor.greeting" endeventifinterrupted="false">
+        <Option text="aic.janitor.collect" endconversation="true" />
+        <Option text="mechanicmenu.goodbye" endconversation="true" />
+      </ConversationAction>
+      <GoTo name="beginning" />
+    </ScriptedEvent>
+  </EventPrefabs>
+</RandomEvents>

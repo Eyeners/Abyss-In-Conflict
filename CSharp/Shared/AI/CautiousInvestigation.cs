@@ -202,6 +202,10 @@ namespace AIC.Components
             }
         }
         private static readonly Dictionary<HumanAIController, State> states = new();
+        private static readonly List<Item> suspiciousItems = new();
+        private static readonly List<Character> corpseSnapshot = new();
+        private static readonly List<KeyValuePair<Character, SoundLook>> soundLookSnapshot = new();
+        private static readonly List<KeyValuePair<HumanAIController, State>> stateSnapshot = new();
         private static double nextThink;
         private Harmony harmony;
         private static bool Authority => GameMain.NetworkMember?.IsClient != true;
@@ -287,9 +291,11 @@ namespace AIC.Components
             ObserveProjectiles();
             if (Timing.TotalTime < nextThink) return;
             double now = Timing.TotalTime; nextThink = now + 0.4;
-            foreach (var pair in soundLooks.ToArray())
+            soundLookSnapshot.Clear();
+            foreach (var pair in soundLooks) soundLookSnapshot.Add(pair);
+            foreach (var pair in soundLookSnapshot)
                 if (pair.Key.Removed || pair.Key.IsDead || now >= pair.Value.Until) soundLooks.Remove(pair.Key);
-            var suspicious = new List<Item>();
+            suspiciousItems.Clear();
             foreach (var item in Item.ItemList)
             {
                 if (item.Removed || item.Condition <= 0) continue;
@@ -301,16 +307,18 @@ namespace AIC.Components
                 {
                     if (item.ParentInventory.Owner is not Character holder || !holder.HeldItems.Contains(item)) continue;
                 }
-                suspicious.Add(item);
+                suspiciousItems.Add(item);
             }
-            var corpses = Character.CharacterList.Where(c => !c.Removed && c.IsDead
-                && c.AnimController is HumanoidAnimController).ToArray();
+            corpseSnapshot.Clear();
+            foreach (var character in Character.CharacterList)
+                if (!character.Removed && character.IsDead && character.AnimController is HumanoidAnimController)
+                    corpseSnapshot.Add(character);
             foreach (var actor in Character.CharacterList)
             {
                 if (!Eligible(actor) || actor.AIController is not HumanAIController ai) continue;
                 if (!states.TryGetValue(ai, out var state)) states[ai] = state = new State { AI = ai };
                 if (LastSeenSearch.Alerted(actor) || Fighting(ai)) { Stop(state); continue; }
-                foreach (var corpse in corpses)
+                foreach (var corpse in corpseSnapshot)
                 {
                     if (state.Corpses.TryGetValue(corpse, out _) || (actor.TeamID != corpse.TeamID && !HumanAIController.IsFriendly(actor, corpse))
                         || !Sees(actor, corpse)) continue;
@@ -319,7 +327,7 @@ namespace AIC.Components
                     state.CorpseUntil = Math.Max(state.CorpseUntil, now + 20);
                 }
                 Item focus = null; float nearest = float.MaxValue;
-                foreach (var item in suspicious)
+                foreach (var item in suspiciousItems)
                 {
                     float distance = Vector2.DistanceSquared(actor.WorldPosition, item.WorldPosition);
                     if (distance >= nearest || !Sees(actor, item)) continue;
@@ -346,7 +354,9 @@ namespace AIC.Components
                 }
                 if (now < state.Until) Start(state); else { Stop(state); state.Focus = null; state.WatchPoint = null; }
             }
-            foreach (var pair in states.ToArray())
+            stateSnapshot.Clear();
+            foreach (var pair in states) stateSnapshot.Add(pair);
+            foreach (var pair in stateSnapshot)
                 if (!Eligible(pair.Key.Character)) { Stop(pair.Value); if (pair.Key.Character.Removed || pair.Key.Character.IsDead) states.Remove(pair.Key); }
         }
         private static void Posture(HumanAIController __instance)
@@ -418,6 +428,7 @@ namespace AIC.Components
             states.Clear(); nextThink = 0;
             ClearFlights();
             soundLooks.Clear(); doorContext = null; doorTimes = new();
+            suspiciousItems.Clear(); corpseSnapshot.Clear(); soundLookSnapshot.Clear(); stateSnapshot.Clear();
         }
         public void Dispose() { harmony?.UnpatchSelf(); Clear(); }
         public void PreInitPatching() { }

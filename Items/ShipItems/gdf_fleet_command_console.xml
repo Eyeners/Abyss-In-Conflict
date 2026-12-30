@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item identifier="aicgdffleetcommandconsole" category="Misc" tags="gdf,workstation" scale="0.5">
+    <FleetCommandTerminalComponent canbeselected="true" selectkey="Select" msg="aic.hq.open" />
+    <InventoryIcon texture="%ModDir%/Items/ShipItems/gdf_fleet_command_console.png" sourcerect="0,0,672,312" origin="0.5,0.5" />
+    <Sprite texture="%ModDir%/Items/ShipItems/gdf_fleet_command_console.png" sourcerect="0,0,672,312" origin="0.5,0.5" depth="0.90" />
+    <LightComponent lightoffset="-21,82" lightspritescale="2.6" range="2048" castshadows="true" drawbehindsubs="false" ison="true" lightcolor="255,255,255,180" minvoltage="0" powerconsumption="0" flicker="0" flickerspeed="0" pulsefrequency="0" pulseamount="0" blinkfrequency="0" alphablend="true">
+      <sprite texture="%ModDir%/Items/ShipItems/Textures/gdf_fleet_command_console_glow.png" sourcerect="0,0,256,150" origin="0.48,0.493333333" alpha="0.5" compress="false" />
+    </LightComponent>
+    <!-- The base terminal has separate steady and blinking display overlays. -->
+    <LightComponent lightoffset="135,31" lightspritescale="0.64" range="0" ison="true" lightcolor="255,255,255,0" castshadows="false" powerconsumption="0" minvoltage="0" alphablend="false">
+      <sprite texture="Content/Map/Outposts/Art/Storage.png" sourcerect="1709,506,142,149" origin="0.5,0.5" alpha="1" />
+    </LightComponent>
+    <LightComponent lightoffset="135,31" lightspritescale="0.64" range="0" ison="true" lightcolor="255,255,255,0" castshadows="false" powerconsumption="0" minvoltage="0" blinkfrequency="1" alphablend="false">
+      <sprite texture="Content/Map/Outposts/Art/Storage.png" sourcerect="1869,506,142,149" origin="0.5,0.5" alpha="1" />
+    </LightComponent>
+  </Item>
+</Items>

@@ -19,21 +19,23 @@ namespace AIC.Components
         public float GravityMultiplier { get; set; }
         [Serialize(true, IsPropertySaveable.Yes)]
         public bool WinchMode { get; set; }
-        public GrappleForceControl(Item item, ContentXElement element) : base(item, element) { IsActive = true; }
-
-        private bool IsHeldBy(Character character) => character != null && !character.Removed
-            && !character.IsDead && character.HeldItems.Contains(Item);
-
-        public override void Update(float deltaTime, Camera cam)
+        public GrappleForceControl(Item item, ContentXElement element) : base(item, element)
         {
 #if CLIENT
-            ReadWheel(deltaTime);
+            IsActive = true;
 #endif
         }
+
+        private bool IsHeldBy(Character character) => character != null && !character.Removed
+            && !character.IsDead && character.HeldItems.Contains(Item)
+            && !LimbCryostasis.IsGripFrozen(character, Item);
+
+#if CLIENT
+        public override void Update(float deltaTime, Camera cam) => ReadWheel(deltaTime);
+
         // Condition is zero throughout recharge; controls must continue while the gun is 'broken'.
         public override void UpdateBroken(float deltaTime, Camera cam) => Update(deltaTime, cam);
 
-#if CLIENT
         private int? previousWheel;
         private int wheelRemainder;
         private bool dirty;
@@ -134,7 +136,8 @@ namespace AIC.Components
                 || user.AnimController is not HumanoidAnimController
                 || !user.IsKeyDown(InputType.Aim)
                 || projectile.Launcher?.ParentInventory?.Owner != user
-                || !user.HeldItems.Contains(projectile.Launcher))
+                || !user.HeldItems.Contains(projectile.Launcher)
+                || LimbCryostasis.IsGripFrozen(user, projectile.Launcher))
             { Release(); return; }
             var collider = user.AnimController.Collider;
             if (collider == null || !collider.Enabled) { Release(); return; }

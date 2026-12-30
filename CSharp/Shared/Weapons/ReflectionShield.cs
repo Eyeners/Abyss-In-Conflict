@@ -189,7 +189,12 @@ namespace AIC.Components
             if (impactSequence != previous) AddImpact();
         }
 #endif
-        internal static void Clear() { Shields.Clear(); flights = new(); }
+        internal static void Clear()
+        {
+            Shields.Clear();
+            flights = new();
+            ResetCharacterCollisionCategories();
+        }
     }
     public sealed class ReflectionShieldPlugin : IAssemblyPlugin
     {

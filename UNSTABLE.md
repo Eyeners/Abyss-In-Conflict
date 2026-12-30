@@ -1,5 +1,7 @@
 # Barotrauma unstable 适配
 
+> 历史记录：本页记录的是 1.15.24.0 适配过程，不是当前运行版本。当前本机兼容性审查以 Barotrauma 1.15.40.0、LuaCs 1.0.125 和 `filelist.xml` 为准，最新结果见 `D:\\steam\\steamapps\\common\\Barotrauma\\LocalMods\\Docs\\AIC_CSharp组件与状态效果代码审查_2026-12-17.md`。
+
 本分支目标：Barotrauma **1.15.24.0**，AIC **0.1.35**。
 
 适配前的完整版本已保存到 `backup/stable-1.13.5-2026-10-29`，提交 `fae57fc`。适配工作位于 `compat/unstable-1.15.24`。

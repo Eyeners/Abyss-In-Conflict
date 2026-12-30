@@ -120,6 +120,17 @@ namespace AIC.Components
                 CharacterInventory.LimbSlotIcons.TryGetValue(slot, out var slotIcon);
                 var parent = new Entry { Item = item, Id = Key(item, "equipment"), Label = item.Name,
                     Icon = weapon ? ItemIcon(item) : slotIcon ?? ItemIcon(item) };
+                if (item.GetComponent<MagneticOrbWeapon>() is MagneticOrbWeapon magneticOrb)
+                {
+                    parent.Children.Add(new Entry { Item = item, Id = Key(item, "orb-limit"), Label = "限位模式",
+                        Selected = () => magneticOrb.IsFiringMode(0), Activate = () => magneticOrb.SelectFiringMode(0) });
+                    parent.Children.Add(new Entry { Item = item, Id = Key(item, "orb-pointing"), Label = "指向模式",
+                        Selected = () => magneticOrb.IsFiringMode(1), Activate = () => magneticOrb.SelectFiringMode(1) });
+                    parent.Children.Add(new Entry { Item = item, Id = Key(item, "orb-ball"), Label = "球状闪电",
+                        Selected = () => magneticOrb.IsAmmoMode(0), Activate = () => magneticOrb.SelectAmmoMode(0) });
+                    parent.Children.Add(new Entry { Item = item, Id = Key(item, "orb-grid"), Label = "电网模式",
+                        Selected = () => magneticOrb.IsAmmoMode(1), Activate = () => magneticOrb.SelectAmmoMode(1) });
+                }
                 if (item.GetComponent<RecallBackpack>() != null) AddActive(item, "recall", "召回 / 短途跳跃");
                 if (item.GetComponent<VortexShieldPack>() != null) AddActive(item, "vortexshield", "涡旋护盾 · 按住收束 / 松开发射");
                 if (item.GetComponent<ChrononStasis>() is ChrononStasis chronon)

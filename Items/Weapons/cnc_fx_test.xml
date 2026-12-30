@@ -23,7 +23,7 @@
     <Body width="1" height="1" density="1" />
     <Projectile hitscan="true" removeonhit="true" maxtargetstohit="1">
       <Attack><Affliction identifier="burn" strength="10" /></Attack>
-      <StatusEffect type="OnNotContained" target="This" delay="1"><Remove /></StatusEffect>
+      <StatusEffect type="OnNotContained" target="This" delay="1" stackable="false"><Remove /></StatusEffect>
     </Projectile>
     <RailThreadVisual threadspergroup="3" threadamplitude="28" corehalfwidth="12" threadhalfwidth="2">
       <sprite texture="%ModDir%/Particles/CNC3/FXRailgunThread_horizontal.png" sourcerect="0,0,256,64" origin="0.5,0.5" />
@@ -35,7 +35,7 @@
     <Projectile launchimpulse="15" removeonhit="true" maxtargetstohit="1">
       <Attack><Affliction identifier="internaldamage" strength="10" /></Attack>
       <StatusEffect type="OnNotContained" target="This"><ParticleEmitter particle="aic_cnc_sonic" particlespersecond="10" copyentityangle="true" copyentitydir="false" /></StatusEffect>
-      <StatusEffect type="OnNotContained" target="This" delay="1.5"><Remove /></StatusEffect>
+      <StatusEffect type="OnNotContained" target="This" delay="1.5" stackable="false"><Remove /></StatusEffect>
     </Projectile>
   </Item>
   <Item name="裂隙洪流测试燃料棒" identifier="aic_rift_test" category="Fuel" tags="smallitem,aic_test_ammo" scale="0.5" indestructible="true">
@@ -55,7 +55,7 @@
          <Affliction identifier="burn" strength="40" />
          <Affliction identifier="explosiondamage" strength="40" />
       </Attack>
-      <StatusEffect type="OnNotContained" target="This" delay="2"><Remove /></StatusEffect>
+      <StatusEffect type="OnNotContained" target="This" delay="2" stackable="false"><Remove /></StatusEffect>
     </Projectile>
     <RiftCascadeTest />
   </Item>

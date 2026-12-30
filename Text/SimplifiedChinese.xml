@@ -1,5 +1,136 @@
 <?xml version="1.0" encoding="utf-8"?>
 <infotexts language="Simplified Chinese" nowhitespace="true" translatedname="中文(简体)">
+  <entityname.aicjanitorworkstation>清洁工工作站</entityname.aicjanitorworkstation>
+  <entitydescription.aicjanitorworkstation>驻派一名清洁工，每班清除站内的血迹与呕吐物，并防止窜窜怪繁殖和筑巢。可请清洁工将地上行李袋里的物品送进站点仓库。</entitydescription.aicjanitorworkstation>
+  <jobname.aicjanitor>清洁工</jobname.aicjanitor>
+  <entityname.aicstockkeeperworkstation>仓库管理员工作站</entityname.aicstockkeeperworkstation>
+  <entityname.aicgdfmarinemanagementstation>陆战队管理工作站</entityname.aicgdfmarinemanagementstation>
+  <entityname.aicgdffleetcommandconsole>舰队指挥台</entityname.aicgdffleetcommandconsole>
+  <submarine.name.aic_gdf_fleetcommand>GDF 舰队指挥部</submarine.name.aic_gdf_fleetcommand>
+  <modulecategory.aicfleetcommand>舰队指挥</modulecategory.aicfleetcommand>
+  <submarine.name.aic_gdf_marinemanagement>GDF 陆战队管理模块</submarine.name.aic_gdf_marinemanagement>
+  <modulecategory.aicmarinemanagement>陆战队管理</modulecategory.aicmarinemanagement>
+  <aic.hq.open>打开舰队指挥台</aic.hq.open>
+  <aic.hq.result.denied>需要己方舰队指挥部和相应的战役管理权限。</aic.hq.result.denied>
+  <aic.hq.result.gone>该舰队已离开。</aic.hq.result.gone>
+  <aic.hq.result.funds>可用资金或站点财富余额不足。</aic.hq.result.funds>
+  <aic.hq.result.shipfunds>舰船自身运营资金不足以支付这条航线。面板显示的玩家或站点余额不会自动转入舰船钱包。</aic.hq.result.shipfunds>
+  <aic.hq.result.hired>雇佣合同已生效。</aic.hq.result.hired>
+  <aic.hq.result.renewed>雇佣合同已续约。</aic.hq.result.renewed>
+  <aic.hq.result.position>无法定位本舰。请检查停靠点或当前航段。</aic.hq.result.position>
+  <aic.hq.result.disabledship>舰船无法行动或缺少船员。</aic.hq.result.disabledship>
+  <aic.hq.result.raidgone>敌舰已转移或不再是有效目标，请重新选择。</aic.hq.result.raidgone>
+  <aic.hq.result.contractrisk>雇佣舰战力或状态不满足任务要求。</aic.hq.result.contractrisk>
+  <aic.hq.result.noroute>没有可通行的航线，请检查封锁和辐射区域。</aic.hq.result.noroute>
+  <aic.hq.result.escortbusy>无法护航自身、已有护航关系或失去船员的舰船。</aic.hq.result.escortbusy>
+  <aic.hq.result.noassist>请选择另一艘受损或遇险且仍有船员的舰船。</aic.hq.result.noassist>
+  <aic.hq.result.targetgone>目标已失效，请重新选择。</aic.hq.result.targetgone>
+  <aic.hq.result.fullhold>货舱已满，无法打捞。</aic.hq.result.fullhold>
+  <aic.hq.result.unknownport>目标仍在地图迷雾中，请选择可见的站点或航段。</aic.hq.result.unknownport>
+  <aic.hq.result.radiated>目标位于辐射区。</aic.hq.result.radiated>
+  <aic.hq.result.unsafeport>只能驻守安全港口。</aic.hq.result.unsafeport>
+  <aic.hq.result.ownport>只能在己方站点承接任务。</aic.hq.result.ownport>
+  <aic.hq.result.nojob>本站没有待处理的清巢或采矿任务。</aic.hq.result.nojob>
+  <aic.hq.result.jobtaken>任务已由其他舰船承接。</aic.hq.result.jobtaken>
+  <aic.hq.result.jobplayer>玩家已达成任务目标，或此任务只能由玩家继续。</aic.hq.result.jobplayer>
+  <aic.hq.result.jobcargo>舰船剩余货位不足。</aic.hq.result.jobcargo>
+  <aic.hq.result.jobfunds>站点资金不足，无法支付这项舰队任务。</aic.hq.result.jobfunds>
+  <aic.fleet.hq.jobs.review>服务端复核</aic.fleet.hq.jobs.review>
+  <aic.fleet.hq.jobs.wait>当前无任务。前往本站需 [0] 班，航费 [1]。抵达后等候新任务。</aic.fleet.hq.jobs.wait>
+  <aic.hq.result.jobdone>指派的站内任务已完成，舰船在当地待命。</aic.hq.result.jobdone>
+  <aic.fleet.hq.jobs.nestlow>巢穴威胁 [0]  ·  尚未进入袭站阶段</aic.fleet.hq.jobs.nestlow>
+  <aic.fleet.hq.jobs.nestmid>巢穴威胁 [0]  ·  进站可能遭袭</aic.fleet.hq.jobs.nestmid>
+  <aic.fleet.hq.jobs.nesthigh>巢穴威胁 [0]  ·  进站可能遭到更强袭击</aic.fleet.hq.jobs.nesthigh>
+  <aic.fleet.hq.jobs.nestsite>这是巢穴本体。摧毁巢穴需要现场任务，本站派工只能代办居民站点的清巢任务。</aic.fleet.hq.jobs.nestsite>
+  <aic.fleet.hq.jobs.nestfringe>巢穴外围活动区。邻近航道可能出现额外怪群，这里没有港口可以派工。</aic.fleet.hq.jobs.nestfringe>
+  <aic.fleet.hq.jobs.raiders>海盗据点不发布普通民事委托，经过相邻航道的商船可能遭遇劫掠。</aic.fleet.hq.jobs.raiders>
+  <aic.fleet.hq.jobs.localpay>站内作业 2 班  ·  到场共需 [0] 班  ·  航费 [1]</aic.fleet.hq.jobs.localpay>
+  <aic.fleet.hq.jobs.threat>航道风险</aic.fleet.hq.jobs.threat>
+  <aic.hq.result.jobgone>这份委托已失效或目标已经完成，请刷新。</aic.hq.result.jobgone>
+  <aic.hq.result.jobterm>剩余雇期不足以完成航程和作业。</aic.hq.result.jobterm>
+  <aic.hq.result.jobbusy>舰船正在履行其他合同或执行现场作业。</aic.hq.result.jobbusy>
+  <aic.hq.result.joblost>委托中断，未支付服务报酬；未用预留款已退回，已发生的航费和货款不退。</aic.hq.result.joblost>
+  <aic.hq.result.jobcancelled>委托已取消；未用预留款已退回，已发生的航费不退，已采购货物仍留在船上。</aic.hq.result.jobcancelled>
+  <aic.hq.result.jobexpired>未能如期履约，委托已终止。</aic.hq.result.jobexpired>
+  <aic.hq.result.jobhostile>当地派系敌对，拒绝签约或靠港。</aic.hq.result.jobhostile>
+  <aic.hq.result.jobbudget>委托站现有财富不足以预留报酬和货款。</aic.hq.result.jobbudget>
+  <aic.hq.result.jobcovered>这批物资已有承运舰船。</aic.hq.result.jobcovered>
+  <aic.hq.result.jobstock>库存、货物或收货空间已变动，未能交割。</aic.hq.result.jobstock>
+  <aic.fleet.hq.order.dispatch>站点委托</aic.fleet.hq.order.dispatch>
+  <aic.fleet.hq.jobs.board>站点委托</aic.fleet.hq.jobs.board>
+  <aic.fleet.hq.jobs.local>本站派工</aic.fleet.hq.jobs.local>
+  <aic.fleet.hq.jobs.open>查看本站委托、承接者和在途运输。</aic.fleet.hq.jobs.open>
+  <aic.fleet.hq.jobs.refresh>刷新</aic.fleet.hq.jobs.refresh>
+  <aic.fleet.hq.jobs.take>接取</aic.fleet.hq.jobs.take>
+  <aic.fleet.hq.jobs.blocked>暂不可接</aic.fleet.hq.jobs.blocked>
+  <aic.fleet.hq.jobs.term>雇期剩余 [0] 班</aic.fleet.hq.jobs.term>
+  <aic.fleet.hq.jobs.current>当前 · [0]</aic.fleet.hq.jobs.current>
+  <aic.fleet.hq.jobs.watch>在港执勤 2 班，完成后临时安保 +12，按站点规则逐步衰减。</aic.fleet.hq.jobs.watch>
+  <aic.fleet.hq.jobs.patrol>港区巡逻</aic.fleet.hq.jobs.patrol>
+  <aic.fleet.hq.jobs.beacon>信标维修</aic.fleet.hq.jobs.beacon>
+  <aic.fleet.hq.jobs.freight>补缺运输</aic.fleet.hq.jobs.freight>
+  <aic.fleet.hq.jobs.pickup>从 [0] 提取 [1] ×[2]，占 1 货位。货价 [3] 由委托站预付。</aic.fleet.hq.jobs.pickup>
+  <aic.fleet.hq.jobs.lane>[0] → [1] 航道，航行后维修 2 班。</aic.fleet.hq.jobs.lane>
+  <aic.fleet.hq.jobs.fee>服务报酬 [0]</aic.fleet.hq.jobs.fee>
+  <aic.fleet.hq.jobs.estimate>预计 [0] 班  ·  航费 [1]  ·  航费后净报酬 [2]（未计维修）</aic.fleet.hq.jobs.estimate>
+  <aic.fleet.hq.jobs.duration>需 [0] 班</aic.fleet.hq.jobs.duration>
+  <aic.fleet.hq.jobs.onsite>预计 [0] 班，含作业 2 班  ·  航费 [1]  ·  货位 [2]</aic.fleet.hq.jobs.onsite>
+  <aic.fleet.hq.jobs.single>只执行本项，完成后原地待命。</aic.fleet.hq.jobs.single>
+  <aic.fleet.hq.jobs.stationpays>站点支付舰船 [0]。</aic.fleet.hq.jobs.stationpays>
+  <aic.fleet.hq.jobs.settlement>预计站点支付 [0] · 扣除航费后的作业净收入 [1]（未计维修）</aic.fleet.hq.jobs.settlement>
+  <aic.fleet.hq.jobs.taken>承接舰船 · [0]</aic.fleet.hq.jobs.taken>
+  <aic.fleet.hq.jobs.queue>连续派工</aic.fleet.hq.jobs.queue>
+  <aic.fleet.hq.jobs.queuedetail>依次接手本站可代办的清巢和采矿任务，无任务时留港等候。</aic.fleet.hq.jobs.queuedetail>
+  <aic.fleet.hq.jobs.unsafe>本站目前无法提供安全泊位。</aic.fleet.hq.jobs.unsafe>
+  <aic.fleet.hq.jobs.closed>本站派系对你敌对，无法接受委托。</aic.fleet.hq.jobs.closed>
+  <aic.fleet.hq.jobs.empty>暂无可见委托。需求已覆盖、预算不足或供货站尚在迷雾中时不会显示新单。</aic.fleet.hq.jobs.empty>
+  <aic.fleet.hq.jobs.refreshin>报价剩余 [0] 班。接单将替换当前指令，已接委托另计履约期限。</aic.fleet.hq.jobs.refreshin>
+  <aic.fleet.hq.jobs.localhint>接取会替换当前指令。玩家已完成目标的任务不再代办。</aic.fleet.hq.jobs.localhint>
+  <aic.fleet.hq.jobs.cancelhint>取消后未用预留款退回委托站；已发生的航费和供应站货款保留为支出，未交付货物仍留在船上。</aic.fleet.hq.jobs.cancelhint>
+  <aic.fleet.hq.jobs.traffic>在途运输 · [0]</aic.fleet.hq.jobs.traffic>
+  <aic.fleet.hq.jobs.inbound>已有承运舰船，预计剩余 [0] 班。</aic.fleet.hq.jobs.inbound>
+  <aic.fleet.hq.jobs.active>[0]  ·  报酬 [1]  ·  期限剩余 [2] 班</aic.fleet.hq.jobs.active>
+  <aic.fleet.hq.jobs.loaded>[0]已装货  ·  报酬 [1]  ·  期限剩余 [2] 班</aic.fleet.hq.jobs.loaded>
+  <aic.fleet.hq.jobs.paid>上次委托已完成  ·  获得报酬 [0]</aic.fleet.hq.jobs.paid>
+  <aic.fleet.hq.workpreview>下一项任务 · [job]\n到站后每项用时 2 个班次，完成后继续接取本站任务。</aic.fleet.hq.workpreview>
+  <aic.fleet.hq.workwaiting>等待本站任务</aic.fleet.hq.workwaiting>
+  <aic.fleet.freeplanning>规划下一份委托</aic.fleet.freeplanning>
+  <aic.fleet.freevoyage>前往下一处交易或作业站</aic.fleet.freevoyage>
+  <aic.hq.result.norepair>目标须为可给本舰提供维修的安全港口。</aic.hq.result.norepair>
+  <aic.hq.result.relaystate>只能驻守已启用的中继站，或修复损坏的信标。</aic.hq.result.relaystate>
+  <aic.hq.result.nativefleet>该任务舰船不支持护航或协助维修。请选择普通舰队。</aic.hq.result.nativefleet>
+  <aic.hq.result.refused>该舰队当前无法执行这项命令。</aic.hq.result.refused>
+  <aic.hq.result.dock>舰船须停靠本站。</aic.hq.result.dock>
+  <aic.hq.result.refitted>舰船改装完成。</aic.hq.result.refitted>
+  <aic.hq.result.refitpricechanged>改装价格已变动，请核对最新报价后重新提交。</aic.hq.result.refitpricechanged>
+  <aic.hq.result.upgraded>舰队升级已安装。</aic.hq.result.upgraded>
+  <aic.hq.result.upgradepricechanged>升级价格已变动，请核对报价后重新提交。</aic.hq.result.upgradepricechanged>
+  <aic.hq.result.cancelled>建造订单已取消，建材和资金已返还到各自原来的来源。</aic.hq.result.cancelled>
+  <aic.hq.result.refundowneroffline>原付款玩家当前不在线，订单仍会保留，待其钱包可接收退款后才能取消。</aic.hq.result.refundowneroffline>
+  <aic.hq.result.refundcapacity>站点暂时无法接收全额退款。请先花费或转出部分站点财富，再重试。</aic.hq.result.refundcapacity>
+  <aic.hq.result.refundunavailable>无法找到旧订单的原始舰型，无法安全计算退款。订单仍保留。</aic.hq.result.refundunavailable>
+  <aic.hq.result.ordered>已执行。</aic.hq.result.ordered>
+  <aic.hq.result.busy>本站已有一艘舰船正在建造。</aic.hq.result.busy>
+  <aic.hq.result.materials>建筑材料不足。请按订单数量将建材放在本站地面或柜内。</aic.hq.result.materials>
+  <aic.hq.result.nomodel>当前海域没有可用舰型。</aic.hq.result.nomodel>
+  <aic.hq.result.building>造舰订单已支付。</aic.hq.result.building>
+  <entityname.aic_oneway_teleport_exit>AIC单向传送门出口</entityname.aic_oneway_teleport_exit>
+  <entitydescription.aic_oneway_teleport_exit>将入口传送门的信号输出接到此门的信号输入，使用入口即可抵达这里。</entitydescription.aic_oneway_teleport_exit>
+  <entitydescription.aicstockkeeperworkstation>向驻派的仓库管理员办理存取。船员和本站居民需要物资时可到此领取。在岗时，站点财富流失的发生率降低 80%。</entitydescription.aicstockkeeperworkstation>
+  <jobname.aicstockkeeper>仓库管理员</jobname.aicstockkeeper>
+  <jobdescription.aicstockkeeper>看管站点库存，为船员和居民发放物资。</jobdescription.aicstockkeeper>
+  <jobdescription.aicjanitor>负责站内保洁、防虫和失物回收。</jobdescription.aicjanitor>
+  <aic.janitor.greeting>有什么需要我收拾的吗？</aic.janitor.greeting>
+  <aic.janitor.collect>清理站内尸体和地上的行李袋，除佩戴的 ID 卡外，物品全部送入仓库。</aic.janitor.collect>
+  <aic.janitor.result>清理了 [bodies] 具尸体、[bags] 个行李袋，已将 [items] 件物品送入仓库。</aic.janitor.result>
+  <aic.janitor.empty>站内没有需要清理的尸体或行李袋。</aic.janitor.empty>
+  <aic.janitor.retained>还有物品无法入库，我把它们留在原处了。</aic.janitor.retained>
+  <aic.janitor.denied>需要有权处理站点物资的人来确认回收。</aic.janitor.denied>
+  <entityname.aicfreightcrate>贸易货箱</entityname.aicfreightcrate>
+  <entitydescription.aicfreightcrate>手持时可按件取货、按组取货，或拆开货箱取出全部余货。按使用键取出一件。物品栏放不下的货物会落在脚边。</entitydescription.aicfreightcrate>
+  <aic.freightcrate.takeone>取出一件</aic.freightcrate.takeone>
+  <aic.freightcrate.takestack>取出一组</aic.freightcrate.takestack>
+  <aic.freightcrate.unpackall>拆开货箱</aic.freightcrate.unpackall>
   <entityname.aic_vortex_shield_pack>涡旋护盾背包</entityname.aic_vortex_shield_pack>
   <entitydescription.aic_vortex_shield_pack>长按Y选择涡旋护盾并绑定Q。按住Q，在瞄准方向生成椭圆涡旋，截停由正面穿过盾面中线的射弹。射弹随盾移动转向，保留原速度大小；松开Q沿盾面外法线全部释放。</entitydescription.aic_vortex_shield_pack>
   <entityname.aic_anonymous_id>不记名ID卡</entityname.aic_anonymous_id>
@@ -135,4 +266,344 @@
   <talentdescription.aic_battlefield_awareness>受到远程攻击或掠弹压制时，攻击者会被标记5秒。视线内的攻击者显示热成像轮廓，视线外的攻击者在屏幕边缘显示红色方向标记。标记与队友共享。</talentdescription.aic_battlefield_awareness>
   <submarine.name.aic_gdf_adminmodule>GDF 管理者模块</submarine.name.aic_gdf_adminmodule>
   <submarine.name.aic_gdf_hall>GDF 大厅</submarine.name.aic_gdf_hall>
+  <aic.relay.tab>中继站</aic.relay.tab>
+  <aic.relay.legarrival>本航段航速 ×[speed] · 到下一站剩余 [shifts] 个工作班次</aic.relay.legarrival>
+  <aic.relay.catalog>信标站型</aic.relay.catalog>
+  <aic.relay.alllayoutsavailable>所有基础信标站型均可直接建造。</aic.relay.alllayoutsavailable>
+  <aic.relay.oneshift>1 个工作班次</aic.relay.oneshift>
+  <aic.relay.buildcost>建设费用</aic.relay.buildcost>
+  <aic.relay.marks>[amount] 马克</aic.relay.marks>
+  <aic.relay.none>无</aic.relay.none>
+  <aic.relay.material>建筑材料</aic.relay.material>
+  <aic.relay.active>运行中</aic.relay.active>
+  <aic.relay.building>建设中</aic.relay.building>
+  <aic.relay.upgrades>升级模块</aic.relay.upgrades>
+  <aic.relay.stationtitle>[home]-[neighbor]中继站</aic.relay.stationtitle>
+  <aic.relay.layouttype>[layout]型</aic.relay.layouttype>
+  <aic.relay.garrison>驻扎船员</aic.relay.garrison>
+  <aic.relay.installed>已安装</aic.relay.installed>
+  <aic.relay.buildupgrade>建造 · [cost]</aic.relay.buildupgrade>
+  <aic.relay.replaceupgrade>替换「[module]」 · [cost]</aic.relay.replaceupgrade>
+  <aic.relay.upgradeathome>请在所属站点办理改装。</aic.relay.upgradeathome>
+  <aic.relay.upgrade.basic>基础</aic.relay.upgrade.basic>
+  <aic.relay.upgrade.fishery>鱼群声纳</aic.relay.upgrade.fishery>
+  <aic.relay.upgrade.armed>武装岗哨</aic.relay.upgrade.armed>
+  <aic.relay.upgrade.current>洋流检测站</aic.relay.upgrade.current>
+  <aic.relay.upgrade.survey>地形检测站</aic.relay.upgrade.survey>
+  <aic.relay.upgrade.fishery.description>航道两端站点的渔业产出增加 50%。在吸引鱼群的同时，也会吸引一些捕食者。</aic.relay.upgrade.fishery.description>
+  <aic.relay.upgrade.armed.description>敌方舰船航速降至基础航速的 50%。本航道普通怪群的数量约减少 25%。岗哨会拦击经过的敌对袭击艇，损伤其舰载系统。敌艇火力越弱，NPC 站点抵御此次袭击所需的安保值越低。</aic.relay.upgrade.armed.description>
+  <aic.relay.upgrade.current.description>向过往船队提供洋流数据，提高本航段的航速。</aic.relay.upgrade.current.description>
+  <aic.relay.upgrade.survey.description>距中继站 300 米内，被动声呐可显示当前探测范围内的海床和洞壁。</aic.relay.upgrade.survey.description>
+  <aic.relay.choose>请选择</aic.relay.choose>
+  <aic.relay.crew1>驻守人员（一）</aic.relay.crew1>
+  <aic.relay.crew2>驻守人员（二）</aic.relay.crew2>
+  <aic.relay.benefit.armed>友方与中立 ×[speed]  ·  敌方 ×0.5  ·  通行费 [toll] mk</aic.relay.benefit.armed>
+  <aic.relay.benefit>NPC 舰队航速 ×[speed]  ·  通行费 [toll] mk</aic.relay.benefit>
+  <aic.relay.dispatch>派出建设队</aic.relay.dispatch>
+  <aic.relay.repair>修复并占领</aic.relay.repair>
+  <aic.relay.claim>派员占领</aic.relay.claim>
+  <aic.relay.unownedinactive>无主信标站 · 无响应</aic.relay.unownedinactive>
+  <aic.relay.unownedactive>无主信标站 · 已激活</aic.relay.unownedactive>
+  <aic.relay.repairing>修复中</aic.relay.repairing>
+  <aic.relay.claiming>驻守人员在途</aic.relay.claiming>
+  <aic.relay.dispatchcost>派遣费用</aic.relay.dispatchcost>
+  <aic.relay.dispatchtime>派遣用时</aic.relay.dispatchtime>
+  <aic.relay.nocrew>需要两名可派遣的站点居民。</aic.relay.nocrew>
+  <aic.relay.noroute>本站没有相连航道</aic.relay.noroute>
+  <aic.relay.unavailable>这段航道无法建造中继站。</aic.relay.unavailable>
+  <aic.relay.beacon>信标站</aic.relay.beacon>
+  <aic.funding.menu>我想资助本站。</aic.funding.menu>
+  <aic.funding.prompt>每投入 1,000 马克，本站财富增加 1 点。你打算投入多少？</aic.funding.prompt>
+  <aic.funding.amount100>投入 100 马克（财富 +0.1）</aic.funding.amount100>
+  <aic.funding.amount1000>投入 1,000 马克（财富 +1）</aic.funding.amount1000>
+  <aic.funding.amount5000>投入 5,000 马克（财富 +5）</aic.funding.amount5000>
+  <aic.funding.success>资金已入账。感谢你对本站的支持。</aic.funding.success>
+  <aic.funding.failure>这笔资助未能入账。请确认账户余额充足，且本站财富仍有足够的增长空间。</aic.funding.failure>
+  <aic.fleet.repairing>靠港整修</aic.fleet.repairing>
+  <aic.fleet.trading>靠港交易</aic.fleet.trading>
+  <aic.fleet.signing>接洽委托</aic.fleet.signing>
+  <aic.fleet.repairbeacon>检修信标</aic.fleet.repairbeacon>
+  <aic.fleet.nest>清理站点巢穴</aic.fleet.nest>
+  <aic.fleet.salvaging>打捞残骸</aic.fleet.salvaging>
+  <aic.fleet.tobeacon>驶向失联信标</aic.fleet.tobeacon>
+  <aic.fleet.towreck>驶向沉船区</aic.fleet.towreck>
+  <aic.fleet.freight>执行货运委托</aic.fleet.freight>
+  <aic.fleet.carrying>行商运输</aic.fleet.carrying>
+  <aic.fleet.procurement>为[port]采购[item]</aic.fleet.procurement>
+  <aic.relay.populationestimate>常住人口约 [people] 人</aic.relay.populationestimate>
+  <aic.fleet.supplyrun>向[port]运送[item]</aic.fleet.supplyrun>
+  <aic.fleet.commodity.goods_mining>矿石与材料</aic.fleet.commodity.goods_mining>
+  <aic.fleet.commodity.basicfood>基础食品</aic.fleet.commodity.basicfood>
+  <aic.fleet.commodity.rawfish>生鱼</aic.fleet.commodity.rawfish>
+  <aic.fleet.commodity.rawplant>农作物</aic.fleet.commodity.rawplant>
+  <aic.fleet.commodity.goods_essentials>生活必需品</aic.fleet.commodity.goods_essentials>
+  <aic.fleet.commodity.goods_research>科研物资</aic.fleet.commodity.goods_research>
+  <aic.fleet.commodity.basicfuel>反应堆燃料</aic.fleet.commodity.basicfuel>
+  <aic.fleet.commodity.goods_toolsequipment>工具与装备</aic.fleet.commodity.goods_toolsequipment>
+  <aic.fleet.commodity.goods_essentials_raw>工业原料</aic.fleet.commodity.goods_essentials_raw>
+  <aic.fleet.commodity.security_weaponammo>弹药</aic.fleet.commodity.security_weaponammo>
+  <aic.fleet.commodity.security_weapons>安保武器</aic.fleet.commodity.security_weapons>
+  <aic.fleet.commodity.luxuryfood>高档食品</aic.fleet.commodity.luxuryfood>
+  <aic.fleet.sailing>转场航行</aic.fleet.sailing>
+  <aic.fleet.waiting>等待航路开放</aic.fleet.waiting>
+  <aic.fleet.distress>失能停航，正在求救</aic.fleet.distress>
+  <aic.fleet.sos>这里是 [ship]。本艇受损停航，请求维修支援。</aic.fleet.sos>
+  <aic.fleet.recovered>这里是 [ship]。本艇已恢复航行，谢谢支援。</aic.fleet.recovered>
+  <aic.fleet.rescuing>正在救援遇险潜艇</aic.fleet.rescuing>
+  <aic.fleet.torescue>驶向求救信号</aic.fleet.torescue>
+  <aic.fleet.damage.structure>结构系统</aic.fleet.damage.structure>
+  <aic.fleet.damage.electrical>电器系统</aic.fleet.damage.electrical>
+  <aic.fleet.damage.mechanical>机械系统</aic.fleet.damage.mechanical>
+  <aic.fleet.damage.propulsion>动力系统</aic.fleet.damage.propulsion>
+  <aic.fleet.damage.level1>轻度损毁</aic.fleet.damage.level1>
+  <aic.fleet.damage.level2>中度损毁</aic.fleet.damage.level2>
+  <aic.fleet.damage.level3>严重损毁</aic.fleet.damage.level3>
+  <aic.fleet.escorting>执行护航合同</aic.fleet.escorting>
+  <aic.fleet.merchantname>[name] 行商船队</aic.fleet.merchantname>
+  <aic.fleet.freelancename>[name] 自由船队</aic.fleet.freelancename>
+  <aic.fleet.escortedby>由 [ship] 护航</aic.fleet.escortedby>
+  <aic.fleet.employer>伴随 [ship]</aic.fleet.employer>
+  <aic.fleet.shop.interact>与船长交易</aic.fleet.shop.interact>
+  <aic.fleet.shop.balance>船队公款 [amount] mk</aic.fleet.shop.balance>
+  <aic.fleet.shop.buy>从船队购买 · 单价</aic.fleet.shop.buy>
+  <aic.fleet.shop.sell>出售随身物资 · 单价</aic.fleet.shop.sell>
+  <aic.fleet.shop.unavailable>无法与此船长交易。</aic.fleet.shop.unavailable>
+  <aic.fleet.shop.changed>库存或报价已变动。</aic.fleet.shop.changed>
+  <aic.fleet.shop.warehousefull>站点仓库无法接收这批货物。请减少数量或选择其他交货方式。</aic.fleet.shop.warehousefull>
+  <aic.fleet.shop.funds>可用余额不足。</aic.fleet.shop.funds>
+  <aic.fleet.shop.full>船队余款或舱位不足。</aic.fleet.shop.full>
+  <aic.fleet.shop.retailfull>舰长的零售货架放不下这批物品。</aic.fleet.shop.retailfull>
+  <aic.fleet.shop.wholesale>批发</aic.fleet.shop.wholesale>
+  <aic.fleet.shop.cratestock>库存 [amount] 箱 · 每箱 [size] 件</aic.fleet.shop.cratestock>
+  <aic.fleet.shop.cratesselected>库存 [amount] 箱 · 已选 [selected] 箱 · 每箱 [size] 件</aic.fleet.shop.cratesselected>
+  <aic.fleet.shop.done>交易完成。</aic.fleet.shop.done>
+  <aic.fleet.wreckvalue>沉船 · 剩余打捞价值 [value]</aic.fleet.wreckvalue>
+  <aic.fleet.statusshifts>剩余 [count] 个工作班次</aic.fleet.statusshifts>
+  <aic.fleet.shop.tabfleet>从船队购买</aic.fleet.shop.tabfleet>
+  <aic.fleet.shop.tabcharacter>出售随身物品</aic.fleet.shop.tabcharacter>
+  <aic.fleet.shop.tabsubmarine>出售潜艇货物</aic.fleet.shop.tabsubmarine>
+  <aic.fleet.shop.taboutpost>出售站点货物</aic.fleet.shop.taboutpost>
+  <aic.fleet.shop.refresh>刷新报价</aic.fleet.shop.refresh>
+  <aic.fleet.shop.item>商品</aic.fleet.shop.item>
+  <aic.fleet.shop.available>可用数量</aic.fleet.shop.available>
+  <aic.fleet.shop.unitprice>单价</aic.fleet.shop.unitprice>
+  <aic.fleet.shop.basket>货单</aic.fleet.shop.basket>
+  <aic.fleet.shop.deliver>交货地点</aic.fleet.shop.deliver>
+  <aic.fleet.shop.subcargo>玩家潜艇</aic.fleet.shop.subcargo>
+  <aic.fleet.shop.stationcargo>站点仓储</aic.fleet.shop.stationcargo>
+  <aic.fleet.shop.payfrom>付款账户</aic.fleet.shop.payfrom>
+  <aic.fleet.shop.payto>收款账户</aic.fleet.shop.payto>
+  <aic.fleet.shop.wallet>战役钱包</aic.fleet.shop.wallet>
+  <aic.fleet.shop.stationwealth>站点财富</aic.fleet.shop.stationwealth>
+  <aic.fleet.shop.accountbalance>账户余额 [amount]</aic.fleet.shop.accountbalance>
+  <aic.fleet.shop.totalpay>应付 [amount]</aic.fleet.shop.totalpay>
+  <aic.fleet.shop.totalreceive>应收 [amount]</aic.fleet.shop.totalreceive>
+  <aic.fleet.shop.confirmbuy>确认购买</aic.fleet.shop.confirmbuy>
+  <aic.fleet.shop.confirmsell>确认出售</aic.fleet.shop.confirmsell>
+  <aic.fleet.shop.nooffers>没有符合条件的商品</aic.fleet.shop.nooffers>
+  <aic.fleet.shop.add>添加一件</aic.fleet.shop.add>
+  <aic.fleet.shop.remove>移除一件</aic.fleet.shop.remove>
+  <aic.fleet.shop.waiting>等待船长确认…</aic.fleet.shop.waiting>
+  <aic.fleet.shop.limit>已达到单笔交易上限</aic.fleet.shop.limit>
+  <aic.fleet.shop.deliverychoice>你想在哪里收取这批物资？</aic.fleet.shop.deliverychoice>
+  <aic.fleet.shop.delivertooutpost>送至哨站仓库</aic.fleet.shop.delivertooutpost>
+  <aic.fleet.shop.nowarehouse>本站没有仓库、货架或货物交付点，请选择其他交货方式。</aic.fleet.shop.nowarehouse>
+  <aic.fleet.shop.merchantcaptain>商队负责人</aic.fleet.shop.merchantcaptain>
+  <aic.fleet.shop.freecaptain>自由舰长</aic.fleet.shop.freecaptain>
+  <aic.fleet.shop.outpostgoods>站点货物</aic.fleet.shop.outpostgoods>
+  <aic.fleet.shop.outpoststock>站点库存：[amount]</aic.fleet.shop.outpoststock>
+  <aic.fleet.shop.portquote>当地报价 [price]（基础物价的 [percent]%），成交价随船队库存调整。</aic.fleet.shop.portquote>
+  <aic.outposttrade.food>‖color:gui.orange‖‖icon:drumstick‖ 箱装食品‖end‖（15 单位食品，4 财富）</aic.outposttrade.food>
+  <aic.outposttrade.weapons>‖color:gui.orange‖‖icon:gun‖ 箱装军需‖end‖（15 单位军需，10 财富）</aic.outposttrade.weapons>
+  <aic.outposttrade.essentials>‖color:gui.orange‖‖icon:supply‖ 箱装日用品‖end‖（15 单位日用品，10 财富）</aic.outposttrade.essentials>
+  <aic.outposttrade.ore>‖color:gui.orange‖‖icon:mineral‖ 箱装矿产‖end‖（10 单位矿产，5 财富）</aic.outposttrade.ore>
+  <aic.warehouse.open>查看站点仓库</aic.warehouse.open>
+  <aic.warehouse.title>站点仓库</aic.warehouse.title>
+  <aic.warehouse.cratename>[item]货箱</aic.warehouse.cratename>
+  <aic.warehouse.goods>货物</aic.warehouse.goods>
+  <aic.warehouse.variant>款式 [number]</aic.warehouse.variant>
+  <aic.warehouse.pieces>总件数</aic.warehouse.pieces>
+  <aic.warehouse.full>满箱</aic.warehouse.full>
+  <aic.warehouse.remainder>余件</aic.warehouse.remainder>
+  <aic.warehouse.quantity>领取件数</aic.warehouse.quantity>
+  <aic.warehouse.withdraw>领取</aic.warehouse.withdraw>
+  <aic.warehouse.character>身上</aic.warehouse.character>
+  <aic.warehouse.submarine>潜艇</aic.warehouse.submarine>
+  <aic.warehouse.stationstock>仓库</aic.warehouse.stationstock>
+  <aic.warehouse.stationstocktip>站点地面和储物柜里的物品</aic.warehouse.stationstocktip>
+  <aic.warehouse.depositquantity>存入数量</aic.warehouse.depositquantity>
+  <aic.warehouse.itemstate>品质 [quality] · 耐久 [condition]%</aic.warehouse.itemstate>
+  <aic.warehouse.packed>每箱 [pieces] 件</aic.warehouse.packed>
+  <aic.warehouse.deposit>存入</aic.warehouse.deposit>
+  <aic.warehouse.empty>仓库暂无货物</aic.warehouse.empty>
+  <aic.warehouse.noitems>这里没有可存入的物品</aic.warehouse.noitems>
+  <aic.warehouse.changed>库存或货箱已变动，请重新选择。</aic.warehouse.changed>
+  <aic.warehouse.sourcemoved>可存入的物品已变动，请重新选择。</aic.warehouse.sourcemoved>
+  <aic.warehouse.storeunavailable>当前站点的仓储数据尚未就绪。</aic.warehouse.storeunavailable>
+  <aic.warehouse.resourcefull>站点对应物资已达存储上限。</aic.warehouse.resourcefull>
+  <aic.warehouse.packfailed>无法保存该物品的状态，物品仍在原处。</aic.warehouse.packfailed>
+  <aic.warehouse.deposited>货物已存入。</aic.warehouse.deposited>
+  <aic.warehouse.withdrawn>货箱已领取。</aic.warehouse.withdrawn>
+  <aic.warehouse.hands>请腾出双手领取货箱。</aic.warehouse.hands>
+  <aic.warehouse.denied>当前无法操作这个仓库。</aic.warehouse.denied>
+  <aic.warehouse.organize>整理旧库存</aic.warehouse.organize>
+  <aic.warehouse.planwarning>旧库存没有记录每件货物的来源。确认后，仓库将按下表替换旧货。想留下某种货物，可先取消、领走，再重新预览。</aic.warehouse.planwarning>
+  <aic.warehouse.planchanges>变化（件）</aic.warehouse.planchanges>
+  <aic.warehouse.confirmplan>确认整理</aic.warehouse.confirmplan>
+  <aic.warehouse.organized>旧库存已整理。</aic.warehouse.organized>
+  <aic.warehouse.planchanged>库存已有变化，请重新预览。</aic.warehouse.planchanged>
+  <aic.fleet.hq.title>舰队指挥部</aic.fleet.hq.title>
+  <aic.fleet.hq.fleets>指挥舰队</aic.fleet.hq.fleets>
+  <aic.fleet.hq.acquire>造舰与雇佣</aic.fleet.hq.acquire>
+  <aic.fleet.hq.build>船坞建造</aic.fleet.hq.build>
+  <aic.fleet.hq.commission>委托造舰</aic.fleet.hq.commission>
+  <aic.fleet.hq.duration>[n] 个工作班次</aic.fleet.hq.duration>
+  <aic.fleet.hq.materials>建筑材料 ×[n]</aic.fleet.hq.materials>
+  <aic.fleet.hq.independent>自由舰</aic.fleet.hq.independent>
+  <aic.fleet.hq.trader>行商船</aic.fleet.hq.trader>
+  <aic.fleet.hq.pending>建造中 · 剩余 [n] 个工作班次</aic.fleet.hq.pending>
+  <aic.fleet.hq.hire>雇佣船队</aic.fleet.hq.hire>
+  <aic.fleet.hq.nohire>当前已知海域暂无可雇佣的船队。</aic.fleet.hq.nohire>
+  <aic.fleet.hq.contract>合同剩余 [n] 个工作班次</aic.fleet.hq.contract>
+  <aic.fleet.hq.renew>续约 4 班</aic.fleet.hq.renew>
+  <aic.fleet.hq.command.order>当前命令</aic.fleet.hq.command.order>
+  <aic.fleet.hq.command.target>指令目标</aic.fleet.hq.command.target>
+  <aic.fleet.hq.mode>行动模式</aic.fleet.hq.mode>
+  <aic.fleet.hq.mode.free>自由模式</aic.fleet.hq.mode.free>
+  <aic.fleet.hq.mode.explore>探索模式</aic.fleet.hq.mode.explore>
+  <aic.fleet.hq.mode.command>命令模式</aic.fleet.hq.mode.command>
+  <aic.fleet.hq.biome>贸易海域</aic.fleet.hq.biome>
+  <aic.fleet.hq.order.none>待命</aic.fleet.hq.order.none>
+  <aic.fleet.hq.order.move>移动到该位置</aic.fleet.hq.order.move>
+  <aic.fleet.hq.order.guard>驻守站点</aic.fleet.hq.order.guard>
+  <aic.fleet.hq.order.work>执行站点任务</aic.fleet.hq.order.work>
+  <aic.fleet.hq.order.repairbeacon>修复中继站</aic.fleet.hq.order.repairbeacon>
+  <aic.fleet.hq.order.patrolrelay>驻守中继站</aic.fleet.hq.order.patrolrelay>
+  <aic.fleet.hq.order.follow>护航舰队</aic.fleet.hq.order.follow>
+  <aic.fleet.hq.order.intercept>迎击战舰</aic.fleet.hq.order.intercept>
+  <aic.fleet.hq.battlereport>最近战报 · [outcome]（[rounds] 轮）</aic.fleet.hq.battlereport>
+  <aic.fleet.damage.crewloss>模拟船员减员 · [count] 人</aic.fleet.damage.crewloss>
+  <aic.fleet.hq.battle.sunk>击沉敌舰</aic.fleet.hq.battle.sunk>
+  <aic.fleet.hq.battle.salvage>回收（箱） · [items]</aic.fleet.hq.battle.salvage>
+  <aic.fleet.hq.battle.repelled>击退敌舰</aic.fleet.hq.battle.repelled>
+  <aic.fleet.hq.battle.disabled>本舰失去行动能力</aic.fleet.hq.battle.disabled>
+  <aic.fleet.hq.battle.withdrew>本舰撤离</aic.fleet.hq.battle.withdrew>
+  <aic.fleet.hq.battle.engaged>双方交火</aic.fleet.hq.battle.engaged>
+  <aic.fleet.hq.operations>运营配置</aic.fleet.hq.operations>
+  <aic.fleet.hq.armament>武器改装与船况</aic.fleet.hq.armament>
+  <aic.fleet.hq.systemhealth>系统耐久</aic.fleet.hq.systemhealth>
+  <aic.fleet.hq.mounts>已装配的槽位</aic.fleet.hq.mounts>
+  <aic.fleet.hq.replacement>可替换装备</aic.fleet.hq.replacement>
+  <aic.fleet.hq.nomounts>此型号没有可改装槽位。</aic.fleet.hq.nomounts>
+  <aic.fleet.hq.noreplacement>没有可替换的兼容装备</aic.fleet.hq.noreplacement>
+  <aic.fleet.hq.refitstrength>战力　[before] → [after]</aic.fleet.hq.refitstrength>
+  <aic.fleet.hq.fire.empty>空挂点。</aic.fleet.hq.fire.empty>
+  <aic.fleet.hq.fire.profile>设备完好时各轮发数　[shots]\n基础命中率（未计目标机动）[chance]%　·　每次命中伤害 [damage]</aic.fleet.hq.fire.profile>
+  <aic.fleet.hq.fire.simulation>舰队战斗模拟</aic.fleet.hq.fire.simulation>
+  <aic.fleet.hq.fire.smooth>持续射击，每轮按平均伤害结算。</aic.fleet.hq.fire.smooth>
+  <aic.fleet.hq.fire.burst>每一发单独判定命中。</aic.fleet.hq.fire.burst>
+  <aic.fleet.hq.fire.fragments>命中后所有破片生效，每片分别判定命中部位。</aic.fleet.hq.fire.fragments>
+  <aic.fleet.hq.fire.rail>第一段打击船体，第二段有机会命中内部系统。</aic.fleet.hq.fire.rail>
+  <aic.fleet.hq.fire.laser>按结构从完好到重损，伤害为 [levels]。每次命中另有 [risk]% 减员概率，每轮最多减员一人。</aic.fleet.hq.fire.laser>
+  <aic.fleet.hq.fire.cutter>每轮必中一次。优先切割结构，造成双倍伤害（[hull]），击穿后余量按原倍率结算。</aic.fleet.hq.fire.cutter>
+  <aic.fleet.hq.fire.fallback>舰队战斗按单管线圈炮估算此炮，每轮按平均伤害结算。</aic.fleet.hq.fire.fallback>
+  <aic.fleet.hq.install>安装装备</aic.fleet.hq.install>
+  <aic.fleet.hq.refitport>自有舰船停靠本站后可进行改装。</aic.fleet.hq.refitport>
+  <aic.fleet.hq.cancelorder>取消当前命令</aic.fleet.hq.cancelorder>
+  <aic.fleet.hq.funds>运营资金</aic.fleet.hq.funds>
+  <aic.fleet.hq.playerfunds>玩家</aic.fleet.hq.playerfunds>
+  <aic.fleet.hq.stationfunds>站点</aic.fleet.hq.stationfunds>
+  <aic.fleet.hq.fund>拨款 1,000</aic.fleet.hq.fund>
+  <aic.fleet.hq.withdraw>收回 1,000</aic.fleet.hq.withdraw>
+  <aic.fleet.hq.nounitsorder>当前没有可用命令</aic.fleet.hq.nounitsorder>
+  <aic.fleet.hq.commandonly>切换到命令模式即可下令。</aic.fleet.hq.commandonly>
+  <aic.fleet.hq.defenddestination>前往目标港驻防 · [port]</aic.fleet.hq.defenddestination>
+  <aic.fleet.hq.movedestination>前往该舰目的地 · [port]</aic.fleet.hq.movedestination>
+  <aic.fleet.hq.merchantreserve>营业资金保留 6,000 马克，靠港售货后结余汇回母港。</aic.fleet.hq.merchantreserve>
+  <aic.fleet.hq.section.command>舰队指挥</aic.fleet.hq.section.command>
+  <aic.fleet.hq.section.construction>潜艇制造</aic.fleet.hq.section.construction>
+  <aic.fleet.hq.section.configuration>舰队配置</aic.fleet.hq.section.configuration>
+  <aic.fleet.hq.section.contracts>雇佣合同</aic.fleet.hq.section.contracts>
+  <aic.fleet.hq.models>可订造型号</aic.fleet.hq.models>
+  <aic.fleet.hq.currentorder>当前订单</aic.fleet.hq.currentorder>
+  <aic.fleet.hq.nomodels>本站没有可订造的潜艇型号。</aic.fleet.hq.nomodels>
+  <aic.fleet.hq.capacity>货位 [n]</aic.fleet.hq.capacity>
+  <aic.fleet.hq.role>舰船用途</aic.fleet.hq.role>
+  <aic.fleet.hq.startup>启动资金</aic.fleet.hq.startup>
+  <aic.fleet.hq.price>总费用</aic.fleet.hq.price>
+  <aic.fleet.hq.placeorder>确认订造</aic.fleet.hq.placeorder>
+  <aic.fleet.hq.availablecontracts>可雇佣船队</aic.fleet.hq.availablecontracts>
+  <aic.fleet.hq.term>合同期限</aic.fleet.hq.term>
+  <aic.fleet.hq.selectship>选择一支舰队以查看详情。</aic.fleet.hq.selectship>
+  <aic.fleet.hq.repairkit>配备维修备件</aic.fleet.hq.repairkit>
+  <aic.fleet.hq.repairkitcontents>钢、铜、橡胶各 1 件，占用 3 个散货位。</aic.fleet.hq.repairkitcontents>
+  <aic.fleet.hq.cargousage>货位 [used] / [capacity]</aic.fleet.hq.cargousage>
+  <aic.fleet.hq.readiness>驻防战力 [strength]　·　船况 [condition]%　·　船员 [crew]/4</aic.fleet.hq.readiness>
+  <aic.fleet.hq.noquote>此型号当前无法提供订造报价。</aic.fleet.hq.noquote>
+  <aic.fleet.hq.order.salvage>打捞沉船</aic.fleet.hq.order.salvage>
+  <aic.fleet.hq.order.assist>帮助维修舰船</aic.fleet.hq.order.assist>
+  <aic.fleet.hq.order.repairport>前往站点维修</aic.fleet.hq.order.repairport>
+  <aic.fleet.hq.upgrades>舰队升级</aic.fleet.hq.upgrades>
+  <aic.fleet.hq.upgrade.level>等级 [current] / [max]</aic.fleet.hq.upgrade.level>
+  <aic.fleet.hq.upgrade.structure>加固舰体</aic.fleet.hq.upgrade.structure>
+  <aic.fleet.hq.upgrade.structure.description>增加装甲与支撑结构，降低舰队交战中的舰体和系统损伤。</aic.fleet.hq.upgrade.structure.description>
+  <aic.fleet.hq.upgrade.structure.effect>每级减少 6% 来袭伤害，并使舰体拦截率提高 4 个百分点。</aic.fleet.hq.upgrade.structure.effect>
+  <aic.fleet.hq.upgrade.electrical>辅助供电系统</aic.fleet.hq.upgrade.electrical>
+  <aic.fleet.hq.upgrade.electrical.description>改进反应堆供电，为舰船武器提供更稳定的输出。</aic.fleet.hq.upgrade.electrical.description>
+  <aic.fleet.hq.upgrade.electrical.effect>每级提高 8% 的模拟武器输出。</aic.fleet.hq.upgrade.electrical.effect>
+  <aic.fleet.hq.upgrade.mechanical>快速装填系统</aic.fleet.hq.upgrade.mechanical>
+  <aic.fleet.hq.upgrade.mechanical.description>改进装填机构，使舰船武器在舰队交战中更快完成装填。</aic.fleet.hq.upgrade.mechanical.description>
+  <aic.fleet.hq.upgrade.mechanical.effect>每级提高 12 个百分点的模拟炮塔装填速度，最高不超过正常射速。</aic.fleet.hq.upgrade.mechanical.effect>
+  <aic.fleet.hq.upgrade.propulsion>机动推进系统</aic.fleet.hq.upgrade.propulsion>
+  <aic.fleet.hq.upgrade.propulsion.description>改进引擎与转向系统，帮助舰船躲避炮火并撤离交战。</aic.fleet.hq.upgrade.propulsion.description>
+  <aic.fleet.hq.upgrade.propulsion.effect>每级降低敌方 8 个百分点的命中率，并提高 6 个百分点的撤离概率。</aic.fleet.hq.upgrade.propulsion.effect>
+  <aic.fleet.hq.installed>已安装</aic.fleet.hq.installed>
+  <aic.fleet.hq.upgrade.hull>加固舰体</aic.fleet.hq.upgrade.hull>
+  <aic.fleet.hq.upgrade.hull.description>增加装甲与支撑结构，降低舰队交战中的舰体和系统损伤。</aic.fleet.hq.upgrade.hull.description>
+  <aic.fleet.hq.upgrade.hull.effect>每级减少 6% 来袭伤害，并使舰体拦截率提高 4 个百分点。</aic.fleet.hq.upgrade.hull.effect>
+  <aic.fleet.hq.upgrade.engines>机动引擎</aic.fleet.hq.upgrade.engines>
+  <aic.fleet.hq.upgrade.engines.description>改进引擎与转向系统，帮助舰船躲避炮火并撤离交战。</aic.fleet.hq.upgrade.engines.description>
+  <aic.fleet.hq.upgrade.engines.effect>每级降低敌方 8 个百分点的命中率，并提高 6 个百分点的撤离概率。</aic.fleet.hq.upgrade.engines.effect>
+  <aic.fleet.hq.upgrade.reactor>辅助反应堆</aic.fleet.hq.upgrade.reactor>
+  <aic.fleet.hq.upgrade.reactor.description>改善反应堆供电，为舰船武器提供更稳定的输出。</aic.fleet.hq.upgrade.reactor.description>
+  <aic.fleet.hq.upgrade.reactor.effect>每级提高 8% 的模拟武器输出。</aic.fleet.hq.upgrade.reactor.effect>
+  <aic.fleet.hq.upgrade.install>安装升级</aic.fleet.hq.upgrade.install>
+  <aic.fleet.hq.upgrade.maxlevel>已达到最高等级</aic.fleet.hq.upgrade.maxlevel>
+  <aic.fleet.hq.upgrade.back>舰队升级</aic.fleet.hq.upgrade.back>
+  <aic.fleet.hq.mount.fixed>此武器槽位无法更换。</aic.fleet.hq.mount.fixed>
+  <aic.fleet.hq.upgrade.category.structure>结构模块升级</aic.fleet.hq.upgrade.category.structure>
+  <aic.fleet.hq.upgrade.category.electrical>电气模块升级</aic.fleet.hq.upgrade.category.electrical>
+  <aic.fleet.hq.upgrade.category.propulsion>动力模块升级</aic.fleet.hq.upgrade.category.propulsion>
+  <aic.fleet.hq.upgrade.category.mechanical>机械模块升级</aic.fleet.hq.upgrade.category.mechanical>
+  <aic.fleet.hq.upgrade.progress>项目 [count]</aic.fleet.hq.upgrade.progress>
+  <aic.fleet.hq.upgrade.projects>升级项目</aic.fleet.hq.upgrade.projects>
+  <aic.fleet.hq.upgrade.project.reinforcedhull>加固外壳</aic.fleet.hq.upgrade.project.reinforcedhull>
+  <aic.fleet.hq.upgrade.project.reinforcedhull.description>增加装甲与支撑结构，降低舰队交战中的舰体和系统损伤。</aic.fleet.hq.upgrade.project.reinforcedhull.description>
+  <aic.fleet.hq.upgrade.project.reinforcedhull.effect>每级减少 6% 来袭伤害，并使舰体拦截率提高 4 个百分点。</aic.fleet.hq.upgrade.project.reinforcedhull.effect>
+  <aic.fleet.hq.upgrade.project.bulkheads>分舱隔断</aic.fleet.hq.upgrade.project.bulkheads>
+  <aic.fleet.hq.upgrade.project.bulkheads.description>加固舱室之间的隔断，限制穿透舰体的攻击对内部系统造成的损害。</aic.fleet.hq.upgrade.project.bulkheads.description>
+  <aic.fleet.hq.upgrade.project.bulkheads.effect>每级减少 8% 进入内部系统的伤害。</aic.fleet.hq.upgrade.project.bulkheads.effect>
+  <aic.fleet.hq.upgrade.project.auxiliaryreactor>辅助反应堆</aic.fleet.hq.upgrade.project.auxiliaryreactor>
+  <aic.fleet.hq.upgrade.project.auxiliaryreactor.description>改进反应堆输出，为舰队交战中的武器提供更充足的模拟功率。</aic.fleet.hq.upgrade.project.auxiliaryreactor.description>
+  <aic.fleet.hq.upgrade.project.auxiliaryreactor.effect>每级提高 8% 武器模拟输出。</aic.fleet.hq.upgrade.project.auxiliaryreactor.effect>
+  <aic.fleet.hq.upgrade.project.circuitbreakers>电路保护器</aic.fleet.hq.upgrade.project.circuitbreakers>
+  <aic.fleet.hq.upgrade.project.circuitbreakers.description>增加电路隔离和过载保护，减轻电气系统受损时的连锁损伤。</aic.fleet.hq.upgrade.project.circuitbreakers.description>
+  <aic.fleet.hq.upgrade.project.circuitbreakers.effect>每级减少 12% 分配到电气系统的伤害。</aic.fleet.hq.upgrade.project.circuitbreakers.effect>
+  <aic.fleet.hq.upgrade.project.maneuveringthrusters>机动推进器</aic.fleet.hq.upgrade.project.maneuveringthrusters>
+  <aic.fleet.hq.upgrade.project.maneuveringthrusters.description>改进推进器与操舵系统，帮助舰船闪避炮火并撤离交战。</aic.fleet.hq.upgrade.project.maneuveringthrusters.description>
+  <aic.fleet.hq.upgrade.project.maneuveringthrusters.effect>每级降低敌方命中率 8 个百分点，并提高撤离概率 6 个百分点。</aic.fleet.hq.upgrade.project.maneuveringthrusters.effect>
+  <aic.fleet.hq.upgrade.project.emergencythrusters>应急推进器</aic.fleet.hq.upgrade.project.emergencythrusters>
+  <aic.fleet.hq.upgrade.project.emergencythrusters.description>安装应急推进组件，在舰船需要脱离战斗时提供额外推力。</aic.fleet.hq.upgrade.project.emergencythrusters.description>
+  <aic.fleet.hq.upgrade.project.emergencythrusters.effect>每级提高撤离概率 8 个百分点。</aic.fleet.hq.upgrade.project.emergencythrusters.effect>
+  <aic.fleet.hq.upgrade.project.rapidcycling>快速装填机构</aic.fleet.hq.upgrade.project.rapidcycling>
+  <aic.fleet.hq.upgrade.project.rapidcycling.description>改进装填机构，让舰载武器在舰队交战中更快完成装填。</aic.fleet.hq.upgrade.project.rapidcycling.description>
+  <aic.fleet.hq.upgrade.project.rapidcycling.effect>每级提高 12 个百分点的模拟装填速率，最高不超过正常速率。</aic.fleet.hq.upgrade.project.rapidcycling.effect>
+  <aic.fleet.hq.upgrade.project.stabilizedmounts>稳定炮架</aic.fleet.hq.upgrade.project.stabilizedmounts>
+  <aic.fleet.hq.upgrade.project.stabilizedmounts.description>强化炮架稳定器，减少舰船机动对瞄准的影响。</aic.fleet.hq.upgrade.project.stabilizedmounts.description>
+  <aic.fleet.hq.upgrade.project.stabilizedmounts.effect>每级提高武器模拟命中率 4 个百分点。</aic.fleet.hq.upgrade.project.stabilizedmounts.effect>
+  <aic.fleet.hq.catalog.title>武器配置</aic.fleet.hq.catalog.title>
+  <aic.fleet.hq.cancelbuild>取消订单</aic.fleet.hq.cancelbuild>
+  <aic.fleet.hq.cancelbuild.title>取消潜艇建造</aic.fleet.hq.cancelbuild.title>
+  <aic.fleet.hq.cancelbuild.prompt>取消订单，并将已支付资金和建材返还到站点仓库？</aic.fleet.hq.cancelbuild.prompt>
+  <aic.fleet.hq.cancelbuild.confirm>确认取消</aic.fleet.hq.cancelbuild.confirm>
 </infotexts>

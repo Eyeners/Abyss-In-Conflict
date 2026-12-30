@@ -1,0 +1,67 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item name="冻结弹匣" identifier="aic_limb_freeze_cell" category="Fuel" Tags="smallitem,reactorfuel,aic_limb_effect_ammo,aic_test_ammo" maxstacksize="8" scale="0.5" indestructible="true">
+    <Price baseprice="20" sold="false" />
+    <InventoryIcon texture="Content/Items/InventoryIconAtlas.png" sourcerect="576,64,64,64" origin="0.5,0.5" />
+    <Sprite texture="Content/Items/Tools/tools.png" depth="0.55" sourcerect="410,1,19,68" />
+    <Body radius="6" height="55" density="20" />
+    <Holdable handle1="0,0" slots="Any,RightHand,LeftHand" msg="ItemMsgPickUpSelect" />
+    <ItemContainer hideitems="true" capacity="1" itemrotation="90" drawinventory="false" canbeselected="false" SpawnWithId="aic_limb_freeze_bolt" removecontaineditemsondeconstruct="true" showcontainedstateindicator="false">
+      <Containable items="aic_limb_freeze_bolt" />
+      <StatusEffect type="OnUse" target="This" condition="-1" disabledeltatime="true"><SpawnItem identifiers="aic_limb_freeze_bolt" spawnposition="ThisInventory" /></StatusEffect>
+    </ItemContainer>
+  </Item>
+
+  <Item name="焚毁弹匣" identifier="aic_limb_incineration_cell" category="Fuel" Tags="smallitem,reactorfuel,aic_limb_effect_ammo,aic_test_ammo" maxstacksize="8" scale="0.5" indestructible="true">
+    <Price baseprice="20" sold="false" />
+    <InventoryIcon texture="Content/Items/InventoryIconAtlas.png" sourcerect="576,64,64,64" origin="0.5,0.5" />
+    <Sprite texture="Content/Items/Tools/tools.png" depth="0.55" sourcerect="410,1,19,68" />
+    <Body radius="6" height="55" density="20" />
+    <Holdable handle1="0,0" slots="Any,RightHand,LeftHand" msg="ItemMsgPickUpSelect" />
+    <ItemContainer hideitems="true" capacity="1" itemrotation="90" drawinventory="false" canbeselected="false" SpawnWithId="aic_limb_incineration_bolt" removecontaineditemsondeconstruct="true" showcontainedstateindicator="false">
+      <Containable items="aic_limb_incineration_bolt" />
+      <StatusEffect type="OnUse" target="This" condition="-1" disabledeltatime="true"><SpawnItem identifiers="aic_limb_incineration_bolt" spawnposition="ThisInventory" /></StatusEffect>
+    </ItemContainer>
+  </Item>
+
+  <Item name="冻结弹束" identifier="aic_limb_freeze_bolt" category="Weapon" scale="0.5" sonarsize="2" hideinmenus="true">
+    <Sprite texture="Content/Items/Weapons/weapons_new.png" sourcerect="143,414,113,9" depth="0.55" origin="0.5,0.5" />
+    <Body width="170" height="10" density="20" />
+    <Holdable slots="RightHand+LeftHand" holdpos="0,-50" handle1="-10,0" handle2="10,0" aimable="false" />
+    <Projectile characterusable="false" hitscan="true" removeonhit="true">
+      <ParticleEmitter particle="tracernucleargun" particleamount="1" velocitymin="0" velocitymax="0" scalemultiplier="1,0.75" colormultiplier="180,220,255,255" />
+      <Attack structuredamage="0" targetforce="0" itemdamage="0" severlimbsprobability="0" penetration="0">
+        <Affliction identifier="aic_limb_freeze" strength="60" />
+      </Attack>
+      <StatusEffect type="OnImpact" target="UseTarget">
+        <ParticleEmitter particle="ElectricShock" drawontop="true" distancemin="5" distancemax="18" particleamount="4" scalemin="0.08" scalemax="0.12" colormultiplier="180,220,255,220" />
+      </StatusEffect>
+      <StatusEffect type="OnNotContained" target="This"><Remove /></StatusEffect>
+    </Projectile>
+  </Item>
+
+  <Item name="焚毁弹束" identifier="aic_limb_incineration_bolt" category="Weapon" scale="0.5" sonarsize="2" hideinmenus="true">
+    <Sprite texture="Content/Items/Weapons/weapons_new.png" sourcerect="143,414,113,9" depth="0.55" origin="0.5,0.5" />
+    <Body width="170" height="10" density="20" />
+    <Holdable slots="RightHand+LeftHand" holdpos="0,-50" handle1="-10,0" handle2="10,0" aimable="false" />
+    <Projectile characterusable="false" hitscan="true" removeonhit="true">
+      <ParticleEmitter particle="tracernucleargun" particleamount="1" velocitymin="0" velocitymax="0" scalemultiplier="1,0.75" colormultiplier="255,150,80,255" />
+      <Attack structuredamage="0" targetforce="0" itemdamage="0" severlimbsprobability="0" penetration="0">
+        <Affliction identifier="aic_incineration" strength="100" />
+      </Attack>
+      <StatusEffect type="OnImpact" target="UseTarget">
+        <ParticleEmitter particle="muzzleflashnucleargun" anglemin="0" anglemax="360" particleamount="6" velocitymin="0" scalemin="0.5" scalemax="0.8" colormultiplier="255,150,80,255" />
+        <ParticleEmitter particle="weldspark" particleamount="4" anglemin="0" anglemax="360" velocitymin="200" velocitymax="350" scalemin="0.8" scalemax="1.3" drawontop="true" colormultiplier="255,180,120,180" />
+      </StatusEffect>
+      <StatusEffect type="OnNotContained" target="This"><Remove /></StatusEffect>
+    </Projectile>
+  </Item>
+
+  <Item name="冻结碎裂视觉" identifier="aic_limb_freeze_fragment_visual" category="Weapon" scale="0.01" hideinmenus="true">
+    <Sprite texture="Content/Items/Weapons/weapons_new.png" sourcerect="143,414,1,1" depth="0.99" origin="0.5,0.5" />
+    <Body width="1" height="1" density="1" />
+    <Projectile characterusable="false" hitscan="true" removeonhit="true">
+      <ParticleEmitter particle="whitegoosplash" particleamount="1" anglemin="0" anglemax="360" velocitymin="40" velocitymax="180" scalemin="0.2" scalemax="0.45" colormultiplier="180,220,255,255" />
+    </Projectile>
+  </Item>
+</Items>

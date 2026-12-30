@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using Barotrauma;
 using Barotrauma.Items.Components;
 using HarmonyLib;
+using Microsoft.Xna.Framework;
 
 namespace AIC.Components
 {
@@ -21,12 +21,20 @@ namespace AIC.Components
 
         public HullCleanZone(Item item, ContentXElement element) : base(item, element)
         {
-            IsActive = true;
             Zones.Add(this);
             EnsurePatched();
         }
 
-        public override void Update(float deltaTime, Camera cam) { }
+        protected override void RemoveComponentSpecific()
+        {
+            base.RemoveComponentSpecific();
+            Zones.Remove(this);
+            if (Zones.Count == 0 && harmony != null)
+            {
+                harmony.UnpatchSelf();
+                harmony = null;
+            }
+        }
 
         public override void ReceiveSignal(Signal signal, Connection connection)
         {
@@ -42,15 +50,14 @@ namespace AIC.Components
             if (harmony != null) return;
             try
             {
-                harmony = new Harmony("aic.hullcleanzone");
-                Type decalType = AccessTools.TypeByName("Barotrauma.Decal");
-                if (decalType == null) return;
+                // The numeric-ID overload forwards here as well.
+                var addDecal = AccessTools.Method(typeof(Hull), nameof(Hull.AddDecal),
+                    new[] { typeof(Identifier), typeof(Vector2), typeof(float), typeof(bool), typeof(bool), typeof(int?) });
+                if (addDecal == null) throw new MissingMethodException(typeof(Hull).FullName, nameof(Hull.AddDecal));
 
-                foreach (MethodInfo method in decalType.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static))
-                {
-                    if (method.Name != "AddDecal") continue;
-                    harmony.Patch(method, prefix: new HarmonyMethod(typeof(HullCleanZone), nameof(AddDecalPrefix)));
-                }
+                var patch = new Harmony("aic.hullcleanzone");
+                patch.Patch(addDecal, prefix: new HarmonyMethod(typeof(HullCleanZone), nameof(AddDecalPrefix)));
+                harmony = patch;
             }
             catch (Exception e)
             {
@@ -58,17 +65,16 @@ namespace AIC.Components
             }
         }
 
-        private static bool AddDecalPrefix(object[] __args)
+        private static bool AddDecalPrefix(Hull __instance, bool __3, ref Decal __result)
         {
-            for (int i = Zones.Count - 1; i >= 0; i--)
+            // The game also uses the network-event flag when loading saved decals.
+            if (__3) return true;
+            foreach (HullCleanZone zone in Zones)
             {
-                HullCleanZone zone = Zones[i];
-                if (zone?.Item == null || zone.Item.Removed) { Zones.RemoveAt(i); continue; }
-                if (!zone.Enabled || zone.Item.CurrentHull == null) continue;
-
-                foreach (object arg in __args)
+                if (zone.Enabled && !zone.Item.Removed && zone.Item.CurrentHull == __instance)
                 {
-                    if (arg is Hull hull && hull == zone.Item.CurrentHull) return false;
+                    __result = null;
+                    return false;
                 }
             }
             return true;

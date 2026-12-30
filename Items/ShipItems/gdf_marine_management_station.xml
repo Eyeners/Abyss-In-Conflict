@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item identifier="aicgdfmarinemanagementstation" category="Misc" tags="gdf,workstation" scale="0.5">
+    <InventoryIcon texture="%ModDir%/Items/ShipItems/gdf_marine_management_station.png" sourcerect="0,0,494,836" origin="0.5,0.5" />
+    <Sprite texture="%ModDir%/Items/ShipItems/gdf_marine_management_station.png" sourcerect="0,0,494,836" origin="0.5,0.5" depth="0.91" />
+  </Item>
+</Items>

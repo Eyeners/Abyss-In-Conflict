@@ -112,6 +112,9 @@ namespace AIC.Components
         }
         private static readonly Dictionary<HumanAIController, State> states = new();
         private static readonly Dictionary<Character, Contact> contacts = new();
+        private static readonly List<State> stateSnapshot = new();
+        private static readonly List<KeyValuePair<Character, Contact>> contactSnapshot = new();
+        private static readonly HashSet<Character> trackedTargets = new();
         private sealed class RemovedCombat { }
         private static ConditionalWeakTable<AIObjectiveCombat, RemovedCombat> removedCombats = new();
         private static double nextThink;
@@ -203,10 +206,13 @@ namespace AIC.Components
                 }
                 if (!contacts.ContainsKey(state.Target)) contacts[state.Target] = new Contact { LastAnySeen = now };
             }
-            var snapshot = states.Values.ToArray();
-            var trackedTargets = new HashSet<Character>();
-            foreach (var state in snapshot) trackedTargets.Add(state.Target);
-            foreach (var pair in contacts.ToArray())
+            stateSnapshot.Clear();
+            stateSnapshot.AddRange(states.Values);
+            trackedTargets.Clear();
+            foreach (var state in stateSnapshot) trackedTargets.Add(state.Target);
+            contactSnapshot.Clear();
+            foreach (var pair in contacts) contactSnapshot.Add(pair);
+            foreach (var pair in contactSnapshot)
             {
                 var target = pair.Key;
                 if (target.Removed || target.IsDead || !trackedTargets.Contains(target))
@@ -230,7 +236,7 @@ namespace AIC.Components
                 }
                 if (anyVisible) pair.Value.LastAnySeen = now;
             }
-            foreach (var state in snapshot)
+            foreach (var state in stateSnapshot)
             {
                 if (!Valid(state) || (state.Searching && now >= state.Until))
                 { Stop(state); states.Remove(state.AI); continue; }
@@ -352,6 +358,7 @@ namespace AIC.Components
         {
             foreach (var state in states.Values) Stop(state);
             states.Clear(); contacts.Clear(); removedCombats = new(); nextThink = 0;
+            stateSnapshot.Clear(); contactSnapshot.Clear(); trackedTargets.Clear();
         }
         public void Dispose() { harmony?.UnpatchSelf(); Clear(); }
         public void PreInitPatching() { }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Janitor</title>
+  <g fill="#A3DCCD">
+    <path d="M47 13q-2-5 3-7l5-2q5-2 7 3l15 43H60z"/>
+    <path d="M23 56q2-4 8-4h67q5 0 8 4l10 15q2 5-4 6H14q-6-1-3-7z"/>
+    <path d="M23 83h15l-9 24q-2 5-7 5H12zm21 0h15l-9 24q-2 5-7 5H33zm21 0h15l-9 24q-2 5-7 5H54zm21 0h15l-9 24q-2 5-7 5H75z"/>
+  </g>
+</svg>

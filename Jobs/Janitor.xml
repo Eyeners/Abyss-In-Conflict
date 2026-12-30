@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Jobs>
+  <Job identifier="aicjanitor" hiddenjob="true" onlyjobspecificdialog="false" minnumber="0" maxnumber="0"
+       initialcount="0" idlebehavior="StayInHull" uicolor="134,196,179">
+    <JobIcon>
+      <Sprite texture="%ModDir%/Items/ShipItems/janitor_broom.png" sourcerect="0,0,128,128" origin="0.5,0.5" />
+    </JobIcon>
+    <JobIconSmall>
+      <Sprite texture="%ModDir%/Items/ShipItems/janitor_broom.png" sourcerect="0,0,128,128" origin="0.5,0.5" />
+    </JobIconSmall>
+    <AutonomousObjectives>
+      <Order identifier="extinguishfires" prioritymodifier="0.99" />
+      <Order identifier="rescue" prioritymodifier="0.66" />
+      <Order identifier="fightintruders" prioritymodifier="0.33" />
+    </AutonomousObjectives>
+  </Job>
+</Jobs>

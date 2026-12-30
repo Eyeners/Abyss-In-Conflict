@@ -62,12 +62,12 @@
   <aic_chisha_smoke lifetime="1.6" lifetimemin="1.1" animduration="1.6" loopanim="false" startsizemin="0.22,0.22" startsizemax="0.35,0.35" sizechangemin="0.12,0.12" sizechangemax="0.2,0.2" drag="0.4" velocitychange="0,0" usecollision="true" deleteoncollision="false" collisionradius="5" invariantcollisionsize="true" friction="0.4" restitution="0.05" startcolor="110,90,65,60" middlecolor="85,75,65,150" usemiddlecolor="true" endcolor="55,50,45,0" drawtarget="Both" blendstate="AlphaBlend" priority="2">
     <animatedsprite texture="Content/Particles/SmokeParticleSheet.png" sourcerect="0,0,1024,1024" columns="5" rows="5" origin="0.5,0.5" />
   </aic_chisha_smoke>
-  <aic_atmos_jet_trail lifetime="0.09" lifetimemin="0.05" startsizemin="0.32,0.075" startsizemax="0.56,0.12" usecollision="false" startcolor="255,255,187,255" endcolor="255,220,0,0" drawtarget="Both" blendstate="Additive" priority="3">
-    <sprite texture="Content/Particles/ParticleAtlas.png" sourcerect="256,128,128,128" origin="0.5,0.5" />
+  <aic_atmos_jet_trail lifetime="0.12" lifetimemin="0.08" rotatetodirection="true" drag="0.08" usecollision="false" startcolor="225,250,255,245" middlecolor="90,205,255,225" usemiddlecolor="true" endcolor="35,120,255,0" startsizemin="0.22,0.22" startsizemax="0.32,0.32" sizechangemin="0.03,0.03" sizechangemax="0.05,0.05" drawtarget="Both" drawontop="true" blendstate="Additive" priority="3">
+    <sprite texture="Content/Particles/ParticleAtlas.png" sourcerect="395,41,108,11" origin="0.1,0.5" />
   </aic_atmos_jet_trail>
-  <aic_atmos_jet_smoke lifetime="0.25" lifetimemin="0.15" startsizemin="0.14,0.14" startsizemax="0.24,0.24" sizechangemin="0.2,0.2" sizechangemax="0.4,0.4" drag="0.2" usecollision="false" startcolor="200,195,170,130" endcolor="160,160,155,0" drawtarget="Both" blendstate="AlphaBlend" priority="2">
-    <sprite texture="Content/Particles/ParticleAtlas.png" sourcerect="256,128,128,128" origin="0.5,0.5" />
-  </aic_atmos_jet_smoke>
+  <aic_atmos_jet_spark lifetime="0.16" lifetimemin="0.1" drag="0.06" usecollision="false" startcolor="225,250,255,255" middlecolor="60,185,255,230" usemiddlecolor="true" endcolor="35,115,255,0" startsizemin="0.055,0.055" startsizemax="0.085,0.085" sizechangemin="0.015,0.015" sizechangemax="0.025,0.025" drawtarget="Both" drawontop="true" blendstate="Additive" priority="3">
+    <sprite texture="Content/Particles/ParticleAtlas.png" sourcerect="128,240,32,32" origin="0.5,0.5" />
+  </aic_atmos_jet_spark>
   <aic_foehn_dash_steam lifetime="0.65" lifetimemin="0.4" startsizemin="0.23,0.23" startsizemax="0.4,0.4" sizechangemin="0.4,0.4" sizechangemax="0.7,0.7" startrotationmin="0" startrotationmax="360" drag="0.5" velocitychange="0,15" usecollision="false" startcolor="230,240,245,235" endcolor="220,235,245,0" drawtarget="Both" drawontop="true" blendstate="AlphaBlend" priority="3">
     <sprite texture="Content/Particles/ParticleAtlas.png" sourcerect="256,128,128,128" origin="0.5,0.5" />
   </aic_foehn_dash_steam>
@@ -281,4 +281,19 @@
   <aic_obscuring_smoke_swirl lifetime="1.4" lifetimemin="1.2" animduration="1.4" loopanim="true" startsizemin="0.25,0.25" startsizemax="0.35,0.35" sizechangemin="0.1,0.1" sizechangemax="0.14,0.14" startrotationmin="0" startrotationmax="360" angularvelocitymin="-12" angularvelocitymax="12" startcolor="90,94,100,180" endcolor="55,59,65,0" growtime="0.12" velocitychange="0,0" velocitychangewater="0,0" drag="0.8" waterdrag="0.8" usecollision="false" drawtarget="Both" blendstate="AlphaBlend" drawontop="false" priority="1">
     <animatedsprite texture="Content/Particles/Smoke.png" sourcerect="0,0,4096,4096" columns="8" rows="8" origin="0.5,0.5" />
   </aic_obscuring_smoke_swirl>
+  <aic_cryo_vapor lifetime="1.6" lifetimemin="1.35" animduration="1.6" loopanim="false" startsizemin="0.95,0.95" startsizemax="1.15,1.15" sizechangemin="0.55,0.55" sizechangemax="0.7,0.7" growtime="0.14" startrotationmin="0" startrotationmax="360" angularvelocitymin="-12" angularvelocitymax="12" startcolor="230,252,255,188" middlecolor="155,215,255,146" endcolor="110,174,235,0" usemiddlecolor="true" velocitychange="0,-8" velocitychangewater="0,6" drag="0.8" waterdrag="0.8" usecollision="true" collisionradius="38" deleteoncollision="false" friction="0.1" restitution="0" drawtarget="Both" blendstate="AlphaBlend" drawontop="false" priority="1">
+    <animatedsprite texture="Content/Particles/SmokeParticleSheet.png" sourcerect="0,0,1024,1024" columns="5" rows="5" origin="0.5,0.5" />
+  </aic_cryo_vapor>
+  <aic_cryo_flecks lifetime="0.95" lifetimemin="0.5" startsizemin="0.07,0.07" startsizemax="0.2,0.2" startrotationmin="0" startrotationmax="360" angularvelocitymin="-150" angularvelocitymax="150" startcolor="236,255,255,245" endcolor="165,224,255,0" velocitychange="0,-85" velocitychangewater="0,-12" drag="0.6" waterdrag="1" usecollision="false" drawtarget="Both" blendstate="AlphaBlend" drawontop="false" priority="0">
+    <sprite texture="Content/Particles/ParticleAtlas.png" sourcerect="0,64,32,32" />
+    <sprite texture="Content/Particles/ParticleAtlas.png" sourcerect="32,64,32,32" />
+    <sprite texture="Content/Particles/ParticleAtlas.png" sourcerect="64,64,32,32" />
+    <sprite texture="Content/Particles/ParticleAtlas.png" sourcerect="96,64,32,32" />
+  </aic_cryo_flecks>
+  <aic_magnetic_orb_glow lifetime="0.2" lifetimemin="0.12" startsizemin="0.08,0.08" startsizemax="0.16,0.16" sizechangemin="0.12,0.12" sizechangemax="0.2,0.2" growtime="0.02" usecollision="false" canentersubs="true" startcolor="85,180,255,210" endcolor="40,115,255,0" drawtarget="Both" drawontop="true" blendstate="Additive" priority="8">
+    <sprite texture="Content/Lights/pointlight_bright.png" origin="0.5,0.5" />
+  </aic_magnetic_orb_glow>
+  <aic_magnetic_orb_burst lifetime="0.55" lifetimemin="0" startdelaymin="0" startdelaymax="0" angularvelocitymin="0" angularvelocitymax="0" startrotationmin="0" startrotationmax="360" rotatetodirection="False" drag="0" waterdrag="0" velocitychange="0,0" velocitychangewater="0,0" canentersubs="True" collisionradius="1" usecollision="False" deleteoncollision="False" startsizemin="1,1" startsizemax="1,1" sizechangemin="0,0" sizechangemax="0,0" growtime="0" startcolor="255,255,255,255" middlecolor="255,255,255,255" endcolor="90,175,255,0" usemiddlecolor="True" drawtarget="Both" drawontop="True" blendstate="Additive" priority="12" animduration="0.55" loopanim="False">
+    <animatedsprite texture="%ModDir%/Items/Weapons/aic_blue_plasma_explosion.png" sourcerect="0,0,4608,1024" columns="9" rows="2" origin="0.5,0.5" premultiplyalpha="false" />
+  </aic_magnetic_orb_burst>
 </prefabs>

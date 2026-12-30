@@ -35,7 +35,7 @@
     <Pickable slots="Any" />
     <Projectile characterusable="false" hitscan="true" maxtargetstohit="1" removeonhit="true" damagedoors="true">
       <Attack structuredamage="0" itemdamage="0" targetforce="0" severlimbsprobability="0" />
-      <StatusEffect type="OnNotContained" target="This" delay="2"><Remove /></StatusEffect>
+      <StatusEffect type="OnNotContained" target="This" delay="2" stackable="false"><Remove /></StatusEffect>
     </Projectile>
     <AICOrbitalDesignation />
   </Item>
@@ -72,7 +72,7 @@
       <StatusEffect type="OnImpact" target="UseTarget">
         <ParticleEmitter particle="aic_orbital_impact_wide" anglemin="0" anglemax="360" particleamount="10" velocitymin="0" scalemin="2.75735" scalemax="4.41176" />
       </StatusEffect>
-      <StatusEffect type="OnNotContained" target="This" delay="1"><Remove /></StatusEffect>
+      <StatusEffect type="OnNotContained" target="This" delay="1" stackable="false"><Remove /></StatusEffect>
     </Projectile>
   </Item>
 </Items>

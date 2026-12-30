@@ -106,7 +106,7 @@
       <StatusEffect type="OnUse" target="This" snapped="true" delay="5" checkconditionalalways="true">
         <Conditional targetitemcomponent="Projectile" isstucktotarget="false" />
       </StatusEffect>
-      <StatusEffect type="Always" target="This" delay="0.5" checkconditionalalways="true">
+      <StatusEffect type="Always" target="This" delay="0.5" stackable="false" checkconditionalalways="true">
         <Conditional snapped="true" />
         <Remove />
       </StatusEffect>

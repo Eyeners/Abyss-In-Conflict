@@ -15,13 +15,13 @@ namespace AIC.Components
         internal readonly record struct Part(Texture2D Texture, Rectangle Source, Vector2 Position,
             Vector2 Origin, float Rotation, float Scale, SpriteEffects Flip, float Depth);
 
-        internal static void Collect(Character target, List<Part> parts)
+        internal static void Collect(Character target, List<Part> parts, bool refreshPosition = true)
         {
             parts.Clear();
             foreach (var limb in target.AnimController.Limbs)
             {
                 if (limb.Removed || limb.IsSevered || limb.body?.Enabled != true) continue;
-                limb.body.UpdateDrawPosition();
+                if (refreshPosition) limb.body.UpdateDrawPosition();
                 Sprite sprite = limb.ActiveSprite;
                 if (sprite?.Texture == null) continue;
                 var flip = limb.Dir < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;

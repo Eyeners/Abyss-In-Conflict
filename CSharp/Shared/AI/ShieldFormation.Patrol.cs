@@ -30,10 +30,42 @@ namespace AIC.Components
             internal readonly Dictionary<Vector2, double> FailedDestinations = new();
             internal readonly Dictionary<Character, Vector2> Progress = new();
             internal readonly Dictionary<Character, double> ProgressAt = new();
+            internal readonly List<Character> EngageObservers = new(5);
+            internal readonly List<Character> EngageFollowers = new(4);
+        }
+        private readonly struct RecruitmentCandidate
+        {
+            internal readonly Character Character;
+            internal readonly float DistanceSquared;
+            internal readonly int TieBreaker;
+
+            internal RecruitmentCandidate(Character character, float distanceSquared, int tieBreaker)
+            {
+                Character = character;
+                DistanceSquared = distanceSquared;
+                TieBreaker = tieBreaker;
+            }
         }
         private static readonly List<Patrol> patrols = new();
+        private static readonly List<Patrol> patrolSnapshot = new();
+        private static readonly List<Character> followerSnapshot = new(4);
+        private static readonly List<RecruitmentCandidate> recruitmentCandidates = new(4);
         private static readonly Dictionary<Character, Patrol> patrolMembers = new();
         private static double nextPatrol;
+        private static void KeepNearestRecruitmentCandidate(Character character, float distanceSquared, int tieBreaker, int limit)
+        {
+            int insertAt = 0;
+            while (insertAt < recruitmentCandidates.Count)
+            {
+                var existing = recruitmentCandidates[insertAt];
+                int distanceOrder = existing.DistanceSquared.CompareTo(distanceSquared);
+                if (distanceOrder > 0 || distanceOrder == 0 && existing.TieBreaker > tieBreaker) break;
+                insertAt++;
+            }
+            if (insertAt >= limit) return;
+            recruitmentCandidates.Insert(insertAt, new RecruitmentCandidate(character, distanceSquared, tieBreaker));
+            if (recruitmentCandidates.Count > limit) recruitmentCandidates.RemoveAt(recruitmentCandidates.Count - 1);
+        }
         internal static float PatrolSlotX(float leader, float facing, int index) => leader - facing * 35 * (index + 1);
         internal static bool PatrolReached(Vector2 position, Vector2 goal) => Math.Abs(position.X - goal.X) <= 30
             && Math.Abs(position.Y - goal.Y) < 100;
@@ -142,14 +174,20 @@ namespace AIC.Components
         private static void UpdatePatrols()
         {
             UpdateReturns();
-            foreach (var p in patrols.ToArray()) EngagePatrol(p);
+            patrolSnapshot.Clear();
+            patrolSnapshot.AddRange(patrols);
+            foreach (var p in patrolSnapshot) EngagePatrol(p);
             if (Timing.TotalTime < nextPatrol) return;
             nextPatrol = Timing.TotalTime + .5;
-            foreach (var p in patrols.ToArray())
+            patrolSnapshot.Clear();
+            patrolSnapshot.AddRange(patrols);
+            foreach (var p in patrolSnapshot)
             {
                 if (!AdvancePatrol(p)) continue;
                 if (!PatrolValid(p)) { LeavePatrol(p); continue; }
-                foreach (var c in p.Followers.ToArray())
+                followerSnapshot.Clear();
+                followerSnapshot.AddRange(p.Followers);
+                foreach (var c in followerSnapshot)
                     if (!Usable(c) || !p.RetainedFormation && p.AdvanceEnemy == null && !CautiousInvestigation.IsCautious(c)
                         || (p.AdvanceEnemy == null ? c.CurrentHull != p.Leader.CurrentHull : c.Submarine != p.Leader.Submarine)
                         || Vector2.DistanceSquared(c.Position, p.Leader.Position) > 700 * 700)
@@ -174,13 +212,26 @@ namespace AIC.Components
             foreach (var p in patrols)
             {
                 bool added = false;
-                foreach (var c in Character.CharacterList.Where(c => Usable(c) && !PlayerAssigned(c) && !members.ContainsKey(c)
-                    && !patrolMembers.ContainsKey(c) && !Returning(c) && Available(c) && Friendly(p.Leader, c)
-                    && c.CurrentHull == p.Leader.CurrentHull && (p.AdvanceEnemy != null || CautiousInvestigation.IsCautious(c))
-                    && Vector2.DistanceSquared(c.Position, p.Leader.Position) < 500 * 500)
-                    .OrderBy(c => Vector2.DistanceSquared(c.Position, p.Leader.Position)))
+                int availableSlots = 4 - p.Followers.Count - ReturningCount(p);
+                recruitmentCandidates.Clear();
+                if (availableSlots > 0)
                 {
-                    if (p.Followers.Count + ReturningCount(p) >= 4) break;
+                    int characterOrder = 0;
+                    foreach (var c in Character.CharacterList)
+                    {
+                        int tieBreaker = characterOrder++;
+                        if (!Usable(c) || PlayerAssigned(c) || members.ContainsKey(c)
+                            || patrolMembers.ContainsKey(c) || Returning(c) || !Available(c)
+                            || !Friendly(p.Leader, c) || c.CurrentHull != p.Leader.CurrentHull
+                            || p.AdvanceEnemy == null && !CautiousInvestigation.IsCautious(c)) continue;
+                        float distanceSquared = Vector2.DistanceSquared(c.Position, p.Leader.Position);
+                        if (distanceSquared >= 500 * 500) continue;
+                        KeepNearestRecruitmentCandidate(c, distanceSquared, tieBreaker, availableSlots);
+                    }
+                }
+                foreach (var candidate in recruitmentCandidates)
+                {
+                    var c = candidate.Character;
                     p.Followers.Add(c); patrolMembers[c] = p;
                     added = true;
                     p.Progress[c] = c.Position; p.ProgressAt[c] = Timing.TotalTime;
@@ -196,9 +247,13 @@ namespace AIC.Components
                 }
                 // Don't change slots on every refresh just because two bodies momentarily overlap.
                 if (added) Compact(p);
-                p.Speed = 0;
-                p.Speed = PatrolCruiseSpeed(new[] { p.Leader }.Concat(p.Followers.Where(c => !MovementImpaired(c)))
-                    .Min(c => c.AnimController.GetCurrentSpeed(false) * Math.Max(.05f, c.SpeedMultiplier)));
+                float slowestSpeed = p.Leader.AnimController.GetCurrentSpeed(false)
+                    * Math.Max(.05f, p.Leader.SpeedMultiplier);
+                foreach (var c in p.Followers)
+                    if (!MovementImpaired(c))
+                        slowestSpeed = Math.Min(slowestSpeed,
+                            c.AnimController.GetCurrentSpeed(false) * Math.Max(.05f, c.SpeedMultiplier));
+                p.Speed = PatrolCruiseSpeed(slowestSpeed);
             }
         }
         private static bool StepPatrol(AIController ai, float deltaTime)

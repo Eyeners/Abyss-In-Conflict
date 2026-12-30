@@ -635,7 +635,6 @@ namespace AIC.Components
                 || GameMain.NetworkMember?.IsClient == true || (!automatic && user.IsIncapacitated)) return;
             var state = States.GetValue(user, _ => new RecallState());
             if ((!navigationRecovery && Timing.TotalTime < state.NextUse) || (automatic && state.Locked)) return;
-            state.NextUse = Timing.TotalTime + (aiJump ? 3 : 1);
             bool jump = (JumpMode || aiJump) && !automatic;
             float cost = jump ? 3 : 6;
             var core = Item.GetComponent<ItemContainer>()?.Inventory.GetItemAt(0);
@@ -667,15 +666,16 @@ namespace AIC.Components
             teleportAt = Timing.TotalTime + 0.3;
             pendingTeleport = () =>
             {
-            if (!Worn(user) || core.Removed || core.Condition < cost
-                || Item.GetComponent<ItemContainer>()?.Inventory.GetItemAt(0) != core) return;
-            MoveUser(user, destination, true);
-            hitbox.Update(Item, user);
-            core.Condition -= cost;
-            if (core.Condition <= 0) Entity.Spawner.AddItemToRemoveQueue(core);
-            Entity.Spawner.AddItemToSpawnQueue(sound, destination);
-            if (jump) ApplyJumpDisorder(user, blast, destination);
-            if (automatic || user.Vitality <= 0) state.Locked = true;
+                if (!Worn(user) || core.Removed || core.Condition < cost
+                    || Item.GetComponent<ItemContainer>()?.Inventory.GetItemAt(0) != core) return;
+                MoveUser(user, destination, true);
+                hitbox.Update(Item, user);
+                core.Condition -= cost;
+                if (core.Condition <= 0) Entity.Spawner.AddItemToRemoveQueue(core);
+                Entity.Spawner.AddItemToSpawnQueue(sound, destination);
+                if (jump) ApplyJumpDisorder(user, blast, destination);
+                state.NextUse = Timing.TotalTime + (aiJump ? 3 : 1);
+                if (automatic || user.Vitality <= 0) state.Locked = true;
             };
         }
 
@@ -715,9 +715,13 @@ namespace AIC.Components
         private static void MoveCharacter(Character user, Vector2 destination)
         {
             // Release world-space constraints before moving the complete character ragdoll.
+            Vector2 displacement = destination - user.WorldPosition;
             var boots = MagneticBoots.Get(user);
             if (boots != null) { boots.WallWalk.Reset(); boots.Release(); }
             RecallRopeRegistry.SnapConnected(user);
+            HumanJumpClimb.ReleaseForTeleport(user, displacement);
+            if (user.SelectedItem?.GetComponent<Ladder>() != null) user.SelectedItem = null;
+            if (user.SelectedSecondaryItem?.GetComponent<Ladder>() != null) user.SelectedSecondaryItem = null;
             user.TeleportTo(destination);
             var anim = user.AnimController;
             if (anim?.Collider != null) anim.Collider.LinearVelocity = Vector2.Zero;

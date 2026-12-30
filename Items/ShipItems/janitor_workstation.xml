@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item identifier="aicjanitorworkstation" category="Misc" tags="workstation" scale="0.3333" isshootable="true" grabwhenselected="true">
+    <Sprite texture="%ModDir%/Items/清洁工工作站.png" sourcerect="0,0,332,400" origin="0.5,0.5" depth="0.75" premultiplyalpha="false" />
+    <WorkstationComponent overridingjobidentifier="aicjanitor" jobtitle="jobname.aicjanitor" menuorder="3"
+                          maxassignednpcs="1" indicatorcolor="134,196,179,255"
+                          conversationeventidentifier="aicjanitorconversation" conversationspeakertag="aicoutpostjanitor" />
+    <CatalogItem catalog="devicecatalog" category="devicesmaintenance" cost="200" attachestofloor="true" maxperoutpost="1">
+      <ResourceCost item="iron" amount="2" />
+      <ResourceCost item="plastic" amount="1" />
+    </CatalogItem>
+  </Item>
+</Items>

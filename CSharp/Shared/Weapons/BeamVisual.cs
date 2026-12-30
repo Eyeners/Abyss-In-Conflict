@@ -34,47 +34,53 @@ namespace AIC.Components
 #if CLIENT
         private static Harmony harmony;
         private static Texture2D pixel;
-        private static readonly List<BeamVisual> all = new List<BeamVisual>();
+        private static readonly List<BeamVisual> activeBeams = new List<BeamVisual>();
 
-        private double lastUse = -999.0;
+        private double lastUse;
         private Vector2 rayStart;
         private Vector2 rayEnd;
         private bool hasRay;
 
-        #endif
+#endif
 
         public BeamVisual(Item item, ContentXElement element) : base(item, element)
         {
-            IsActive = true;
 #if CLIENT
-            all.Add(this);
             EnsurePatched();
 #endif
         }
 
-        public override void Update(float deltaTime, Camera cam) { }
-
 #if CLIENT
+        protected override void RemoveComponentSpecific()
+        {
+            base.RemoveComponentSpecific();
+            if (!hasRay) { return; }
+            activeBeams.Remove(this);
+            hasRay = false;
+        }
+
         private static void EnsurePatched()
         {
             if (harmony != null) { return; }
+            var patch = new Harmony("aic.beamvisual");
             try
             {
-                harmony = new Harmony("aic.beamvisual");
+                var useTool = AccessTools.Method(typeof(RepairTool), nameof(RepairTool.UseProjSpecific),
+                    new[] { typeof(float), typeof(Vector2), typeof(Vector2) });
+                var drawMap = AccessTools.Method(typeof(GameScreen), "DrawMap",
+                    new[] { typeof(GraphicsDevice), typeof(SpriteBatch), typeof(double) });
+                if (useTool == null || drawMap == null)
+                {
+                    throw new MissingMethodException("RepairTool.UseProjSpecific or GameScreen.DrawMap");
+                }
 
-                harmony.Patch(
-                    AccessTools.Method(typeof(RepairTool), nameof(RepairTool.UseProjSpecific),
-                        new[] { typeof(float), typeof(Vector2), typeof(Vector2) }),
-                    postfix: new HarmonyMethod(typeof(BeamVisual), nameof(UseProjSpecificPostfix)));
-
-                harmony.Patch(
-                    AccessTools.Method(typeof(GameScreen), "DrawMap",
-                        new[] { typeof(GraphicsDevice), typeof(SpriteBatch), typeof(double) }),
-                    postfix: new HarmonyMethod(typeof(BeamVisual), nameof(DrawMapPostfix)));
-
+                patch.Patch(useTool, postfix: new HarmonyMethod(typeof(BeamVisual), nameof(UseProjSpecificPostfix)));
+                patch.Patch(drawMap, postfix: new HarmonyMethod(typeof(BeamVisual), nameof(DrawMapPostfix)));
+                harmony = patch;
             }
             catch (Exception e)
             {
+                patch.UnpatchSelf();
                 LuaCsLogger.LogError("[AIC BeamVisual] patch failed: " + e.Message);
             }
         }
@@ -82,23 +88,33 @@ namespace AIC.Components
         private static void UseProjSpecificPostfix(RepairTool __instance, Vector2 raystart, Vector2 rayEnd)
         {
             BeamVisual beam = __instance?.Item?.GetComponent<BeamVisual>();
-            if (beam == null) { return; }
+            if (beam == null || beam.Item.Removed) { return; }
             beam.lastUse = Timing.TotalTime;
             beam.rayStart = ConvertUnits.ToDisplayUnits(raystart);
             beam.rayEnd = ConvertUnits.ToDisplayUnits(rayEnd);
-            beam.hasRay = true;
+            if (!beam.hasRay)
+            {
+                activeBeams.Add(beam);
+                beam.hasRay = true;
+            }
         }
 
         /// <summary>DrawMap 结束时统一绘制光束（此时光照贴图已经合成完，光束不会被压暗）。</summary>
         private static void DrawMapPostfix(SpriteBatch spriteBatch)
         {
-            if (spriteBatch == null || all.Count == 0) { return; }
+            if (spriteBatch == null || activeBeams.Count == 0) { return; }
 
-            for (int i = all.Count - 1; i >= 0; i--)
+            double now = Timing.TotalTime;
+            for (int i = activeBeams.Count - 1; i >= 0; i--)
             {
-                if (all[i]?.Item == null || all[i].Item.Removed) { all.RemoveAt(i); }
+                BeamVisual beam = activeBeams[i];
+                if (beam.Item.Removed || now - beam.lastUse > Math.Max(0.05, beam.BeamFadeTime))
+                {
+                    activeBeams.RemoveAt(i);
+                    beam.hasRay = false;
+                }
             }
-            if (all.Count == 0) { return; }
+            if (activeBeams.Count == 0) { return; }
 
             Camera cam = Screen.Selected?.Cam;
             if (cam == null) { return; }
@@ -110,12 +126,12 @@ namespace AIC.Components
                     DepthStencilState.None, RasterizerState.CullNone, null, cam.Transform);
                 batchOpen = true;
 
-                foreach (BeamVisual beam in all)
+                foreach (BeamVisual beam in activeBeams)
                 {
                     beam.DrawBeam(spriteBatch);
                 }
             }
-            catch (Exception e)
+            catch (Exception)
             {
             }
             finally
@@ -126,9 +142,6 @@ namespace AIC.Components
 
         private void DrawBeam(SpriteBatch spriteBatch)
         {
-            if (Item == null || Item.Removed || !hasRay) { return; }
-            if (Timing.TotalTime - lastUse > Math.Max(0.05, BeamFadeTime)) { return; }
-
             Vector2 a = MathUtils.FlipY(rayStart);
             Vector2 b = MathUtils.FlipY(rayEnd);
             float length = Vector2.Distance(a, b);
@@ -187,7 +200,7 @@ namespace AIC.Components
                         beamTexture = Texture2D.FromStream(GameMain.Instance.GraphicsDevice, stream);
                     }
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
                 }
                 return beamTexture;

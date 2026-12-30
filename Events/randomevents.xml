@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Randomevents>
   <EventPrefabs>
+    <MonsterEvent identifier="aic_relay_fish_school" characterfile="Ferrulus" minamount="3" maxamount="5" spawntype="mainpath,sidepath" />
+    <MonsterEvent identifier="aic_relay_fish_crawlers" characterfile="Crawler" minamount="5" maxamount="6" spawntype="mainpath,sidepath" />
+    <MonsterEvent identifier="aic_relay_fish_mudraptors" characterfile="Mudraptor" minamount="2" maxamount="3" spawntype="mainpath,sidepath" />
+    <MonsterEvent identifier="aic_relay_fish_threshers" characterfile="Tigerthresher" minamount="2" maxamount="3" spawntype="mainpath,sidepath" />
     <ScriptedEvent identifier="aic_wardens_mission_dispatcher_event" commonness="100">
       <TagAction criteria="player" tag="aic_wardens_dispatcher_players" />
       <SpawnAction

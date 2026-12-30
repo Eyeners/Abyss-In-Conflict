@@ -29,6 +29,9 @@ namespace AIC.Components
         private readonly List<Front> fronts = new();
         private readonly HashSet<Gap> passed = new();
         private readonly Dictionary<Hull, float> oxygenDeadlines = new();
+        private readonly Dictionary<Hull, List<Character>> charactersByRoom = new();
+        private readonly List<List<Character>> roomCharacterLists = new();
+        private readonly List<Character> waveCharacters = new();
         private float elapsed;
         private bool frontsComplete;
         private readonly HashSet<Character> primaryHits = new(), echoHits = new();
@@ -66,6 +69,7 @@ namespace AIC.Components
             elapsed += deltaTime;
             if (Authority && !DrainOxygen(deltaTime) && frontsComplete) { Finish(); return; }
             if (frontsComplete) return;
+            if (Authority) RefreshCharactersByRoom();
             bool active = false;
             // Process new children after their parents, using only the distance left in this step.
             for (int i = 0; i < fronts.Count; i++)
@@ -78,7 +82,8 @@ namespace AIC.Components
                 front.FirstStep = null;
                 if (Authority)
                 {
-                    SweepCharacters(front, previous);
+                    if (charactersByRoom.TryGetValue(front.Room, out var roomCharacters))
+                        SweepCharacters(front, previous, roomCharacters);
                     if (!front.Data.Echo) Propagate(front, previous);
                 }
 #if CLIENT
@@ -87,13 +92,15 @@ namespace AIC.Components
             }
             if (Authority && active)
             {
-                foreach (var c in Character.CharacterList)
-                    if (!c.Removed && c.Submarine == Item.Submarine) previousPositions[c] = c.Position;
+                foreach (var character in waveCharacters) previousPositions[character] = character.Position;
             }
             if (!active)
             {
                 frontsComplete = true;
                 previousPositions.Clear();
+                waveCharacters.Clear();
+                charactersByRoom.Clear();
+                foreach (var roomCharacters in roomCharacterLists) roomCharacters.Clear();
             }
         }
 
@@ -160,12 +167,34 @@ namespace AIC.Components
             => front.Data.Direction == Vector2.Zero
                 || Vector2.Dot(delta, front.Data.Direction) >= delta.Length() * MathF.Cos(PortalHalfAngle);
 
-        private void SweepCharacters(Front front, float previous)
+        private void RefreshCharactersByRoom()
+        {
+            foreach (var roomCharacters in roomCharacterLists) roomCharacters.Clear();
+            charactersByRoom.Clear();
+            waveCharacters.Clear();
+            foreach (var character in Character.CharacterList)
+            {
+                if (character.Removed || character.Submarine != Item.Submarine) continue;
+                waveCharacters.Add(character);
+                Hull room = character.CurrentHull;
+                if (room == null) continue;
+                if (!charactersByRoom.TryGetValue(room, out var roomCharacters))
+                {
+                    int index = charactersByRoom.Count;
+                    if (index == roomCharacterLists.Count) roomCharacterLists.Add(new List<Character>());
+                    roomCharacters = roomCharacterLists[index];
+                    charactersByRoom.Add(room, roomCharacters);
+                }
+                roomCharacters.Add(character);
+            }
+        }
+
+        private void SweepCharacters(Front front, float previous, List<Character> roomCharacters)
         {
             var hit = front.Data.Echo ? echoHits : primaryHits;
-            foreach (var c in Character.CharacterList)
+            foreach (var c in roomCharacters)
             {
-                if (c.Removed || c.IsDead || c.CurrentHull != front.Room || hit.Contains(c)) continue;
+                if (c.IsDead || hit.Contains(c)) continue;
                 Vector2 delta = c.Position - front.Data.Origin;
                 float distance = delta.Length();
                 float oldDistance = previousPositions.TryGetValue(c, out var old)

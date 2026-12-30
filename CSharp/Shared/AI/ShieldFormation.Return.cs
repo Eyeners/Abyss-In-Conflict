@@ -14,6 +14,7 @@ namespace AIC.Components
             internal double Until;
         }
         private static readonly Dictionary<Character, ReturnIntent> returning = new();
+        private static readonly List<Character> invalidReturners = new();
         private static int ReturningCount(Patrol p) => returning.Values.Count(r => r.Patrol == p);
         internal static bool Returning(Character c) => c != null && returning.ContainsKey(c);
         private static bool ReturnValid(Character c, ReturnIntent r) => !c.Removed && !c.IsDead && !c.IsIncapacitated
@@ -52,8 +53,10 @@ namespace AIC.Components
         }
         private static void UpdateReturns()
         {
-            foreach (var pair in returning.ToArray())
-                if (!ReturnValid(pair.Key, pair.Value)) returning.Remove(pair.Key);
+            invalidReturners.Clear();
+            foreach (var pair in returning)
+                if (!ReturnValid(pair.Key, pair.Value)) invalidReturners.Add(pair.Key);
+            foreach (var character in invalidReturners) returning.Remove(character);
         }
     }
 }

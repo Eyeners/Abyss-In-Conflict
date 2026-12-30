@@ -44,7 +44,7 @@
       <StatusEffect type="OnImpact" target="This">
         <LuaHook name="aic_gravity_gun_impact" />
       </StatusEffect>
-      <StatusEffect type="OnNotContained" target="This" delay="2"><Remove /></StatusEffect>
+      <StatusEffect type="OnNotContained" target="This" delay="2" stackable="false"><Remove /></StatusEffect>
     </Projectile>
   </Item>
 

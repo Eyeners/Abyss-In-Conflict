@@ -16,6 +16,7 @@ namespace AIC.Components
         private float age, grounded, throwerX;
         private int nextStrike, frame = -1;
         private float[] strikeTimes;
+        private List<Body> ignoredBodies;
         private bool armed, finished, pending, ignited, barrageStarted;
 #if CLIENT
         private bool warningSoundPlayed;
@@ -89,12 +90,7 @@ namespace AIC.Components
                 if (!armed || Item.ParentInventory != null || Item.body == null) { grounded = 0; return; }
                 // Require support directly underneath: an apex or a wall hit is not a landing.
                 bool resting = Item.body.LinearVelocity.LengthSquared() < 0.25f
-                    && Submarine.PickBody(Item.SimPosition, Item.SimPosition - Vector2.UnitY * 0.25f,
-                        ignoredBodies: new List<Body> { Item.body.FarseerBody },
-                        collisionCategory: Physics.CollisionWall | Physics.CollisionRepairableWall
-                            | Physics.CollisionLevel | Physics.CollisionPlatform,
-                        customPredicate: fixture => !fixture.IsSensor,
-                        allowInsideFixture: true) != null;
+                    && IsRestingOnWorld();
                 grounded = resting ? grounded + deltaTime : 0;
                 if (grounded < 3) return;
                 pending = true;
@@ -141,6 +137,19 @@ namespace AIC.Components
                     Finish();
                 });
             }
+        }
+
+        private bool IsRestingOnWorld()
+        {
+            ignoredBodies ??= new List<Body>(1);
+            ignoredBodies.Clear();
+            ignoredBodies.Add(Item.body.FarseerBody);
+            return Submarine.PickBody(Item.SimPosition, Item.SimPosition - Vector2.UnitY * 0.25f,
+                        ignoredBodies: ignoredBodies,
+                        collisionCategory: Physics.CollisionWall | Physics.CollisionRepairableWall
+                            | Physics.CollisionLevel | Physics.CollisionPlatform,
+                        customPredicate: fixture => !fixture.IsSensor,
+                        allowInsideFixture: true) != null;
         }
 
         private void Finish()

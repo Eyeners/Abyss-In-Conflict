@@ -37,7 +37,6 @@
     <Sprite texture="Content/Items/Tools/tools.png" sourcerect="3,259,68,110" depth="0.6" />
     <Body width="60" height="100" density="15" />
     <Wearable slots="Bag" msg="ItemMsgEquipSelect" canbeselected="false" canbepicked="true" pickkey="Select">
-      <StatusEffect type="OnWearing" target="Character" setvalue="true" disabledeltatime="true" />
       <sprite name="AIC Self-destruct Backpack" canbehiddenbyotherwearables="false" canbehiddenbyitem="deepdivinglarge" texture="Content/Items/Tools/tools.png" sourcerect="3,259,68,110" limb="Torso" depthlimb="Waist" inherittexturescale="true" origin="1.1,0.5" />
       <StatValue stattype="MovementSpeed" value="-0.3" />
       <StatValue stattype="PropulsionSpeed" value="-0.3" />
@@ -48,7 +47,7 @@
     </Holdable>
     <PowerContainer capacity="3" charge="3" canbeselected="false" />
     <LightComponent characterusable="false" lightcolor="255,32,16,160" range="90" powerconsumption="0" ison="false" blinkfrequency="6" castshadows="false" allowingameediting="false">
-      <StatusEffect type="OnActive" target="This" targetitemcomponent="PowerContainer" charge="-0.01" disabledeltatime="true" checkconditionalalways="true" forceplaysounds="true">
+      <StatusEffect type="OnActive" target="This" targetitemcomponent="PowerContainer" charge="-0.01" disabledeltatime="true" forceplaysounds="true">
         <Conditional charge="gte 2.999" targetitemcomponentname="PowerContainer" />
         <Sound file="%ModDir%/Sounds/爆炸按钮.ogg" range="750" volume="1.0" />
       </StatusEffect>
@@ -90,7 +89,6 @@
     <Body width="60" height="100" density="15" />
 
     <Wearable slots="Bag" msg="ItemMsgEquipSelect" canbeselected="false" canbepicked="true" pickkey="Select">
-      <StatusEffect type="OnWearing" target="Character" setvalue="true" disabledeltatime="true" />
       <sprite name="AIC Wardens Ammo Printer Backpack" canbehiddenbyotherwearables="false" canbehiddenbyitem="deepdivinglarge" texture="Content/Items/Tools/tools.png" sourcerect="3,259,68,110" limb="Torso" depthlimb="Waist" inherittexturescale="true" origin="1.1,0.5" />
       <StatValue stattype="MovementSpeed" value="-0.3" />
       <StatValue stattype="PropulsionSpeed" value="-0.3" />

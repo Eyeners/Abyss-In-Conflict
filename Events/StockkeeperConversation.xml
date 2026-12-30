@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RandomEvents>
+  <EventPrefabs>
+    <ScriptedEvent identifier="aicstockkeeperconversation">
+      <WaitAction time="1" />
+      <Label name="beginning" />
+      <ConversationAction speakertag="aicoutpoststockkeeper" waitforinteraction="true"
+                          text="aic.warehouse.title" endeventifinterrupted="false" />
+      <GoTo name="beginning" />
+    </ScriptedEvent>
+  </EventPrefabs>
+</RandomEvents>

@@ -29,6 +29,7 @@ namespace AIC.Components
         private Harmony harmony;
 #if SERVER
         private static double nextSync;
+        private static readonly Dictionary<Character, List<(Character Observer, Reading Reading)>> syncByTarget = new();
 #endif
 #if CLIENT
         private static bool receiving;
@@ -66,23 +67,34 @@ namespace AIC.Components
 #if SERVER
             if (GameMain.Server == null || now < nextSync) return;
             nextSync = now + 0.1;
+            syncByTarget.Clear();
+            foreach (var pair in readings)
+            {
+                if (!syncByTarget.TryGetValue(pair.Key.Target, out var entries))
+                    syncByTarget.Add(pair.Key.Target, entries = new List<(Character Observer, Reading Reading)>());
+                entries.Add((pair.Key.Observer, pair.Value));
+            }
             foreach (var client in GameMain.Server.ConnectedClients)
             {
                 var target = client.Character;
                 if (target == null) continue;
-                byte count = 0;
-                foreach (var pair in readings)
-                    if (pair.Key.Target == target && count < 64) count++;
+                if (!syncByTarget.TryGetValue(target, out var entries))
+                {
+                    var empty = LuaCsSetup.Instance.Networking.Start(Message);
+                    empty.WriteUInt16(target.ID);
+                    empty.WriteByte(0);
+                    LuaCsSetup.Instance.Networking.Send(empty, client.Connection);
+                    continue;
+                }
+                byte count = (byte)Math.Min(64, entries.Count);
                 var message = LuaCsSetup.Instance.Networking.Start(Message);
                 message.WriteUInt16(target.ID);
                 message.WriteByte(count);
-                int written = 0;
-                foreach (var pair in readings)
+                for (int i = 0; i < count; i++)
                 {
-                    if (pair.Key.Target != target || written >= count) continue;
-                    message.WriteUInt16(pair.Key.Observer.ID);
-                    message.WriteByte(pair.Value.Progress >= 1 ? (byte)255 : (byte)Math.Min(254, Math.Round(pair.Value.Progress * 255)));
-                    written++;
+                    var entry = entries[i];
+                    message.WriteUInt16(entry.Observer.ID);
+                    message.WriteByte(entry.Reading.Progress >= 1 ? (byte)255 : (byte)Math.Min(254, Math.Round(entry.Reading.Progress * 255)));
                 }
                 LuaCsSetup.Instance.Networking.Send(message, client.Connection);
             }
@@ -171,7 +183,7 @@ namespace AIC.Components
         {
             readings.Clear(); expired.Clear();
 #if SERVER
-            nextSync = 0;
+            nextSync = 0; syncByTarget.Clear();
 #endif
 #if CLIENT
             received.Clear();

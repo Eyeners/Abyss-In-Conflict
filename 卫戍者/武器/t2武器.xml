@@ -113,7 +113,7 @@
 
         <StatusEffect type="OnInserted" target="This" holdpos="6,-24" holdangle="58" maxchargetime="999" setvalue="true" />
 
-        <StatusEffect type="OnInserted" target="This" setvalue="true">
+        <StatusEffect type="OnInserted" target="This">
           <Conditional isactive="eq true" />
           <Sound file="%ModDir%\卫戍者\音效\ReloadStart1.ogg" type="OnInserted" range="200.0" loop="false" volume="0.8" selectionmode="Random" />
           <Sound file="%ModDir%\卫戍者\音效\ReloadStart2.ogg" type="OnInserted" range="200.0" loop="false" volume="0.8" selectionmode="Random" />

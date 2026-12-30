@@ -10,7 +10,7 @@ using Microsoft.Xna.Framework;
 
 namespace AIC.Components
 {
-    internal sealed class BatteryHitscanWeapon : RangedWeapon, IServerSerializable
+    internal class BatteryHitscanWeapon : RangedWeapon, IServerSerializable
     {
         [Serialize(40f, IsPropertySaveable.No)] public float BatteryCost { get; set; }
         [Serialize("", IsPropertySaveable.No)] public string ProjectileIdentifier { get; set; }
@@ -36,6 +36,7 @@ namespace AIC.Components
             else if (!string.IsNullOrEmpty(AlternateAttachmentTag))
                 foreach (var attachment in inventory.AllItems)
                     if (attachment.HasTag(AlternateAttachmentTag.ToIdentifier())) { projectileId = AlternateProjectile; break; }
+            projectileId = SelectProjectileIdentifier(projectileId);
             var prefab = ItemPrefab.Find(null, projectileId.ToIdentifier());
             if (prefab == null) return false;
             var battery = inventory.GetItemAt(BatterySlot);
@@ -65,6 +66,7 @@ namespace AIC.Components
                 if (limb.body != null && !limb.IsSevered) ignored.Add(limb.body.FarseerBody);
             var session = GameMain.GameSession;
             var trackShot = InvisibleKiller.DeferProjectile();
+            Vector2 targetWorld = character.CursorWorldPosition;
             Entity.Spawner.AddItemToSpawnQueue(prefab, FarseerPhysics.ConvertUnits.ToDisplayUnits(muzzle), sub, onSpawned: spawned =>
             {
                 if (spawned.Removed) { trackShot?.Invoke(null); return; }
@@ -75,12 +77,15 @@ namespace AIC.Components
                 projectile.Attacker = character;
                 trackShot?.Invoke(projectile);
                 projectile.Shoot(character, aimSource, muzzle, angle, ignored, true, multiplier, 0);
+                OnProjectileLaunched(projectile, character, targetWorld, multiplier);
             });
 #if SERVER
             Item.CreateServerEvent(this);
 #endif
             return true;
         }
+        protected virtual void OnProjectileLaunched(Projectile projectile, Character character, Vector2 targetWorld, float damageMultiplier) { }
+        protected virtual string SelectProjectileIdentifier(string projectileIdentifier) => projectileIdentifier;
         internal static float EnergyToSpend(float remaining, float cost, bool overcharge)
         {
             if (!float.IsFinite(remaining) || remaining <= 0) return -1;

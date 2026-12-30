@@ -13,7 +13,7 @@
           <Affliction identifier="blunttrauma" strength="8" />
         </Explosion>
       </StatusEffect>
-      <StatusEffect type="OnActive" target="This" delay="12"><Remove /></StatusEffect>
+      <StatusEffect type="OnActive" target="This" delay="12" stackable="false"><Remove /></StatusEffect>
     </Projectile>
     <!-- Distances/speed in display units: 100 = 1 metre. Each side travels 6 metres. -->
     <!-- wavedirection: Both / AwayFromAttacker / Left / Right / ProjectileDirection -->

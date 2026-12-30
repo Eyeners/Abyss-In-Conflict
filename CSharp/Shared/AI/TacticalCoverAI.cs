@@ -266,13 +266,14 @@ namespace AIC.Components
                 foreach (var occupant in cover.Occupants.ToArray())
                     if (occupant != null && (!states.TryGetValue(occupant, out var reserved) || reserved.Cover != cover
                         || !Eligible(reserved, allowStun: true))) cover.Unreserve(occupant);
-            foreach (var cover in TacticalCover.Live.Where(c => c.Available && c.Item.CurrentHull != null
+            foreach (var cover in TacticalCover.ForSubmarine(state.Actor.Submarine).Where(c => c.Available && c.Item.CurrentHull != null
                 && c.Item.Submarine == state.Actor.Submarine
                 && c.Occupants.All(o => o == null || HumanAIController.IsFriendly(state.Actor, o))
                 && Intruder(c, ai) == null
                 && Vector2.DistanceSquared(c.Item.WorldPosition, state.Actor.WorldPosition) <= c.SearchRange * c.SearchRange
                 && (!state.Failed.TryGetValue(c, out double until) || Timing.TotalTime >= until))
-                .OrderBy(c => c.HasSpace ? 0 : 1)
+                .OrderBy(c => c.Item.CurrentHull == state.Actor.CurrentHull ? 0 : 1)
+                .ThenBy(c => c.HasSpace ? 0 : 1)
                 .ThenBy(c => Vector2.DistanceSquared(c.Item.WorldPosition, state.Actor.WorldPosition)).Take(8))
             {
                 if (!cover.HasSpace && Reachable(state, ai, cover.Item.Position, cover.EnemyClearance))

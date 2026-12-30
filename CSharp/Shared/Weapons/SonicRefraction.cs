@@ -377,10 +377,15 @@ namespace AIC.Components
                 if (railBeams) RailThreadRenderer.Draw(__instance, graphics, effect);
                 if (riftNodes) RiftCascadeDrawing.Draw(__instance, graphics, effect);
                 if (spearTrails) SpearlauncherTrail.Draw(__instance, graphics, effect);
-                if (dashTrails || ChrononStasis.Visible || ReflectionShield.Visible || vortexShields)
+                if (dashTrails)
+                {
+                    copyBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, transformMatrix: __instance.Cam.Transform);
+                    FoehnDashAfterimages.Draw(copyBatch);
+                    copyBatch.End();
+                }
+                if (ChrononStasis.Visible || ReflectionShield.Visible || vortexShields)
                 {
                     copyBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied);
-                    FoehnDashAfterimages.Draw(copyBatch, __instance.Cam);
                     ChrononStasis.DrawAll(copyBatch, __instance.Cam);
                     VortexShieldPack.DrawAll(copyBatch, __instance.Cam);
                     ReflectionShield.DrawImpacts(copyBatch, __instance.Cam);

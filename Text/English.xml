@@ -1,5 +1,136 @@
 <?xml version="1.0" encoding="utf-8"?>
 <infotexts language="English" nowhitespace="true" translatedname="English">
+  <entityname.aicjanitorworkstation>Janitor's workstation</entityname.aicjanitorworkstation>
+  <entitydescription.aicjanitorworkstation>An assigned janitor cleans blood and vomit each work shift and prevents scurrywags from breeding or nesting in the outpost. Ask them to collect discarded duffel bags and send their contents to the outpost warehouse.</entitydescription.aicjanitorworkstation>
+  <jobname.aicjanitor>Janitor</jobname.aicjanitor>
+  <entityname.aicstockkeeperworkstation>Stockkeeper's workstation</entityname.aicstockkeeperworkstation>
+  <entityname.aicgdfmarinemanagementstation>Marine Administration Workstation</entityname.aicgdfmarinemanagementstation>
+  <entityname.aicgdffleetcommandconsole>Fleet Command Console</entityname.aicgdffleetcommandconsole>
+  <submarine.name.aic_gdf_fleetcommand>GDF Fleet Headquarters</submarine.name.aic_gdf_fleetcommand>
+  <modulecategory.aicfleetcommand>Fleet Command</modulecategory.aicfleetcommand>
+  <submarine.name.aic_gdf_marinemanagement>GDF Marine Administration Module</submarine.name.aic_gdf_marinemanagement>
+  <modulecategory.aicmarinemanagement>Marine Administration</modulecategory.aicmarinemanagement>
+  <aic.hq.open>Open fleet command</aic.hq.open>
+  <aic.hq.result.denied>An owned headquarters and the appropriate campaign permissions are required.</aic.hq.result.denied>
+  <aic.hq.result.gone>This fleet is no longer available.</aic.hq.result.gone>
+  <aic.hq.result.funds>Insufficient available funds or station wealth capacity.</aic.hq.result.funds>
+  <aic.hq.result.shipfunds>The fleet's own operating funds cannot cover this route. Player and station balances are not transferred into the fleet wallet automatically.</aic.hq.result.shipfunds>
+  <aic.hq.result.hired>Contract started.</aic.hq.result.hired>
+  <aic.hq.result.renewed>Contract extended.</aic.hq.result.renewed>
+  <aic.hq.result.position>The ship has no valid berth or sailing destination.</aic.hq.result.position>
+  <aic.hq.result.disabledship>The ship is immobilized or lacks crew.</aic.hq.result.disabledship>
+  <aic.hq.result.raidgone>The enemy moved or is no longer hostile. Select the target again.</aic.hq.result.raidgone>
+  <aic.hq.result.contractrisk>The hired ship lacks the strength or readiness for this order.</aic.hq.result.contractrisk>
+  <aic.hq.result.noroute>No navigable route. Check for locked passages and radiation.</aic.hq.result.noroute>
+  <aic.hq.result.escortbusy>Check the target, crew and existing escort assignments. A ship cannot escort itself.</aic.hq.result.escortbusy>
+  <aic.hq.result.noassist>Select another crewed ship that is damaged or in distress.</aic.hq.result.noassist>
+  <aic.hq.result.targetgone>Target no longer available. Select another target.</aic.hq.result.targetgone>
+  <aic.hq.result.fullhold>No cargo space for salvage.</aic.hq.result.fullhold>
+  <aic.hq.result.unknownport>Target hidden by fog. Select a visible location or route.</aic.hq.result.unknownport>
+  <aic.hq.result.radiated>The destination is irradiated.</aic.hq.result.radiated>
+  <aic.hq.result.unsafeport>Only safe ports can be guarded.</aic.hq.result.unsafeport>
+  <aic.hq.result.ownport>Work orders require a player-owned outpost.</aic.hq.result.ownport>
+  <aic.hq.result.nojob>No pending local nest or mining missions.</aic.hq.result.nojob>
+  <aic.hq.result.jobtaken>Another vessel is already handling the job.</aic.hq.result.jobtaken>
+  <aic.hq.result.jobplayer>The crew has met the objective or the mission is reserved for the player.</aic.hq.result.jobplayer>
+  <aic.hq.result.jobcargo>Insufficient cargo space for this job.</aic.hq.result.jobcargo>
+  <aic.hq.result.jobfunds>The station cannot fund this fleet assignment.</aic.hq.result.jobfunds>
+  <aic.fleet.hq.jobs.review>Ask server</aic.fleet.hq.jobs.review>
+  <aic.fleet.hq.jobs.wait>No jobs yet. Travel takes [0] shifts and costs [1]. Wait for work on arrival.</aic.fleet.hq.jobs.wait>
+  <aic.hq.result.jobdone>Local assignment complete. Standing by at the outpost.</aic.hq.result.jobdone>
+  <aic.fleet.hq.jobs.nestlow>Nest threat [0]  ·  Below the raid threshold</aic.fleet.hq.jobs.nestlow>
+  <aic.fleet.hq.jobs.nestmid>Nest threat [0]  ·  Possible attack on entry</aic.fleet.hq.jobs.nestmid>
+  <aic.fleet.hq.jobs.nesthigh>Nest threat [0]  ·  Stronger attacks possible on entry</aic.fleet.hq.jobs.nesthigh>
+  <aic.fleet.hq.jobs.nestsite>Lair site. Clearing the core requires a mission on site. Fleets can handle local outpost nests.</aic.fleet.hq.jobs.nestsite>
+  <aic.fleet.hq.jobs.nestfringe>Lair outskirts. Extra creatures may appear in transit. There is no port here.</aic.fleet.hq.jobs.nestfringe>
+  <aic.fleet.hq.jobs.raiders>Pirate ports do not offer civilian work. Traders on adjacent routes risk raids.</aic.fleet.hq.jobs.raiders>
+  <aic.fleet.hq.jobs.localpay>2 shifts on site  ·  [0] shifts total  ·  Travel [1]</aic.fleet.hq.jobs.localpay>
+  <aic.fleet.hq.jobs.threat>Route warning</aic.fleet.hq.jobs.threat>
+  <aic.hq.result.jobgone>This offer expired or the objective has already been completed. Refresh the board.</aic.hq.result.jobgone>
+  <aic.hq.result.jobterm>Not enough hire time for the journey and work on site.</aic.hq.result.jobterm>
+  <aic.hq.result.jobbusy>The ship is already contracted or working on site.</aic.hq.result.jobbusy>
+  <aic.hq.result.joblost>Contract interrupted. No service fee was paid. Unused escrow was returned, while travel and supplier costs already spent remain charged.</aic.hq.result.joblost>
+  <aic.hq.result.jobcancelled>Contract cancelled. Unused escrow was returned. Travel already paid remains spent, and purchased cargo stays aboard.</aic.hq.result.jobcancelled>
+  <aic.hq.result.jobexpired>Completion deadline missed. The contract has ended.</aic.hq.result.jobexpired>
+  <aic.hq.result.jobhostile>A hostile faction has denied the contract or port access.</aic.hq.result.jobhostile>
+  <aic.hq.result.jobbudget>The issuer cannot reserve the fee and purchase reimbursement.</aic.hq.result.jobbudget>
+  <aic.hq.result.jobcovered>Another ship is already supplying these goods.</aic.hq.result.jobcovered>
+  <aic.hq.result.jobstock>Stock, cargo or storage space has changed. Transfer failed.</aic.hq.result.jobstock>
+  <aic.fleet.hq.order.dispatch>Station contract</aic.fleet.hq.order.dispatch>
+  <aic.fleet.hq.jobs.board>Station contracts</aic.fleet.hq.jobs.board>
+  <aic.fleet.hq.jobs.local>Local assignments</aic.fleet.hq.jobs.local>
+  <aic.fleet.hq.jobs.open>View local contracts, assigned ships and cargo movements.</aic.fleet.hq.jobs.open>
+  <aic.fleet.hq.jobs.refresh>Refresh</aic.fleet.hq.jobs.refresh>
+  <aic.fleet.hq.jobs.take>Accept</aic.fleet.hq.jobs.take>
+  <aic.fleet.hq.jobs.blocked>Unavailable</aic.fleet.hq.jobs.blocked>
+  <aic.fleet.hq.jobs.term>Hire ends in [0] shifts</aic.fleet.hq.jobs.term>
+  <aic.fleet.hq.jobs.current>Current · [0]</aic.fleet.hq.jobs.current>
+  <aic.fleet.hq.jobs.watch>Serve 2 shifts at port for +12 temporary security. The bonus decays over time.</aic.fleet.hq.jobs.watch>
+  <aic.fleet.hq.jobs.patrol>Harbour watch</aic.fleet.hq.jobs.patrol>
+  <aic.fleet.hq.jobs.beacon>Beacon repair</aic.fleet.hq.jobs.beacon>
+  <aic.fleet.hq.jobs.freight>Supply delivery</aic.fleet.hq.jobs.freight>
+  <aic.fleet.hq.jobs.pickup>Collect [1] ×[2] at [0]. One slot. The issuer pays [3] directly to the supplier.</aic.fleet.hq.jobs.pickup>
+  <aic.fleet.hq.jobs.lane>[0] → [1]. Two shifts of repairs after the crossing.</aic.fleet.hq.jobs.lane>
+  <aic.fleet.hq.jobs.fee>Service pay [0]</aic.fleet.hq.jobs.fee>
+  <aic.fleet.hq.jobs.estimate>[0] shifts  ·  Travel [1]  ·  Net after travel [2] (before repairs)</aic.fleet.hq.jobs.estimate>
+  <aic.fleet.hq.jobs.duration>[0] shifts</aic.fleet.hq.jobs.duration>
+  <aic.fleet.hq.jobs.onsite>[0] shifts incl. 2 on site  ·  Travel [1]  ·  Slots [2]</aic.fleet.hq.jobs.onsite>
+  <aic.fleet.hq.jobs.single>Complete this job only, then hold position.</aic.fleet.hq.jobs.single>
+  <aic.fleet.hq.jobs.stationpays>The station pays the ship [0].</aic.fleet.hq.jobs.stationpays>
+  <aic.fleet.hq.jobs.settlement>Estimated station payment [0] · Net work earnings after travel [1] (before repairs)</aic.fleet.hq.jobs.settlement>
+  <aic.fleet.hq.jobs.taken>Assigned to [0]</aic.fleet.hq.jobs.taken>
+  <aic.fleet.hq.jobs.queue>Continuous duty</aic.fleet.hq.jobs.queue>
+  <aic.fleet.hq.jobs.queuedetail>Take eligible nest and mining jobs in turn. Wait at port between jobs.</aic.fleet.hq.jobs.queuedetail>
+  <aic.fleet.hq.jobs.unsafe>No safe berth is available at this station.</aic.fleet.hq.jobs.unsafe>
+  <aic.fleet.hq.jobs.closed>This faction is hostile. Contracts are unavailable.</aic.fleet.hq.jobs.closed>
+  <aic.fleet.hq.jobs.empty>No visible offers. Demand may be covered, funds limited or suppliers hidden by fog.</aic.fleet.hq.jobs.empty>
+  <aic.fleet.hq.jobs.refreshin>Quotes refresh in [0] shifts. Accepting replaces current orders. Active jobs keep their own deadlines.</aic.fleet.hq.jobs.refreshin>
+  <aic.fleet.hq.jobs.localhint>Accepting replaces current orders. Objectives already met by the crew cannot be delegated.</aic.fleet.hq.jobs.localhint>
+  <aic.fleet.hq.jobs.cancelhint>On cancellation, unused escrow returns to the issuer. Travel and supplier costs already paid remain spent, and undelivered cargo stays aboard.</aic.fleet.hq.jobs.cancelhint>
+  <aic.fleet.hq.jobs.traffic>In transit · [0]</aic.fleet.hq.jobs.traffic>
+  <aic.fleet.hq.jobs.inbound>Carrier assigned. Estimated arrival in [0] shifts.</aic.fleet.hq.jobs.inbound>
+  <aic.fleet.hq.jobs.active>[0]  ·  Fee [1]  ·  [2] shifts to deadline</aic.fleet.hq.jobs.active>
+  <aic.fleet.hq.jobs.loaded>[0] loaded  ·  Fee [1]  ·  Due in [2] shifts</aic.fleet.hq.jobs.loaded>
+  <aic.fleet.hq.jobs.paid>Contract completed  ·  Earned [0]</aic.fleet.hq.jobs.paid>
+  <aic.fleet.hq.workpreview>Next job · [job]\nEach job takes two shifts after arrival. The fleet will continue taking local jobs.</aic.fleet.hq.workpreview>
+  <aic.fleet.hq.workwaiting>Waiting for local jobs</aic.fleet.hq.workwaiting>
+  <aic.fleet.freeplanning>Planning the next assignment</aic.fleet.freeplanning>
+  <aic.fleet.freevoyage>Heading to the next market or job</aic.fleet.freevoyage>
+  <aic.hq.result.norepair>Choose a safe port that can repair this ship.</aic.hq.result.norepair>
+  <aic.hq.result.relaystate>Only active relays can be guarded and damaged beacons repaired.</aic.hq.result.relaystate>
+  <aic.hq.result.nativefleet>Mission vessels cannot be escorted or assisted. Choose a regular fleet.</aic.hq.result.nativefleet>
+  <aic.hq.result.refused>This fleet cannot carry out that order.</aic.hq.result.refused>
+  <aic.hq.result.dock>The ship must be docked here.</aic.hq.result.dock>
+  <aic.hq.result.refitted>Refit complete.</aic.hq.result.refitted>
+  <aic.hq.result.refitpricechanged>The refit price has changed. Review the updated quote and submit again.</aic.hq.result.refitpricechanged>
+  <aic.hq.result.upgraded>Fleet upgrade installed.</aic.hq.result.upgraded>
+  <aic.hq.result.upgradepricechanged>The upgrade price changed. Review the quote and submit again.</aic.hq.result.upgradepricechanged>
+  <aic.hq.result.cancelled>Construction cancelled. Materials and payment were returned to their original sources.</aic.hq.result.cancelled>
+  <aic.hq.result.refundowneroffline>The original payer is not connected, so the order remains active until their wallet can receive its refund.</aic.hq.result.refundowneroffline>
+  <aic.hq.result.refundcapacity>The outpost cannot accept the full refund yet. Spend or move some stored wealth and try again.</aic.hq.result.refundcapacity>
+  <aic.hq.result.refundunavailable>This older construction order cannot be refunded safely because its original submarine design is unavailable. The order remains active.</aic.hq.result.refundunavailable>
+  <aic.hq.result.ordered>Order acknowledged.</aic.hq.result.ordered>
+  <aic.hq.result.busy>A vessel is already on order here.</aic.hq.result.busy>
+  <aic.hq.result.materials>The shipyard needs more construction materials. Place the quoted number of crates on the outpost floor or in its cabinets.</aic.hq.result.materials>
+  <aic.hq.result.nomodel>No eligible hull is available in this biome.</aic.hq.result.nomodel>
+  <aic.hq.result.building>Ship order funded.</aic.hq.result.building>
+  <entityname.aic_oneway_teleport_exit>AIC One-Way Teleport Exit</entityname.aic_oneway_teleport_exit>
+  <entitydescription.aic_oneway_teleport_exit>Wire a gate's signal output to this door's signal input. Using the connected gate sends its user here.</entitydescription.aic_oneway_teleport_exit>
+  <entitydescription.aicstockkeeperworkstation>Talk to the assigned stockkeeper to deposit or withdraw goods. Crew and residents can collect supplies here. A stockkeeper on duty reduces the chance of outpost wealth loss by 80%.</entitydescription.aicstockkeeperworkstation>
+  <jobname.aicstockkeeper>Stockkeeper</jobname.aicstockkeeper>
+  <jobdescription.aicstockkeeper>Looks after the outpost warehouse and issues supplies to crew and residents.</jobdescription.aicstockkeeper>
+  <jobdescription.aicjanitor>Keeps the outpost clean, prevents infestations and collects lost property.</jobdescription.aicjanitor>
+  <aic.janitor.greeting>Anything you need me to clear away?</aic.janitor.greeting>
+  <aic.janitor.collect>Clear bodies and loose duffel bags in the outpost. Send the contents to the warehouse, except worn ID cards.</aic.janitor.collect>
+  <aic.janitor.result>Cleared [bodies] bodies and [bags] bags. Sent [items] items to the warehouse.</aic.janitor.result>
+  <aic.janitor.empty>No bodies or loose duffel bags to collect here.</aic.janitor.empty>
+  <aic.janitor.retained>I left anything the warehouse couldn't accept in place.</aic.janitor.retained>
+  <aic.janitor.denied>I'll need someone authorized to handle outpost supplies to sign off on that.</aic.janitor.denied>
+  <entityname.aicfreightcrate>Freight crate</entityname.aicfreightcrate>
+  <entitydescription.aicfreightcrate>Hold the crate to take one item, take a stack, or unpack everything. The Use key takes one item. The empty crate disappears. Items that won’t fit in your inventory drop at your feet.</entitydescription.aicfreightcrate>
+  <aic.freightcrate.takeone>Take one</aic.freightcrate.takeone>
+  <aic.freightcrate.takestack>Take one stack</aic.freightcrate.takestack>
+  <aic.freightcrate.unpackall>Unpack all</aic.freightcrate.unpackall>
   <entityname.aic_vortex_shield_pack>Vortex Shield Backpack</entityname.aic_vortex_shield_pack>
   <entitydescription.aic_vortex_shield_pack>Select Vortex Shield in the Y wheel and bind it to Q. Hold Q to intercept incoming projectiles at the aimed shield's centre line. Captured rounds follow the shield while retaining their speed. Release Q to launch them along the outward normal.</entitydescription.aic_vortex_shield_pack>
   <entityname.aic_anonymous_id>Unregistered ID Card</entityname.aic_anonymous_id>
@@ -135,4 +266,344 @@
   <talentdescription.aic_battlefield_awareness>When this character suffers a ranged attack or suppression, the attacker is marked for 5 seconds. Visible attackers receive a thermal outline, while attackers outside view show a red edge indicator. Marks are shared with allies.</talentdescription.aic_battlefield_awareness>
   <submarine.name.aic_gdf_adminmodule>GDF Administration Module</submarine.name.aic_gdf_adminmodule>
   <submarine.name.aic_gdf_hall>GDF Hall</submarine.name.aic_gdf_hall>
+  <aic.relay.tab>Relay stations</aic.relay.tab>
+  <aic.relay.legarrival>Current leg ×[speed] · Shifts to next port: [shifts]</aic.relay.legarrival>
+  <aic.relay.catalog>Beacon layouts</aic.relay.catalog>
+  <aic.relay.alllayoutsavailable>All basic beacon layouts are available from the start.</aic.relay.alllayoutsavailable>
+  <aic.relay.oneshift>1 work shift</aic.relay.oneshift>
+  <aic.relay.buildcost>Construction cost</aic.relay.buildcost>
+  <aic.relay.marks>[amount] mk</aic.relay.marks>
+  <aic.relay.none>None</aic.relay.none>
+  <aic.relay.material>Construction materials</aic.relay.material>
+  <aic.relay.active>Operational</aic.relay.active>
+  <aic.relay.building>Under construction</aic.relay.building>
+  <aic.relay.upgrades>Upgrade modules</aic.relay.upgrades>
+  <aic.relay.stationtitle>[home]-[neighbor] Relay Station</aic.relay.stationtitle>
+  <aic.relay.layouttype>[layout] class</aic.relay.layouttype>
+  <aic.relay.garrison>Station crew</aic.relay.garrison>
+  <aic.relay.installed>Installed</aic.relay.installed>
+  <aic.relay.buildupgrade>Build · [cost]</aic.relay.buildupgrade>
+  <aic.relay.replaceupgrade>Replace [module] · [cost]</aic.relay.replaceupgrade>
+  <aic.relay.upgradeathome>Refit this relay at its home outpost.</aic.relay.upgradeathome>
+  <aic.relay.upgrade.basic>Basic</aic.relay.upgrade.basic>
+  <aic.relay.upgrade.fishery>Fishery Sonar</aic.relay.upgrade.fishery>
+  <aic.relay.upgrade.armed>Armed checkpoint</aic.relay.upgrade.armed>
+  <aic.relay.upgrade.current>Current monitoring station</aic.relay.upgrade.current>
+  <aic.relay.upgrade.survey>Terrain survey station</aic.relay.upgrade.survey>
+  <aic.relay.upgrade.fishery.description>Increases fishing output at both ends of the route by 50%. The fish it attracts can also draw in predators.</aic.relay.upgrade.fishery.description>
+  <aic.relay.upgrade.armed.description>Hostile vessels move at half their base speed. Patrols thin ordinary monster groups by about 25% and damage the systems of hostile raiders on this route. The damage weakens their weapons and lowers the security an NPC outpost needs to repel them.</aic.relay.upgrade.armed.description>
+  <aic.relay.upgrade.current.description>Current reports help passing fleets travel faster along this route.</aic.relay.upgrade.current.description>
+  <aic.relay.upgrade.survey.description>Within 300 m of the relay, passive sonar shows the seabed and cave walls within sonar range.</aic.relay.upgrade.survey.description>
+  <aic.relay.choose>Select…</aic.relay.choose>
+  <aic.relay.crew1>First resident</aic.relay.crew1>
+  <aic.relay.crew2>Second resident</aic.relay.crew2>
+  <aic.relay.benefit.armed>Friendly / neutral ×[speed]  ·  Hostile ×0.5  ·  Toll [toll] mk</aic.relay.benefit.armed>
+  <aic.relay.benefit>NPC fleet speed ×[speed]   ·   Toll [toll] mk</aic.relay.benefit>
+  <aic.relay.dispatch>Dispatch construction crew</aic.relay.dispatch>
+  <aic.relay.repair>Repair and claim</aic.relay.repair>
+  <aic.relay.claim>Dispatch crew to claim</aic.relay.claim>
+  <aic.relay.unownedinactive>Unclaimed beacon · No signal</aic.relay.unownedinactive>
+  <aic.relay.unownedactive>Unclaimed beacon · Active</aic.relay.unownedactive>
+  <aic.relay.repairing>Repairs in progress</aic.relay.repairing>
+  <aic.relay.claiming>Garrison en route</aic.relay.claiming>
+  <aic.relay.dispatchcost>Dispatch cost</aic.relay.dispatchcost>
+  <aic.relay.dispatchtime>Dispatch time</aic.relay.dispatchtime>
+  <aic.relay.nocrew>Two available outpost residents are required.</aic.relay.nocrew>
+  <aic.relay.noroute>No connecting routes</aic.relay.noroute>
+  <aic.relay.unavailable>Construction unavailable on this route.</aic.relay.unavailable>
+  <aic.relay.beacon>Beacon station</aic.relay.beacon>
+  <aic.funding.menu>I'd like to fund this outpost.</aic.funding.menu>
+  <aic.funding.prompt>Every 1,000 marks you contribute adds 1 wealth to this outpost. How much would you like to give?</aic.funding.prompt>
+  <aic.funding.amount100>Contribute 100 marks (+0.1 wealth)</aic.funding.amount100>
+  <aic.funding.amount1000>Contribute 1,000 marks (+1 wealth)</aic.funding.amount1000>
+  <aic.funding.amount5000>Contribute 5,000 marks (+5 wealth)</aic.funding.amount5000>
+  <aic.funding.success>Your contribution is on the books. Thank you for supporting the outpost.</aic.funding.success>
+  <aic.funding.failure>The transfer did not go through. Check your available funds and the outpost's remaining wealth capacity.</aic.funding.failure>
+  <aic.fleet.repairing>Repairs in port</aic.fleet.repairing>
+  <aic.fleet.trading>Trading in port</aic.fleet.trading>
+  <aic.fleet.signing>Taking contracts</aic.fleet.signing>
+  <aic.fleet.repairbeacon>Servicing a beacon</aic.fleet.repairbeacon>
+  <aic.fleet.nest>Clearing an outpost nest</aic.fleet.nest>
+  <aic.fleet.salvaging>Salvaging a wreck</aic.fleet.salvaging>
+  <aic.fleet.tobeacon>En route to a silent beacon</aic.fleet.tobeacon>
+  <aic.fleet.towreck>En route to a wreck</aic.fleet.towreck>
+  <aic.fleet.freight>On a freight contract</aic.fleet.freight>
+  <aic.fleet.carrying>Merchant voyage</aic.fleet.carrying>
+  <aic.fleet.procurement>Sourcing [item] for [port]</aic.fleet.procurement>
+  <aic.relay.populationestimate>Est. population [people]</aic.relay.populationestimate>
+  <aic.fleet.supplyrun>Delivering [item] to [port]</aic.fleet.supplyrun>
+  <aic.fleet.commodity.goods_mining>Ores and materials</aic.fleet.commodity.goods_mining>
+  <aic.fleet.commodity.basicfood>Staple foods</aic.fleet.commodity.basicfood>
+  <aic.fleet.commodity.rawfish>Raw fish</aic.fleet.commodity.rawfish>
+  <aic.fleet.commodity.rawplant>Raw crops</aic.fleet.commodity.rawplant>
+  <aic.fleet.commodity.goods_essentials>Essential supplies</aic.fleet.commodity.goods_essentials>
+  <aic.fleet.commodity.goods_research>Research supplies</aic.fleet.commodity.goods_research>
+  <aic.fleet.commodity.basicfuel>Reactor fuel</aic.fleet.commodity.basicfuel>
+  <aic.fleet.commodity.goods_toolsequipment>Tools and equipment</aic.fleet.commodity.goods_toolsequipment>
+  <aic.fleet.commodity.goods_essentials_raw>Raw materials</aic.fleet.commodity.goods_essentials_raw>
+  <aic.fleet.commodity.security_weaponammo>Ammunition</aic.fleet.commodity.security_weaponammo>
+  <aic.fleet.commodity.security_weapons>Security weapons</aic.fleet.commodity.security_weapons>
+  <aic.fleet.commodity.luxuryfood>Luxury foods</aic.fleet.commodity.luxuryfood>
+  <aic.fleet.sailing>Changing ports</aic.fleet.sailing>
+  <aic.fleet.waiting>Waiting for a route</aic.fleet.waiting>
+  <aic.fleet.distress>Disabled · requesting assistance</aic.fleet.distress>
+  <aic.fleet.sos>Mayday, this is [ship]. We are disabled and need repairs.</aic.fleet.sos>
+  <aic.fleet.recovered>This is [ship]. We can get under way again. Thank you.</aic.fleet.recovered>
+  <aic.fleet.rescuing>Assisting the disabled submarine</aic.fleet.rescuing>
+  <aic.fleet.torescue>Responding to a distress call</aic.fleet.torescue>
+  <aic.fleet.damage.structure>Hull and doors</aic.fleet.damage.structure>
+  <aic.fleet.damage.electrical>Electrical systems</aic.fleet.damage.electrical>
+  <aic.fleet.damage.mechanical>Mechanical systems</aic.fleet.damage.mechanical>
+  <aic.fleet.damage.propulsion>Power and propulsion</aic.fleet.damage.propulsion>
+  <aic.fleet.damage.level1>Light damage</aic.fleet.damage.level1>
+  <aic.fleet.damage.level2>Moderate damage</aic.fleet.damage.level2>
+  <aic.fleet.damage.level3>Severe damage</aic.fleet.damage.level3>
+  <aic.fleet.escorting>On escort duty</aic.fleet.escorting>
+  <aic.fleet.merchantname>[name] Merchant Fleet</aic.fleet.merchantname>
+  <aic.fleet.freelancename>[name] Free Fleet</aic.fleet.freelancename>
+  <aic.fleet.escortedby>Escorted by [ship]</aic.fleet.escortedby>
+  <aic.fleet.employer>Accompanying [ship]</aic.fleet.employer>
+  <aic.fleet.shop.interact>Trade with the captain</aic.fleet.shop.interact>
+  <aic.fleet.shop.balance>Fleet funds [amount] mk</aic.fleet.shop.balance>
+  <aic.fleet.shop.buy>Buy from fleet · unit prices</aic.fleet.shop.buy>
+  <aic.fleet.shop.sell>Sell from inventory · unit prices</aic.fleet.shop.sell>
+  <aic.fleet.shop.unavailable>This captain is unavailable.</aic.fleet.shop.unavailable>
+  <aic.fleet.shop.changed>Stock or price changed.</aic.fleet.shop.changed>
+  <aic.fleet.shop.warehousefull>The outpost warehouse cannot accept this order. Choose a different delivery method or reduce the quantity.</aic.fleet.shop.warehousefull>
+  <aic.fleet.shop.funds>Insufficient funds.</aic.fleet.shop.funds>
+  <aic.fleet.shop.full>The fleet needs more funds or cargo space.</aic.fleet.shop.full>
+  <aic.fleet.shop.retailfull>The captain has no room on the retail shelves for this sale.</aic.fleet.shop.retailfull>
+  <aic.fleet.shop.wholesale>Wholesale</aic.fleet.shop.wholesale>
+  <aic.fleet.shop.cratestock>[amount] crates · [size] per crate</aic.fleet.shop.cratestock>
+  <aic.fleet.shop.cratesselected>[amount] in stock · [selected] in cart · [size] per crate</aic.fleet.shop.cratesselected>
+  <aic.fleet.shop.done>Trade complete.</aic.fleet.shop.done>
+  <aic.fleet.wreckvalue>Wreck · Remaining salvage value [value]</aic.fleet.wreckvalue>
+  <aic.fleet.statusshifts>[count] work shifts remaining</aic.fleet.statusshifts>
+  <aic.fleet.shop.tabfleet>Buy from fleet</aic.fleet.shop.tabfleet>
+  <aic.fleet.shop.tabcharacter>Sell inventory</aic.fleet.shop.tabcharacter>
+  <aic.fleet.shop.tabsubmarine>Sell submarine cargo</aic.fleet.shop.tabsubmarine>
+  <aic.fleet.shop.taboutpost>Sell outpost cargo</aic.fleet.shop.taboutpost>
+  <aic.fleet.shop.refresh>Refresh offers</aic.fleet.shop.refresh>
+  <aic.fleet.shop.item>Item</aic.fleet.shop.item>
+  <aic.fleet.shop.available>Available</aic.fleet.shop.available>
+  <aic.fleet.shop.unitprice>Unit price</aic.fleet.shop.unitprice>
+  <aic.fleet.shop.basket>Order</aic.fleet.shop.basket>
+  <aic.fleet.shop.deliver>Deliver to</aic.fleet.shop.deliver>
+  <aic.fleet.shop.subcargo>Player submarine</aic.fleet.shop.subcargo>
+  <aic.fleet.shop.stationcargo>Outpost storage</aic.fleet.shop.stationcargo>
+  <aic.fleet.shop.payfrom>Pay from</aic.fleet.shop.payfrom>
+  <aic.fleet.shop.payto>Credit to</aic.fleet.shop.payto>
+  <aic.fleet.shop.wallet>Campaign wallet</aic.fleet.shop.wallet>
+  <aic.fleet.shop.stationwealth>Outpost wealth</aic.fleet.shop.stationwealth>
+  <aic.fleet.shop.accountbalance>Account balance [amount]</aic.fleet.shop.accountbalance>
+  <aic.fleet.shop.totalpay>Amount due  [amount]</aic.fleet.shop.totalpay>
+  <aic.fleet.shop.totalreceive>Sale proceeds  [amount]</aic.fleet.shop.totalreceive>
+  <aic.fleet.shop.confirmbuy>Confirm purchase</aic.fleet.shop.confirmbuy>
+  <aic.fleet.shop.confirmsell>Confirm sale</aic.fleet.shop.confirmsell>
+  <aic.fleet.shop.nooffers>No matching goods</aic.fleet.shop.nooffers>
+  <aic.fleet.shop.add>Add one to the order</aic.fleet.shop.add>
+  <aic.fleet.shop.remove>Remove one from the order</aic.fleet.shop.remove>
+  <aic.fleet.shop.waiting>Waiting for the captain…</aic.fleet.shop.waiting>
+  <aic.fleet.shop.limit>Order limit reached</aic.fleet.shop.limit>
+  <aic.fleet.shop.deliverychoice>Where would you like the purchased items delivered?</aic.fleet.shop.deliverychoice>
+  <aic.fleet.shop.delivertooutpost>Deliver to outpost storage</aic.fleet.shop.delivertooutpost>
+  <aic.fleet.shop.nowarehouse>This outpost has no warehouse, cargo rack, or cargo delivery point. Choose another delivery method.</aic.fleet.shop.nowarehouse>
+  <aic.fleet.shop.merchantcaptain>Merchant convoy leader</aic.fleet.shop.merchantcaptain>
+  <aic.fleet.shop.freecaptain>Freelance captain</aic.fleet.shop.freecaptain>
+  <aic.fleet.shop.outpostgoods>Outpost goods</aic.fleet.shop.outpostgoods>
+  <aic.fleet.shop.outpoststock>Outpost stock: [amount]</aic.fleet.shop.outpoststock>
+  <aic.fleet.shop.portquote>Local quote before fleet stock adjustment: [price] ([percent]% of base price).</aic.fleet.shop.portquote>
+  <aic.outposttrade.food>‖color:gui.orange‖‖icon:drumstick‖ Crated food‖end‖ (15 food units for 4 wealth)</aic.outposttrade.food>
+  <aic.outposttrade.weapons>‖color:gui.orange‖‖icon:gun‖ Crated military supplies‖end‖ (15 supply units for 10 wealth)</aic.outposttrade.weapons>
+  <aic.outposttrade.essentials>‖color:gui.orange‖‖icon:supply‖ Crated essentials‖end‖ (15 essentials units for 10 wealth)</aic.outposttrade.essentials>
+  <aic.outposttrade.ore>‖color:gui.orange‖‖icon:mineral‖ Crated ores and minerals‖end‖ (10 mineral units for 5 wealth)</aic.outposttrade.ore>
+  <aic.warehouse.open>Access the outpost warehouse</aic.warehouse.open>
+  <aic.warehouse.title>Outpost warehouse</aic.warehouse.title>
+  <aic.warehouse.cratename>[item] crate</aic.warehouse.cratename>
+  <aic.warehouse.goods>Goods</aic.warehouse.goods>
+  <aic.warehouse.variant>Variant [number]</aic.warehouse.variant>
+  <aic.warehouse.pieces>Units</aic.warehouse.pieces>
+  <aic.warehouse.full>Full crates</aic.warehouse.full>
+  <aic.warehouse.remainder>Loose units</aic.warehouse.remainder>
+  <aic.warehouse.quantity>Units to withdraw</aic.warehouse.quantity>
+  <aic.warehouse.withdraw>Withdraw</aic.warehouse.withdraw>
+  <aic.warehouse.character>Carried</aic.warehouse.character>
+  <aic.warehouse.submarine>Submarine</aic.warehouse.submarine>
+  <aic.warehouse.stationstock>Warehouse</aic.warehouse.stationstock>
+  <aic.warehouse.stationstocktip>Items on the outpost floor and in storage containers</aic.warehouse.stationstocktip>
+  <aic.warehouse.depositquantity>Deposit quantity</aic.warehouse.depositquantity>
+  <aic.warehouse.itemstate>Quality [quality] · Condition [condition]%</aic.warehouse.itemstate>
+  <aic.warehouse.packed>[pieces] items per crate</aic.warehouse.packed>
+  <aic.warehouse.deposit>Deposit</aic.warehouse.deposit>
+  <aic.warehouse.empty>No goods in storage</aic.warehouse.empty>
+  <aic.warehouse.noitems>No items available to deposit here</aic.warehouse.noitems>
+  <aic.warehouse.changed>The stock or crate has changed. Select it again.</aic.warehouse.changed>
+  <aic.warehouse.sourcemoved>The available items changed. Select the goods again.</aic.warehouse.sourcemoved>
+  <aic.warehouse.storeunavailable>Storage data for this outpost is unavailable.</aic.warehouse.storeunavailable>
+  <aic.warehouse.resourcefull>The outpost has reached its storage limit for this commodity.</aic.warehouse.resourcefull>
+  <aic.warehouse.packfailed>The item could not be packed with its saved properties. It is still in place.</aic.warehouse.packfailed>
+  <aic.warehouse.deposited>Goods deposited.</aic.warehouse.deposited>
+  <aic.warehouse.withdrawn>Crate withdrawn.</aic.warehouse.withdrawn>
+  <aic.warehouse.hands>Free both hands to receive the crate.</aic.warehouse.hands>
+  <aic.warehouse.denied>This warehouse is unavailable.</aic.warehouse.denied>
+  <aic.warehouse.organize>Reorganize old stock</aic.warehouse.organize>
+  <aic.warehouse.planwarning>The warehouse has no record of where each item came from. Confirming replaces old stock as shown below. To keep any of these goods, cancel, withdraw them, then preview again.</aic.warehouse.planwarning>
+  <aic.warehouse.planchanges>Change in units</aic.warehouse.planchanges>
+  <aic.warehouse.confirmplan>Confirm changes</aic.warehouse.confirmplan>
+  <aic.warehouse.organized>Old stock reorganized.</aic.warehouse.organized>
+  <aic.warehouse.planchanged>Stock has changed. Preview it again.</aic.warehouse.planchanged>
+  <aic.fleet.hq.title>Fleet headquarters</aic.fleet.hq.title>
+  <aic.fleet.hq.fleets>Commanded fleets</aic.fleet.hq.fleets>
+  <aic.fleet.hq.acquire>Build &amp; hire</aic.fleet.hq.acquire>
+  <aic.fleet.hq.build>Shipyard construction</aic.fleet.hq.build>
+  <aic.fleet.hq.commission>Commission a vessel</aic.fleet.hq.commission>
+  <aic.fleet.hq.duration>[n] work shifts</aic.fleet.hq.duration>
+  <aic.fleet.hq.materials>Construction materials ×[n]</aic.fleet.hq.materials>
+  <aic.fleet.hq.independent>Independent vessel</aic.fleet.hq.independent>
+  <aic.fleet.hq.trader>Trade vessel</aic.fleet.hq.trader>
+  <aic.fleet.hq.pending>Under construction · [n] shifts remaining</aic.fleet.hq.pending>
+  <aic.fleet.hq.hire>Hire a fleet</aic.fleet.hq.hire>
+  <aic.fleet.hq.nohire>No fleets are available for hire in the known part of this region.</aic.fleet.hq.nohire>
+  <aic.fleet.hq.contract>Contract remaining · [n] shifts</aic.fleet.hq.contract>
+  <aic.fleet.hq.renew>Renew 4 shifts</aic.fleet.hq.renew>
+  <aic.fleet.hq.command.order>Order</aic.fleet.hq.command.order>
+  <aic.fleet.hq.command.target>Target</aic.fleet.hq.command.target>
+  <aic.fleet.hq.mode>Operating mode</aic.fleet.hq.mode>
+  <aic.fleet.hq.mode.free>Independent</aic.fleet.hq.mode.free>
+  <aic.fleet.hq.mode.explore>Explore</aic.fleet.hq.mode.explore>
+  <aic.fleet.hq.mode.command>Command</aic.fleet.hq.mode.command>
+  <aic.fleet.hq.biome>Trading region</aic.fleet.hq.biome>
+  <aic.fleet.hq.order.none>No assigned order</aic.fleet.hq.order.none>
+  <aic.fleet.hq.order.move>Move to this location</aic.fleet.hq.order.move>
+  <aic.fleet.hq.order.guard>Guard station</aic.fleet.hq.order.guard>
+  <aic.fleet.hq.order.work>Take station missions</aic.fleet.hq.order.work>
+  <aic.fleet.hq.order.repairbeacon>Repair relay station</aic.fleet.hq.order.repairbeacon>
+  <aic.fleet.hq.order.patrolrelay>Garrison relay</aic.fleet.hq.order.patrolrelay>
+  <aic.fleet.hq.order.follow>Escort submarine</aic.fleet.hq.order.follow>
+  <aic.fleet.hq.order.intercept>Engage hostile submarine</aic.fleet.hq.order.intercept>
+  <aic.fleet.hq.battlereport>Last battle · [outcome] ([rounds] rounds)</aic.fleet.hq.battlereport>
+  <aic.fleet.damage.crewloss>Simulated crew losses · [count]</aic.fleet.damage.crewloss>
+  <aic.fleet.hq.battle.sunk>Enemy sunk</aic.fleet.hq.battle.sunk>
+  <aic.fleet.hq.battle.salvage>Recovered crates · [items]</aic.fleet.hq.battle.salvage>
+  <aic.fleet.hq.battle.repelled>Enemy repelled</aic.fleet.hq.battle.repelled>
+  <aic.fleet.hq.battle.disabled>Disabled</aic.fleet.hq.battle.disabled>
+  <aic.fleet.hq.battle.withdrew>Withdrew</aic.fleet.hq.battle.withdrew>
+  <aic.fleet.hq.battle.engaged>Exchanged fire</aic.fleet.hq.battle.engaged>
+  <aic.fleet.hq.operations>Fleet operations</aic.fleet.hq.operations>
+  <aic.fleet.hq.armament>Armament &amp; condition</aic.fleet.hq.armament>
+  <aic.fleet.hq.systemhealth>System durability</aic.fleet.hq.systemhealth>
+  <aic.fleet.hq.mounts>Installed mount</aic.fleet.hq.mounts>
+  <aic.fleet.hq.replacement>Replacement equipment</aic.fleet.hq.replacement>
+  <aic.fleet.hq.nomounts>This design has no refittable mounts.</aic.fleet.hq.nomounts>
+  <aic.fleet.hq.noreplacement>No compatible replacements</aic.fleet.hq.noreplacement>
+  <aic.fleet.hq.refitstrength>Combat strength   [before] → [after]</aic.fleet.hq.refitstrength>
+  <aic.fleet.hq.fire.empty>Empty hardpoint.</aic.fleet.hq.fire.empty>
+  <aic.fleet.hq.fire.profile>Shots per round at full readiness   [shots]\nBase chance before target evasion [chance]%  ·  Damage per hit [damage]</aic.fleet.hq.fire.profile>
+  <aic.fleet.hq.fire.simulation>Fleet combat simulation</aic.fleet.hq.fire.simulation>
+  <aic.fleet.hq.fire.smooth>Sustained fire deals its average damage each round.</aic.fleet.hq.fire.smooth>
+  <aic.fleet.hq.fire.burst>Each shot rolls for a hit independently.</aic.fleet.hq.fire.burst>
+  <aic.fleet.hq.fire.fragments>One hit releases all fragments. Each fragment can hit a different system.</aic.fleet.hq.fire.fragments>
+  <aic.fleet.hq.fire.rail>The first impact hits the hull. The second can reach an internal system.</aic.fleet.hq.fire.rail>
+  <aic.fleet.hq.fire.laser>Damage by hull damage level [levels]. Each hit adds a separate [risk]% casualty roll. At most one crew loss per round.</aic.fleet.hq.fire.laser>
+  <aic.fleet.hq.fire.cutter>One guaranteed hit each round. Deals double damage to the hull ([hull]). Excess damage passes through at normal strength.</aic.fleet.hq.fire.cutter>
+  <aic.fleet.hq.fire.fallback>Fleet combat models this turret as a single coilgun, dealing average damage each round.</aic.fleet.hq.fire.fallback>
+  <aic.fleet.hq.install>Install equipment</aic.fleet.hq.install>
+  <aic.fleet.hq.refitport>An owned vessel must be docked at this port to refit.</aic.fleet.hq.refitport>
+  <aic.fleet.hq.cancelorder>Cancel current order</aic.fleet.hq.cancelorder>
+  <aic.fleet.hq.funds>Operating funds</aic.fleet.hq.funds>
+  <aic.fleet.hq.playerfunds>Player</aic.fleet.hq.playerfunds>
+  <aic.fleet.hq.stationfunds>Station</aic.fleet.hq.stationfunds>
+  <aic.fleet.hq.fund>Fund 1,000</aic.fleet.hq.fund>
+  <aic.fleet.hq.withdraw>Collect 1,000</aic.fleet.hq.withdraw>
+  <aic.fleet.hq.nounitsorder>No available orders</aic.fleet.hq.nounitsorder>
+  <aic.fleet.hq.commandonly>Select Await orders to give commands.</aic.fleet.hq.commandonly>
+  <aic.fleet.hq.defenddestination>Defend destination · [port]</aic.fleet.hq.defenddestination>
+  <aic.fleet.hq.movedestination>Go to fleet destination · [port]</aic.fleet.hq.movedestination>
+  <aic.fleet.hq.merchantreserve>Trade fleets keep 6,000 marks for operations and remit the proceeds above that reserve to their home port after selling cargo.</aic.fleet.hq.merchantreserve>
+  <aic.fleet.hq.section.command>Fleet command</aic.fleet.hq.section.command>
+  <aic.fleet.hq.section.construction>Submarine construction</aic.fleet.hq.section.construction>
+  <aic.fleet.hq.section.configuration>Fleet configuration</aic.fleet.hq.section.configuration>
+  <aic.fleet.hq.section.contracts>Fleet contracts</aic.fleet.hq.section.contracts>
+  <aic.fleet.hq.models>Available designs</aic.fleet.hq.models>
+  <aic.fleet.hq.currentorder>Current order</aic.fleet.hq.currentorder>
+  <aic.fleet.hq.nomodels>No submarine designs are available at this station.</aic.fleet.hq.nomodels>
+  <aic.fleet.hq.capacity>Cargo slots [n]</aic.fleet.hq.capacity>
+  <aic.fleet.hq.role>Fleet role</aic.fleet.hq.role>
+  <aic.fleet.hq.startup>Starting funds</aic.fleet.hq.startup>
+  <aic.fleet.hq.price>Total cost</aic.fleet.hq.price>
+  <aic.fleet.hq.placeorder>Place construction order</aic.fleet.hq.placeorder>
+  <aic.fleet.hq.availablecontracts>Fleets for hire</aic.fleet.hq.availablecontracts>
+  <aic.fleet.hq.term>Contract term</aic.fleet.hq.term>
+  <aic.fleet.hq.selectship>Select a fleet to view its details.</aic.fleet.hq.selectship>
+  <aic.fleet.hq.repairkit>Include repair supplies</aic.fleet.hq.repairkit>
+  <aic.fleet.hq.repairkitcontents>One steel, one copper and one rubber. Uses three cargo slots.</aic.fleet.hq.repairkitcontents>
+  <aic.fleet.hq.cargousage>Cargo slots [used] / [capacity]</aic.fleet.hq.cargousage>
+  <aic.fleet.hq.noquote>No purchase quote is available for this design.</aic.fleet.hq.noquote>
+  <aic.fleet.hq.readiness>Garrison strength [strength]  ·  Condition [condition]%  ·  Crew [crew]/4</aic.fleet.hq.readiness>
+  <aic.fleet.hq.order.salvage>Salvage wreck</aic.fleet.hq.order.salvage>
+  <aic.fleet.hq.order.assist>Assist fleet repairs</aic.fleet.hq.order.assist>
+  <aic.fleet.hq.order.repairport>Repair at station</aic.fleet.hq.order.repairport>
+  <aic.fleet.hq.upgrades>Fleet upgrades</aic.fleet.hq.upgrades>
+  <aic.fleet.hq.upgrade.level>Level [current] / [max]</aic.fleet.hq.upgrade.level>
+  <aic.fleet.hq.upgrade.structure>Reinforced hull</aic.fleet.hq.upgrade.structure>
+  <aic.fleet.hq.upgrade.structure.description>Additional plating and bracing protect the hull and systems during fleet engagements.</aic.fleet.hq.upgrade.structure.description>
+  <aic.fleet.hq.upgrade.structure.effect>Each level reduces incoming damage by 6% and adds 4 percentage points to hull interception.</aic.fleet.hq.upgrade.structure.effect>
+  <aic.fleet.hq.upgrade.electrical>Auxiliary power grid</aic.fleet.hq.upgrade.electrical>
+  <aic.fleet.hq.upgrade.electrical.description>Improved reactor output gives the ship's weapons a steadier supply of power.</aic.fleet.hq.upgrade.electrical.description>
+  <aic.fleet.hq.upgrade.electrical.effect>Each level increases simulated weapon output by 8%.</aic.fleet.hq.upgrade.electrical.effect>
+  <aic.fleet.hq.upgrade.mechanical>Rapid cycling system</aic.fleet.hq.upgrade.mechanical>
+  <aic.fleet.hq.upgrade.mechanical.description>Improved loading mechanisms cycle the ship's weapons faster during fleet engagements.</aic.fleet.hq.upgrade.mechanical.description>
+  <aic.fleet.hq.upgrade.mechanical.effect>Each level adds 12 percentage points to simulated turret loading speed, up to normal firing speed.</aic.fleet.hq.upgrade.mechanical.effect>
+  <aic.fleet.hq.upgrade.propulsion>Maneuvering engines</aic.fleet.hq.upgrade.propulsion>
+  <aic.fleet.hq.upgrade.propulsion.description>Engine and steering improvements help the ship evade fire and withdraw from an engagement.</aic.fleet.hq.upgrade.propulsion.description>
+  <aic.fleet.hq.upgrade.propulsion.effect>Each level lowers enemy hit chance by 8 percentage points and adds 6 percentage points to withdrawal chance.</aic.fleet.hq.upgrade.propulsion.effect>
+  <aic.fleet.hq.installed>Installed</aic.fleet.hq.installed>
+  <aic.fleet.hq.upgrade.hull>Reinforced hull</aic.fleet.hq.upgrade.hull>
+  <aic.fleet.hq.upgrade.hull.description>Additional plating and bracing protect the hull and systems during fleet engagements.</aic.fleet.hq.upgrade.hull.description>
+  <aic.fleet.hq.upgrade.hull.effect>Each level reduces incoming damage by 6% and adds 4 percentage points to hull interception.</aic.fleet.hq.upgrade.hull.effect>
+  <aic.fleet.hq.upgrade.engines>Maneuvering engines</aic.fleet.hq.upgrade.engines>
+  <aic.fleet.hq.upgrade.engines.description>Engine and steering improvements help the ship evade fire and withdraw from an engagement.</aic.fleet.hq.upgrade.engines.description>
+  <aic.fleet.hq.upgrade.engines.effect>Each level lowers enemy hit chance by 8 percentage points and adds 6 percentage points to withdrawal chance.</aic.fleet.hq.upgrade.engines.effect>
+  <aic.fleet.hq.upgrade.reactor>Auxiliary reactor</aic.fleet.hq.upgrade.reactor>
+  <aic.fleet.hq.upgrade.reactor.description>Reactor improvements provide more stable power for the ship's weapons.</aic.fleet.hq.upgrade.reactor.description>
+  <aic.fleet.hq.upgrade.reactor.effect>Each level increases simulated weapon output by 8%.</aic.fleet.hq.upgrade.reactor.effect>
+  <aic.fleet.hq.upgrade.install>Install upgrade</aic.fleet.hq.upgrade.install>
+  <aic.fleet.hq.upgrade.maxlevel>Maximum level reached</aic.fleet.hq.upgrade.maxlevel>
+  <aic.fleet.hq.upgrade.back>Fleet upgrades</aic.fleet.hq.upgrade.back>
+  <aic.fleet.hq.mount.fixed>This weapon mount cannot be changed.</aic.fleet.hq.mount.fixed>
+  <aic.fleet.hq.upgrade.category.structure>Structure Upgrades</aic.fleet.hq.upgrade.category.structure>
+  <aic.fleet.hq.upgrade.category.electrical>Electrical Upgrades</aic.fleet.hq.upgrade.category.electrical>
+  <aic.fleet.hq.upgrade.category.propulsion>Propulsion Upgrades</aic.fleet.hq.upgrade.category.propulsion>
+  <aic.fleet.hq.upgrade.category.mechanical>Mechanical Upgrades</aic.fleet.hq.upgrade.category.mechanical>
+  <aic.fleet.hq.upgrade.progress>Projects [count]</aic.fleet.hq.upgrade.progress>
+  <aic.fleet.hq.upgrade.projects>Upgrade projects</aic.fleet.hq.upgrade.projects>
+  <aic.fleet.hq.upgrade.project.reinforcedhull>Reinforced hull</aic.fleet.hq.upgrade.project.reinforcedhull>
+  <aic.fleet.hq.upgrade.project.reinforcedhull.description>Additional plating and bracing protect the hull and systems during fleet engagements.</aic.fleet.hq.upgrade.project.reinforcedhull.description>
+  <aic.fleet.hq.upgrade.project.reinforcedhull.effect>Each level reduces incoming damage by 6% and adds 4 percentage points to hull interception.</aic.fleet.hq.upgrade.project.reinforcedhull.effect>
+  <aic.fleet.hq.upgrade.project.bulkheads>Compartment bulkheads</aic.fleet.hq.upgrade.project.bulkheads>
+  <aic.fleet.hq.upgrade.project.bulkheads.description>Reinforced compartment walls limit damage that penetrates the hull from spreading through internal systems.</aic.fleet.hq.upgrade.project.bulkheads.description>
+  <aic.fleet.hq.upgrade.project.bulkheads.effect>Each level reduces damage reaching internal systems by 8%.</aic.fleet.hq.upgrade.project.bulkheads.effect>
+  <aic.fleet.hq.upgrade.project.auxiliaryreactor>Auxiliary reactor</aic.fleet.hq.upgrade.project.auxiliaryreactor>
+  <aic.fleet.hq.upgrade.project.auxiliaryreactor.description>Improved reactor output provides more simulated power for weapons during fleet engagements.</aic.fleet.hq.upgrade.project.auxiliaryreactor.description>
+  <aic.fleet.hq.upgrade.project.auxiliaryreactor.effect>Each level increases simulated weapon output by 8%.</aic.fleet.hq.upgrade.project.auxiliaryreactor.effect>
+  <aic.fleet.hq.upgrade.project.circuitbreakers>Circuit protection</aic.fleet.hq.upgrade.project.circuitbreakers>
+  <aic.fleet.hq.upgrade.project.circuitbreakers.description>Electrical isolation and overload protection reduce cascading damage to the electrical system.</aic.fleet.hq.upgrade.project.circuitbreakers.description>
+  <aic.fleet.hq.upgrade.project.circuitbreakers.effect>Each level reduces damage assigned to the electrical system by 12%.</aic.fleet.hq.upgrade.project.circuitbreakers.effect>
+  <aic.fleet.hq.upgrade.project.maneuveringthrusters>Maneuvering thrusters</aic.fleet.hq.upgrade.project.maneuveringthrusters>
+  <aic.fleet.hq.upgrade.project.maneuveringthrusters.description>Improved propulsion and steering help the ship evade fire and withdraw from an engagement.</aic.fleet.hq.upgrade.project.maneuveringthrusters.description>
+  <aic.fleet.hq.upgrade.project.maneuveringthrusters.effect>Each level lowers enemy hit chance by 8 percentage points and adds 6 percentage points to withdrawal chance.</aic.fleet.hq.upgrade.project.maneuveringthrusters.effect>
+  <aic.fleet.hq.upgrade.project.emergencythrusters>Emergency thrusters</aic.fleet.hq.upgrade.project.emergencythrusters>
+  <aic.fleet.hq.upgrade.project.emergencythrusters.description>Emergency propulsion provides extra thrust when the ship needs to disengage.</aic.fleet.hq.upgrade.project.emergencythrusters.description>
+  <aic.fleet.hq.upgrade.project.emergencythrusters.effect>Each level adds 8 percentage points to withdrawal chance.</aic.fleet.hq.upgrade.project.emergencythrusters.effect>
+  <aic.fleet.hq.upgrade.project.rapidcycling>Rapid cycling system</aic.fleet.hq.upgrade.project.rapidcycling>
+  <aic.fleet.hq.upgrade.project.rapidcycling.description>Improved loading mechanisms cycle the ship's weapons faster during fleet engagements.</aic.fleet.hq.upgrade.project.rapidcycling.description>
+  <aic.fleet.hq.upgrade.project.rapidcycling.effect>Each level adds 12 percentage points to simulated loading rate, up to normal firing speed.</aic.fleet.hq.upgrade.project.rapidcycling.effect>
+  <aic.fleet.hq.upgrade.project.stabilizedmounts>Stabilized mounts</aic.fleet.hq.upgrade.project.stabilizedmounts>
+  <aic.fleet.hq.upgrade.project.stabilizedmounts.description>Improved mount stabilizers reduce the effect of ship movement on aiming.</aic.fleet.hq.upgrade.project.stabilizedmounts.description>
+  <aic.fleet.hq.upgrade.project.stabilizedmounts.effect>Each level adds 4 percentage points to simulated weapon hit chance.</aic.fleet.hq.upgrade.project.stabilizedmounts.effect>
+  <aic.fleet.hq.catalog.title>Weapon configuration</aic.fleet.hq.catalog.title>
+  <aic.fleet.hq.cancelbuild>Cancel order</aic.fleet.hq.cancelbuild>
+  <aic.fleet.hq.cancelbuild.title>Cancel submarine construction</aic.fleet.hq.cancelbuild.title>
+  <aic.fleet.hq.cancelbuild.prompt>Cancel the order and return its payment and construction materials to the outpost warehouse?</aic.fleet.hq.cancelbuild.prompt>
+  <aic.fleet.hq.cancelbuild.confirm>Confirm cancellation</aic.fleet.hq.cancelbuild.confirm>
 </infotexts>

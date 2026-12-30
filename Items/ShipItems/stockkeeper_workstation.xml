@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item identifier="aicstockkeeperworkstation" category="Misc" tags="workstation" scale="0.5" isshootable="true" grabwhenselected="true">
+    <Sprite texture="Content/Items/Containers/containers.png" sourcerect="348,2,364,373" origin="0.5,0.5" depth="0.75" />
+    <DecorativeSprite texture="Content/Items/Electricity/signalcomp.png" sourcerect="0,960,96,16" origin="0.5,0.5" offset="0,155" depth="0.748" />
+    <DecorativeSprite texture="Content/Items/Electricity/signalcomp.png" sourcerect="480,960,96,16" origin="0.5,0.5" offset="0,155" color="255,144,139" depth="0.747" />
+    <DecorativeSprite texture="Content/Map/Outposts/Art/Shop.png" sourcerect="0,484,95,364" origin="0.5,0.5" offset="117,-4" depth="0.745" premultiplyalpha="false" />
+    <DecorativeSprite texture="Content/Map/Outposts/Art/Storage.png" sourcerect="1789,1042,208,61" origin="0.5,0.5" offset="-70,-156" depth="0.74" premultiplyalpha="false" />
+    <WorkstationComponent overridingjobidentifier="aicstockkeeper" jobtitle="jobname.aicstockkeeper"
+                          menuorder="2" maxassignednpcs="1" indicatorcolor="220,181,108,255"
+                          conversationeventidentifier="aicstockkeeperconversation" conversationspeakertag="aicoutpoststockkeeper" />
+    <CatalogItem catalog="devicecatalog" category="admin" cost="500" attachestofloor="true" maxperoutpost="1">
+      <ResourceCost item="iron" amount="3" />
+      <ResourceCost item="fpgacircuit" amount="1" />
+    </CatalogItem>
+  </Item>
+</Items>

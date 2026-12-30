@@ -82,7 +82,6 @@ namespace AIC.Components
             Vector2 offset = world - cam.WorldViewCenter;
             offset.Y = -offset.Y;
             Vector2 drawPos = new Vector2(world.X, -world.Y) - offset * (ParallaxDepth * 0.0001f);
-            BackgroundSwayDraw.LogDrawn(Item, drawPos, ParallaxDepth);
 
             float time = (float)Timing.TotalTime;
             float gust = Math.Max(0f, GustScale);
@@ -130,7 +129,6 @@ namespace AIC.Components
     {
         private static Harmony harmony;
         private static bool failed;
-        private static readonly HashSet<int> drawnOnce = new HashSet<int>();
 
         internal static void EnsurePatched()
         {
@@ -141,16 +139,6 @@ namespace AIC.Components
                 harmony.Patch(
                     AccessTools.Method(typeof(Item), nameof(Item.Draw), new[] { typeof(SpriteBatch), typeof(bool), typeof(bool) }),
                     prefix: new HarmonyMethod(typeof(BackgroundSwayDraw), nameof(Prefix)));
-                System.Reflection.MethodInfo draw6 = null;
-                foreach (System.Reflection.MethodInfo candidate in typeof(Item).GetMethods(
-                             System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
-                {
-                    if (candidate.Name == nameof(Item.Draw) && candidate.GetParameters().Length == 6) { draw6 = candidate; break; }
-                }
-                if (draw6 != null)
-                {
-                    harmony.Patch(draw6, prefix: new HarmonyMethod(typeof(BackgroundSwayDraw), nameof(Draw6Prefix)));
-                }
             }
             catch (Exception e)
             {
@@ -160,12 +148,7 @@ namespace AIC.Components
             }
         }
 
-                internal static void LogDrawn(Item item, Vector2 drawPos, float depth)
-        {
-            if (item == null || !drawnOnce.Add(item.ID)) { return; }
-        }
-
-        private static bool Prefix(Item __instance, SpriteBatch spriteBatch, bool editing, bool back)
+        private static bool Prefix(Item __instance, SpriteBatch spriteBatch)
         {
             if (__instance == null) { return true; }
             BackgroundSway sway = __instance.GetComponent<BackgroundSway>();
@@ -173,17 +156,6 @@ namespace AIC.Components
             // 同一物品若已被 SET 燃烬视差接管，就不要再画一遍
             if (HasForeignParallax(__instance)) { return true; }
             return !sway.Draw(spriteBatch);
-        }
-
-        /// <summary>诊断用：确认编辑器/世界渲染是否绕过了 /3 直接调 /6。</summary>
-        private static void Draw6Prefix(Item __instance, bool editing, bool back)
-        {
-            if (__instance == null) { return; }
-            if (__instance.GetComponent<BackgroundSway>() == null) { return; }
-            if (!drawnOnce.Contains(-__instance.ID))
-            {
-                drawnOnce.Add(-__instance.ID);
-            }
         }
 
         private static bool HasForeignParallax(Item item)

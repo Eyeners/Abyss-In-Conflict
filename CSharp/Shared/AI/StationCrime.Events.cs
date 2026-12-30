@@ -23,6 +23,7 @@ namespace AIC.Components
         private static Scope context;
         private const string EvidencePrefix = "aic_crime_evidence_";
         private static readonly Dictionary<Character, Character> dragging = new();
+        private static readonly List<Character> observerSnapshot = new();
         private static Scope Enter(Character actor, Event kind, bool create = true)
         {
             var scope = new Scope { Previous = context, Actor = actor, Kind = kind,
@@ -54,7 +55,7 @@ namespace AIC.Components
             var hulls = thief.Submarine.GetHulls(alsoFromConnectedSubs: true);
             if ((item.HasTag(Tags.FireExtinguisher) && hulls.Any(h => h.FireSources.Any()))
                 || (item.HasTag(Tags.DivingGear) && hulls.Any(h => h.ConnectedGaps.Any(g =>
-                    AIObjectiveFixLeaks.IsValidTarget(g, thief, allowInAnySub: true, allowInFriendlySubs: true))))) return;
+                    AIObjectiveFixLeaks.IsValidTarget(g, thief, allowInAnySub: true))))) return;
             __state = Enter(thief, Event.Theft);
             var file = __state.File;
             string token = EvidenceToken(item);
@@ -277,6 +278,9 @@ namespace AIC.Components
             if (!Authority || Timing.TotalTime < nextThink) return;
             nextThink = Timing.TotalTime + 0.2;
             EnsureLoaded();
+            observerSnapshot.Clear();
+            foreach (var character in Character.CharacterList)
+                if (StationObserver(character)) observerSnapshot.Add(character);
             foreach (var actor in Character.CharacterList)
             {
                 if (!actor.IsOnPlayerTeam || actor.Removed || actor.IsDead || actor.Info == null) continue;
@@ -294,9 +298,8 @@ namespace AIC.Components
                 var file = Find(actor);
                 if (file == null) continue;
                 bool seen = false, pursuit = false;
-                foreach (var observer in Character.CharacterList)
+                foreach (var observer in observerSnapshot)
                 {
-                    if (!StationObserver(observer)) continue;
                     pursuit |= LastSeenSearch.Pursuing(observer, actor);
                     if (Vector2.DistanceSquared(observer.WorldPosition, actor.WorldPosition) > 1000 * 1000
                         || !OpticalCamouflageAI.VisibleForTracking(observer, actor)) continue;

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Missions>
+  <!-- The encounter mirrors the campaign ledger. Cargo and compensation are settled there. -->
+  <SubmarineEncounterMission identifier="aic_fleet_dugong" tags="aic_fleet_encounter"
+    textidentifier="freelancetransportfood1" type="aicfleetsighting" encountertype="Transport"
+    team="FriendlyNPC" reward="0" experiencemultiplier="0" commonness="0"
+    campaignonly="true" showinmenus="false" showonmap="false"
+    showstartmessage="false" showendmessage="Never" showcompletionstate="false"
+    wincondition="Always" failurecondition="CrewEliminated" submarinespecificidcards="true"
+    allowmultipleinsamelevel="true" disallowsubspawnwithmissionsofsametype="false">
+    <SubmarineTypes><Submarine path="Content/Map/EnemySubmarines/Dugong_NPC.sub"/></SubmarineTypes>
+    <Characters>
+      <Character identifier="freelancecaptain" from="freelancecrewnpcs" iscommander="true"/>
+      <Character identifier="freelancemechanic" from="freelancecrewnpcs"/>
+      <Character identifier="freelanceengineer" from="freelancecrewnpcs"/>
+      <Character identifier="freelancesecurityrecruit" from="freelancecrewnpcs"/>
+    </Characters>
+    <LocationType from="Any" to="Any"/>
+    <MapIcon texture="%ModDir%/UI/FleetWreck.png" sourcerect="0,0,64,100" scale="0.35" rotate="true"/>
+  </SubmarineEncounterMission>
+  <SubmarineEncounterMission identifier="aic_fleet_orca" variantof="aic_fleet_dugong">
+    <SubmarineTypes><Clear/><Submarine path="Content/Map/EnemySubmarines/Orca_NPC.sub"/></SubmarineTypes>
+  </SubmarineEncounterMission>
+  <SubmarineEncounterMission identifier="aic_fleet_humpback" variantof="aic_fleet_dugong">
+    <SubmarineTypes><Clear/><Submarine path="Content/Map/EnemySubmarines/Humpback_NPC.sub"/></SubmarineTypes>
+  </SubmarineEncounterMission>
+</Missions>

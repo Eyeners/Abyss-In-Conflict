@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Barotrauma;
 
@@ -6,10 +7,11 @@ namespace AIC.Components
 {
     internal static partial class ShieldFormation
     {
-        private static void ShareContact(Character leader, Character[] allies, Character enemy)
+        private static void ShareContact(Character leader, IReadOnlyList<Character> allies, Character enemy)
         {
-            foreach (var c in new[] { leader }.Concat(allies))
+            for (int index = -1; index < allies.Count; index++)
             {
+                var c = index < 0 ? leader : allies[index];
                 if (!Usable(c) || Friendly(c, enemy)) continue;
                 // Only called with a contact already recognized by a member. A quiet kill
                 // supplies an alert clue instead, never a contact with the hidden killer.
@@ -34,7 +36,7 @@ namespace AIC.Components
             g.Facing = Math.Sign(enemy.Position.X - g.Leader.Position.X);
             g.Repositioning = true; g.Holding = false;
             if (!Plan(g)) { g.Front = g.Leader.Position; g.NextPlan = Timing.TotalTime + 2; }
-            ShareContact(g.Leader, g.Shooters.ToArray(), enemy);
+            ShareContact(g.Leader, g.Shooters, enemy);
             foreach (var c in new[] { g.Leader }.Concat(g.Shooters))
                 if (members.TryGetValue(c, out var member))
                 { member.Arrived = false; member.Progress = c.Position; member.ProgressAt = Timing.TotalTime; }
@@ -43,13 +45,38 @@ namespace AIC.Components
         private static bool EngagePatrol(Patrol p)
         {
             if (!Usable(p.Leader)) return false;
-            var observers = p.Followers.Prepend(p.Leader).Where(Usable).ToArray();
-            var enemy = observers.Select(Target)
-                .FirstOrDefault(t => t != null && !t.IsDead && !Friendly(p.Leader, t)
-                    && observers.Any(o => OpticalCamouflageAI.RawVisible(o, t))
-                    && t.Submarine == p.Leader.Submarine && Math.Abs(t.Position.Y - p.Leader.Position.Y) < 100);
+            var observers = p.EngageObservers;
+            observers.Clear();
+            observers.Add(p.Leader);
+            foreach (var follower in p.Followers)
+                if (Usable(follower)) observers.Add(follower);
+
+            Character enemy = null;
+            foreach (var observer in observers)
+            {
+                var target = Target(observer);
+                if (target == null || target.IsDead || Friendly(p.Leader, target)
+                    || target.Submarine != p.Leader.Submarine || Math.Abs(target.Position.Y - p.Leader.Position.Y) >= 100) continue;
+                bool visible = false;
+                foreach (var visibilityObserver in observers)
+                {
+                    if (!OpticalCamouflageAI.RawVisible(visibilityObserver, target)) continue;
+                    visible = true;
+                    break;
+                }
+                if (!visible) continue;
+                enemy = target;
+                break;
+            }
             if (enemy == null) { p.EngageFailedAt = 0; return false; }
-            var followers = p.Followers.Where(Usable).Take(4).ToArray();
+            var followers = p.EngageFollowers;
+            followers.Clear();
+            foreach (var follower in p.Followers)
+            {
+                if (!Usable(follower)) continue;
+                followers.Add(follower);
+                if (followers.Count == 4) break;
+            }
             var g = new Group { Leader = p.Leader, Shield = p.Shield, Enemy = enemy,
                 LastThreat = Timing.TotalTime, Capacity = 4, Repositioning = true };
             // An already held shield is enough to engage. Requiring a free inventory

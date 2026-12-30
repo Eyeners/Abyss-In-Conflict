@@ -24,7 +24,6 @@ namespace AIC.Components
         private bool interactDown;
         private double nextMount;
         private readonly HashSet<PhysicsBody> bodyScratch = new();
-        private static readonly LimbType[] handTypes = { LimbType.LeftHand, LimbType.RightHand };
 #if CLIENT
         private readonly Sprite pulley, wheel;
 #endif
@@ -54,10 +53,27 @@ namespace AIC.Components
             if (Rider != null) PoweredZipline.RegisterRider(this, Rider);
         }
         internal void Release() { SetRider(null); nextMount = Timing.TotalTime + 0.5; }
+        // A rider may keep equipped items and hold on with either functional hand.
+        private static bool TryGetGrips(Character c, out Limb left, out Limb right)
+        {
+            left = right = null;
+            if (c.LockHands || c.AnimController is not HumanoidAnimController anim) return false;
+            left = Grip(LimbType.LeftHand);
+            right = Grip(LimbType.RightHand);
+            return left != null || right != null;
+
+            Limb Grip(LimbType type)
+            {
+                if (!anim.HasFunctionalLimb(type)) return null;
+                var hand = anim.GetLimb(type);
+                return hand?.body?.Enabled == true ? hand : null;
+            }
+        }
         internal void Update(float dt, Camera cam)
         {
             if (GameMain.NetworkMember != null) { Release(); return; }
-            if (Rider != null && (!Ready || Rider.Removed || Rider.IsDead || Rider.IsIncapacitated)) Release();
+            if (Rider != null && (!Ready || Rider.Removed || Rider.IsDead || Rider.IsIncapacitated
+                || !TryGetGrips(Rider, out _, out _))) Release();
 #if CLIENT
             var c = Character.Controlled;
             bool down = Keyboard.GetState().IsKeyDown(Keys.E);
@@ -66,7 +82,7 @@ namespace AIC.Components
             if (!press || Timing.TotalTime < InteractionLock || c == null || GUI.KeyboardDispatcher.Subscriber != null || GUI.InputBlockingMenuOpen) return;
             if (Rider == c) { InteractionLock = Timing.TotalTime + 0.2; Release(); return; }
             if (!Ready || c.IsDead || c.IsIncapacitated || c.IsClimbing || c.IsAttachedToController()
-                || Timing.TotalTime < nextMount) return;
+                || Timing.TotalTime < nextMount || !TryGetGrips(c, out _, out _)) return;
             if (PoweredZipline.IsRiding(c)) return;
             var head = c.WorldPosition + new Vector2(0, 65);
             float t = Along(head);
@@ -80,7 +96,8 @@ namespace AIC.Components
             if (!Ready || Rider != anim.Character) return;
             var c = Rider;
             // A collision may stop the rig, but must never leave a distant hand tether.
-            if (Vector2.DistanceSquared(Handle, c.WorldPosition + new Vector2(0, 65)) > 160 * 160)
+            if (!TryGetGrips(c, out var left, out var right)
+                || Vector2.DistanceSquared(Handle, c.WorldPosition + new Vector2(0, 65)) > 160 * 160)
             { Release(); return; }
             Vector2 delta = B.WorldPosition - A.WorldPosition;
             Vector2 direction = Vector2.Normalize(delta);
@@ -113,11 +130,12 @@ namespace AIC.Components
             else if (AfflictionPrefab.Prefabs.TryGet(id, out var prefab)) c.CharacterHealth.ApplyAffliction(null, prefab.Instantiate(0.3f));
             anim.TargetDir = direction.X * TravelDirection >= 0 ? Direction.Right : Direction.Left;
             anim.Collider.SmoothRotate(0, Math.Max(1, anim.Collider.Mass) * 12);
-            foreach (var type in handTypes)
+            if (left != null) PullHand(left, -10);
+            if (right != null) PullHand(right, 10);
+
+            void PullHand(Limb hand, float offset)
             {
-                var hand = anim.GetLimb(type);
-                if (hand?.body == null || hand.IsSevered || !hand.body.Enabled) continue;
-                Vector2 handTarget = Handle + new Vector2(type == LimbType.LeftHand ? -10 : 10, -14);
+                Vector2 handTarget = Handle + new Vector2(offset, -14);
                 Vector2 error = ConvertUnits.ToSimUnits(handTarget - hand.WorldPosition);
                 Vector2 force = (error * 65 + (anim.Collider.LinearVelocity - hand.body.LinearVelocity) * 8) * hand.Mass;
                 if (force.LengthSquared() > 10000) force = Vector2.Normalize(force) * 100;

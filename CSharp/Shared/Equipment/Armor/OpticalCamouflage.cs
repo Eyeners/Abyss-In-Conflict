@@ -324,7 +324,7 @@ namespace AIC.Components
             if (observer.Removed || !observer.Enabled || observer.IsDead) return;
             var tick = observerTicks.GetValue(observer, _ => new());
             if (Timing.TotalTime < tick.Next) return;
-            tick.Next = Timing.TotalTime + 0.1;
+            tick.Next = Timing.TotalTime + 0.25;
             foreach (var pair in Concealment.Sources)
                 ObserveTarget(observer, pair.Key, pair.Value);
             foreach (var target in TacticalCoverSystem.HiddenCharacters)

@@ -19,6 +19,7 @@ namespace AIC.Components
             float AngularVelocity, BodyType Type);
         private static readonly Dictionary<Character, Pose> frozen = new();
         private static readonly List<Character> released = new();
+        private static readonly Dictionary<Character, Pose> newPoses = new();
         private static readonly List<DurationListElement> pausedEffects = new();
         // DelayedListElement is internal in 1.15; keep it out of our field metadata.
         private static readonly List<object> pausedDelayed = new();
@@ -61,6 +62,7 @@ namespace AIC.Components
             {
                 Restore(frozen[c]); frozen.Remove(c);
             }
+            newPoses.Clear();
             foreach (var c in Character.CharacterList)
             {
                 if (!NeedsFreeze(c) || frozen.ContainsKey(c)) continue;
@@ -68,9 +70,19 @@ namespace AIC.Components
                 Add(pose, c.AnimController?.Collider);
                 if (c.AnimController != null)
                     foreach (var limb in c.AnimController.Limbs) if (!limb.IsSevered) Add(pose, limb.body);
-                foreach (var item in Item.ItemList) if (Owner(item) == c) Add(pose, item.body);
                 frozen.Add(c, pose);
+                newPoses.Add(c, pose);
             }
+            // A single global item pass captures nested inventory items for every
+            // character entering stasis during this update. Scanning ItemList once
+            // per frozen character made a simultaneous field freeze scale as C x I.
+            if (newPoses.Count > 0)
+                foreach (var item in Item.ItemList)
+                {
+                    Character owner = Owner(item);
+                    if (owner != null && newPoses.TryGetValue(owner, out var pose)) Add(pose, item.body);
+                }
+            newPoses.Clear();
             Hold();
         }
         private static void Hold()
@@ -100,7 +112,7 @@ namespace AIC.Components
         internal static void Clear()
         {
             foreach (var pose in frozen.Values) Restore(pose);
-            frozen.Clear(); released.Clear();
+            frozen.Clear(); released.Clear(); newPoses.Clear();
             RestoreEffects();
         }
         private static bool CharacterUpdate(Character __instance) => !Frozen(__instance);

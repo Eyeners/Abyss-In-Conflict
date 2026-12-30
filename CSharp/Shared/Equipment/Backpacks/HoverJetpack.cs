@@ -24,6 +24,10 @@ namespace AIC.Components
 #if CLIENT
         private bool soundThrusting;
         private float soundStartDelay;
+        private static ParticlePrefab trailPrefab;
+        private static ParticlePrefab sparkPrefab;
+        private static bool particlePrefabsResolved;
+        private float sparkTimer;
 #endif
         private readonly HashSet<PhysicsBody> bodies = new();
         internal static HoverJetpack Equipped(Character c) =>
@@ -106,20 +110,28 @@ namespace AIC.Components
             }
 #if CLIENT
             exhaustTimer -= dt;
+            sparkTimer -= dt;
             if (thrusting && exhaustTimer <= 0)
             {
-                exhaustTimer = 0.025f;
+                exhaustTimer = 0.04f;
                 var torso = anim.GetLimb(LimbType.Torso);
-                var prefab = ParticleManager.FindPrefab("aic_atmos_jet_trail");
-                if (torso != null && prefab != null)
-                    GameMain.ParticleManager.CreateParticle(prefab,
+                if (!particlePrefabsResolved)
+                {
+                    trailPrefab = ParticleManager.FindPrefab("aic_atmos_jet_trail");
+                    sparkPrefab = ParticleManager.FindPrefab("aic_atmos_jet_spark");
+                    particlePrefabsResolved = true;
+                }
+                if (torso != null && trailPrefab != null)
+                    GameMain.ParticleManager.CreateParticle(trailPrefab,
                         torso.WorldPosition + new Vector2(-26 * anim.Dir, -25),
                         new Vector2(Rand.Range(-25f, 25f), Rand.Range(-330f, -220f)), MathHelper.PiOver2, c.CurrentHull);
-                var smoke = ParticleManager.FindPrefab("aic_atmos_jet_smoke");
-                if (torso != null && smoke != null)
-                    GameMain.ParticleManager.CreateParticle(smoke,
-                        torso.WorldPosition + new Vector2(-26 * anim.Dir, -35),
-                        new Vector2(Rand.Range(-20f, 20f), -100), 0, c.CurrentHull);
+                if (torso != null && sparkPrefab != null && sparkTimer <= 0)
+                {
+                    sparkTimer = 0.08f;
+                    GameMain.ParticleManager.CreateParticle(sparkPrefab,
+                        torso.WorldPosition + new Vector2(-29 * anim.Dir, -27),
+                        new Vector2(Rand.Range(-35f, 35f), Rand.Range(-380f, -270f)), MathHelper.PiOver2, c.CurrentHull);
+                }
             }
 #endif
         }

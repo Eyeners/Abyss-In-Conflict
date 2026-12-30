@@ -351,25 +351,25 @@ namespace AIC.Components
         private static readonly Action<Projectile, Body, Vector2> StickToTarget =
             AccessTools.MethodDelegate<Action<Projectile, Body, Vector2>>(AccessTools.Method(typeof(Projectile), "StickToTarget"));
 
-        private static void AttachToHeldShield(Projectile __instance, Fixture target, bool __runOriginal, bool __result)
+        private static void AttachToHeldShield(Projectile projectile, Fixture target, bool allowAttachment)
         {
-            if (!__runOriginal || __instance.Hitscan || __instance.RemoveOnHit
-                || (!__instance.StickToItems && !__instance.DoesStick)
+            if (projectile.Hitscan || projectile.RemoveOnHit
+                || (!projectile.StickToItems && !projectile.DoesStick)
                 || target.Body.UserData is not Holdable { CanPush: true } holdable
                 || holdable.Item is not { Removed: false } shield
                 || !shield.Prefab.DamagedByProjectiles
                 || shield.ParentInventory?.Owner is not Character holder
                 || !holder.HasEquippedItem(shield, predicate: CharacterInventory.IsHandSlotType)
-                || __instance.Item.body?.Enabled != true) return;
-            if (!__instance.IsStuckToTarget && __result)
+                || projectile.Item.body?.Enabled != true) return;
+            if (!projectile.IsStuckToTarget && allowAttachment)
             {
-                float rotation = __instance.Item.body.Rotation;
-                StickToTarget(__instance, target.Body, new Vector2(MathF.Cos(rotation), MathF.Sin(rotation)));
+                float rotation = projectile.Item.body.Rotation;
+                StickToTarget(projectile, target.Body, new Vector2(MathF.Cos(rotation), MathF.Sin(rotation)));
             }
-            if (__instance.StickTarget == target.Body && !ShieldAttachments.TryGetValue(__instance, out _))
+            if (projectile.StickTarget == target.Body && !ShieldAttachments.TryGetValue(projectile, out _))
             {
-                float offset = __instance.Item.SimPosition.X - target.Body.Position.X;
-                ShieldAttachments.Add(__instance, new ShieldAttachment(holder,
+                float offset = projectile.Item.SimPosition.X - target.Body.Position.X;
+                ShieldAttachments.Add(projectile, new ShieldAttachment(holder,
                     MathF.Abs(offset) < 0.001f ? 1f : MathF.Sign(offset) * holder.AnimController.Dir));
             }
         }
@@ -412,9 +412,11 @@ namespace AIC.Components
             }
         }
 
-        private static void CaptureFragmentImpact(Projectile __instance, Fixture target, Vector2 velocity, bool __runOriginal)
+        private static void AfterCollision(Projectile __instance, Fixture target, Vector2 velocity, bool __runOriginal, bool __result)
         {
-            if (__runOriginal && GameMain.NetworkMember?.IsClient != true)
+            if (!__runOriginal) return;
+            AttachToHeldShield(__instance, target, __result);
+            if (GameMain.NetworkMember?.IsClient != true)
                 __instance.Item.GetComponent<StickyFragmentCharge>()?.CaptureImpactOrigin(target, velocity);
         }
 
@@ -429,9 +431,7 @@ namespace AIC.Components
             harmony.Patch(AccessTools.Method(typeof(AnimController), "DoHoldItem"),
                 prefix: new HarmonyMethod(typeof(StickyLauncherPlugin), nameof(ReloadPose)));
             harmony.Patch(AccessTools.Method(typeof(Projectile), "HandleProjectileCollision"),
-                postfix: new HarmonyMethod(typeof(StickyLauncherPlugin), nameof(AttachToHeldShield)));
-            harmony.Patch(AccessTools.Method(typeof(Projectile), "HandleProjectileCollision"),
-                postfix: new HarmonyMethod(typeof(StickyLauncherPlugin), nameof(CaptureFragmentImpact)));
+                postfix: new HarmonyMethod(typeof(StickyLauncherPlugin), nameof(AfterCollision)));
             harmony.Patch(AccessTools.Method(typeof(Projectile), "StickTargetRemoved"),
                 postfix: new HarmonyMethod(typeof(StickyLauncherPlugin), nameof(CheckShieldTarget)));
             harmony.Patch(AccessTools.Method(typeof(Projectile), nameof(Projectile.Update)),

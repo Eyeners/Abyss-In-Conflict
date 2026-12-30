@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Barotrauma;
+using Part = AIC.Components.CharacterSpriteParts.Part;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -9,8 +10,9 @@ namespace AIC.Components
 {
     internal static class FoehnDashAfterimages
     {
-        private sealed record Part(Texture2D Texture, Rectangle Source, Vector2 Position,
-            Vector2 Origin, float Rotation, float Scale, SpriteEffects Flip);
+        // Updates can run several times before the next draw. Sample one coherent rendered pose.
+        private readonly record struct Request(Item Owner, Character Character, Vector2 Burst);
+        private static readonly List<Request> pending = new();
         private sealed record Frame(Item Owner, double Born, Submarine Sub, Vector2 SubPosition, List<Part> Parts, Vector2 BurstOffset);
         private static readonly List<Frame> frames = new();
         private const float Lifetime = 0.28f;
@@ -19,14 +21,19 @@ namespace AIC.Components
             get
             {
                 frames.RemoveAll(f => f.Owner.Removed || f.Sub?.Removed == true || Timing.TotalTime < f.Born || Timing.TotalTime - f.Born >= Lifetime);
-                return frames.Count > 0;
+                return pending.Count > 0 || frames.Count > 0;
             }
         }
-        internal static void Remove(Item item) => frames.RemoveAll(f => f.Owner == item);
+        internal static void Remove(Item item)
+        {
+            pending.RemoveAll(r => r.Owner == item);
+            frames.RemoveAll(f => f.Owner == item);
+        }
         private static readonly Dictionary<(Texture2D, Rectangle), Texture2D> masks = new();
         private static readonly HashSet<(Texture2D, Rectangle)> failedMasks = new();
         internal static void Clear()
         {
+            pending.Clear();
             frames.Clear();
             ClearMasks();
         }
@@ -38,6 +45,21 @@ namespace AIC.Components
         }
         internal static void PrepareMasks()
         {
+            Character sampled = null;
+            List<Part> pose = null;
+            foreach (var request in pending)
+            {
+                var c = request.Character;
+                if (request.Owner.Removed || c.Removed || c.InvisibleTimer > 0 || c.AnimController == null) continue;
+                if (sampled != c)
+                {
+                    sampled = c;
+                    pose = new List<Part>();
+                    CharacterSpriteParts.Collect(c, pose, refreshPosition: false);
+                }
+                if (pose.Count > 0) Store(request.Owner, c, request.Burst, pose);
+            }
+            pending.Clear();
             foreach (var frame in frames)
                 foreach (var part in frame.Parts)
                     if (!part.Texture.IsDisposed) Silhouette(part);
@@ -92,46 +114,18 @@ namespace AIC.Components
         internal static void Capture(Item item, Character c, Vector2 burstOffset = default)
         {
             if (c == null || c.Removed || c.InvisibleTimer > 0) return;
-            var parts = new List<Part>();
-            bool left = c.AnimController.Dir < 0;
-            var flip = left ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
-            foreach (var limb in c.AnimController.Limbs)
-            {
-                if (limb.Removed || limb.IsSevered || limb.body == null) continue;
-                limb.body.UpdateDrawPosition();
-                float rotation = left ? limb.body.DrawRotation : -limb.body.DrawRotation;
-                bool clothed = false;
-                foreach (var w in limb.WearingItems)
-                {
-                    if (w.Sprite?.Texture == null) continue;
-                    clothed = true;
-                    float scale = w.Scale;
-                    if (w.InheritScale)
-                    {
-                        if (!w.IgnoreTextureScale) scale *= limb.TextureScale;
-                        if (!w.IgnoreLimbScale) scale *= limb.Scale;
-                    }
-                    Vector2 origin = w.InheritOrigin && limb.ActiveSprite != null ? limb.ActiveSprite.Origin : w.Sprite.Origin;
-                    if (left) origin.X = w.Sprite.SourceRect.Width - origin.X;
-                    parts.Add(new Part(w.Sprite.Texture, w.Sprite.SourceRect, limb.body.DrawPosition, origin,
-                        rotation + (left ? w.Rotation : -w.Rotation), scale, flip));
-                }
-                // Foehn replaces the body sprites with armor. Avoid a second naked silhouette.
-                if (!clothed && limb.ActiveSprite?.Texture != null)
-                {
-                    var sprite = limb.ActiveSprite;
-                    parts.Add(new Part(sprite.Texture, sprite.SourceRect, limb.body.DrawPosition,
-                        sprite.Origin, rotation, limb.Scale * limb.TextureScale, flip));
-                }
-            }
-            if (parts.Count == 0) return;
+            var request = new Request(item, c, burstOffset);
+            if (pending.Count < 64 && !pending.Contains(request)) pending.Add(request);
+        }
+        private static void Store(Item item, Character c, Vector2 burstOffset, List<Part> parts)
+        {
             frames.Add(new Frame(item, Timing.TotalTime, c.Submarine, c.Submarine?.DrawPosition ?? Vector2.Zero, parts, burstOffset));
             int count = 0;
             for (int i = frames.Count - 1; i >= 0; i--)
                 if (frames[i].Owner == item && ++count > (item.Prefab.Identifier == "aic_chronon_pack".ToIdentifier() ? 19 : 7)) frames.RemoveAt(i);
             while (frames.Count > 64) frames.RemoveAt(0);
         }
-        internal static void Draw(SpriteBatch batch, Camera camera)
+        internal static void Draw(SpriteBatch batch)
         {
             foreach (var frame in frames)
             {
@@ -146,19 +140,21 @@ namespace AIC.Components
                 tint.A = (byte)(255 * (chrononDash ? 0.16f : 0.3f) * life * life);
                 Vector2 offset = (frame.Sub?.DrawPosition ?? Vector2.Zero) - frame.SubPosition;
                 offset += frame.BurstOffset * MathHelper.SmoothStep(0.25f, 1, 1 - life);
+                // CharacterSpriteParts stores XNA coordinates (positive Y down).
+                offset.Y = -offset.Y;
                 foreach (var part in frame.Parts)
                 {
                     if (part.Texture.IsDisposed) continue;
                     if (frame.BurstOffset != Vector2.Zero)
                     {
-                        batch.Draw(part.Texture, camera.WorldToScreen(part.Position + offset), part.Source,
+                        batch.Draw(part.Texture, part.Position + offset, part.Source,
                             Color.White * (0.22f * life * life), part.Rotation, part.Origin,
-                            part.Scale * camera.Zoom, part.Flip, 0);
+                            part.Scale, part.Flip, 0);
                         continue;
                     }
                     if (!masks.TryGetValue((part.Texture, part.Source), out var mask)) continue;
-                    batch.Draw(mask, camera.WorldToScreen(part.Position + offset), null, tint,
-                        part.Rotation, part.Origin, part.Scale * camera.Zoom, part.Flip, 0);
+                    batch.Draw(mask, part.Position + offset, null, tint,
+                        part.Rotation, part.Origin, part.Scale, part.Flip, 0);
                 }
             }
         }

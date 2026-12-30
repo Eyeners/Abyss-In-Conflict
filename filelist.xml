@@ -1,5 +1,5 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<contentpackage name="Abyss In Conflict" modversion="0.1.38" corepackage="False" steamworkshopid="3724647577" gameversion="1.15.34.1" AccentColor="{R:255 G:255 B:255 A:255}">
+<?xml version="1.0" encoding="utf-8"?>
+<contentpackage name="Abyss In Conflict" modversion="0.1.42" corepackage="False" steamworkshopid="3724647577" gameversion="1.15.40.0" AccentColor="{R:255 G:255 B:255 A:255}">
   <Dependency identifier="" names="" ids="" SteamAppIds="3714450" isoptional="False" order="Above" />
   <Character file="%ModDir%/Characters/HLF-01 Veles/HLF-01 Veles.xml" />
   <Item file="%ModDir%/Items/veles_prosthetics.xml" />
@@ -9,10 +9,20 @@
   <Afflictions file="%ModDir%/Afflictions/veles_prosthetics.xml" />
   <Talents file="%ModDir%/Talents/CombatTalents.xml" />
   <Item file="%ModDir%/Items/items_common.xml" />
+  <Item file="%ModDir%/Items/fleet_freight_crate.xml" />
+  <Jobs file="%ModDir%/Jobs/Janitor.xml" />
+  <Item file="%ModDir%/Items/ShipItems/janitor_workstation.xml" />
+  <RandomEvents file="%ModDir%/Events/JanitorConversation.xml" />
+  <Jobs file="%ModDir%/Jobs/Stockkeeper.xml" />
+  <Item file="%ModDir%/Items/ShipItems/stockkeeper_workstation.xml" />
+  <Item file="%ModDir%/Items/ShipItems/gdf_marine_management_station.xml" />
+  <Item file="%ModDir%/Items/ShipItems/gdf_fleet_command_console.xml" />
+  <RandomEvents file="%ModDir%/Events/StockkeeperConversation.xml" />
   <Item file="%ModDir%/Items/fusion_battery.xml" />
   <Item file="%ModDir%/Items/Equipment/evasion_cloak.xml" />
   <Item file="%ModDir%/Items/Equipment/anonymous_id.xml" />
   <Item file="%ModDir%/Items/Weapons/smoke_grenade.xml" />
+  <Item file="%ModDir%/Items/Weapons/cryo_grenade.xml" />
   <Item file="%ModDir%/Items/active_backpacks.xml" />
   <Item file="%ModDir%/Items/hover_bike.xml" />
   <Item file="%ModDir%/Items/hover_jetpack.xml" />
@@ -41,9 +51,11 @@
   <Item file="%ModDir%/Items/Weapons/pinning_spear.xml" />
   <Item file="%ModDir%/Items/Weapons/sonic_pulse_gun.xml" />
   <Item file="%ModDir%/Items/Weapons/prism_sniper_rifle.xml" />
+  <Item file="%ModDir%/Items/Weapons/magnetic_orb_rifle.xml" />
   <Item file="%ModDir%/Items/Weapons/projectiles.xml" />
   <Item file="%ModDir%/Items/Weapons/turret_ammoboxes.xml" />
   <Item file="%ModDir%/Items/Weapons/test_burn_weapon.xml" />
+  <Item file="%ModDir%/Items/Weapons/limb_cryostasis_test.xml" />
   <Item file="%ModDir%/Items/Weapons/gravity_gun.xml" />
   <Item file="%ModDir%/Items/Weapons/cluster_rocket_launcher.xml" />
   <Item file="%ModDir%/Items/Weapons/disintegration_field_device.xml" />
@@ -99,6 +111,7 @@
   <OutpostConfig file="%ModDir%/Locations/outpostconfig.xml" />
   <RandomEvents file="%ModDir%/Events/randomevents.xml" />
   <Missions file="%ModDir%/Events/missions.xml" />
+  <Missions file="%ModDir%/Events/FleetEncounters.xml" />
   <Text file="%ModDir%/Text/SimplifiedChinese.xml" />
   <Text file="%ModDir%/Text/English.xml" />
   <Item file="%ModDir%/Characters/Humanbiodragger/PlagueDraggerTongue.xml" />
@@ -119,8 +132,6 @@
   <Wreck file="%ModDir%/静风级残骸.sub" />
   <LocationTypes file="%ModDir%/卫戍者/站点/LocationTypes.xml" />
   <OutpostConfig file="%ModDir%/卫戍者/站点/OutpostGenerationParameters.xml" />
-  <OutpostModule file="%ModDir%/卫戍者/站点/GDF_Base_Airlock.sub" />
-  <OutpostModule file="%ModDir%/卫戍者/站点/GDF_Base_Main.sub" />
   <Item file="%ModDir%/Items/Weapons/artillery_beacon.xml" />
   <Item file="%ModDir%/Items/Weapons/orbital_tracking_designator.xml" />
   <Item file="%ModDir%/Items/Weapons/shockwave_grenade.xml" />
@@ -142,4 +153,9 @@
   <PurchasableOutpostModules file="%ModDir%/卫戍者/站点/GDF_BuildableModules.xml" />
   <OutpostModule file="%ModDir%/卫戍者/站点/gdf管理者模块.sub" />
   <OutpostModule file="%ModDir%/卫戍者/站点/gdf大厅.sub" />
+  <OutpostModule file="%ModDir%/卫戍者/站点/gdf舰队指挥室.sub" />
+  <OutpostModule file="%ModDir%/卫戍者/站点/GDF_Base_Airlock.sub" />
+  <OutpostModule file="%ModDir%/卫戍者/站点/GDF_Base_Main.sub" />
+  <OutpostModule file="%ModDir%/卫戍者/站点/gdf陆战队管理模块.sub" />
 </contentpackage>
+

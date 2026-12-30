@@ -43,7 +43,7 @@ namespace AIC.Components
                 harmony.Patch(AccessTools.Method(typeof(HumanAIController), "Update", new[] { typeof(float) }),
                     prefix: new HarmonyMethod(typeof(BerserkAI), nameof(Update)));
                 harmony.Patch(AccessTools.Method(typeof(HumanAIController), "IsFriendly",
-                    new[] { typeof(Character), typeof(Character), typeof(bool), typeof(bool) }),
+                    new[] { typeof(Character), typeof(Character), typeof(bool), typeof(bool), typeof(bool) }),
                     postfix: new HarmonyMethod(typeof(BerserkAI), nameof(Friendly)));
                 harmony.Patch(AccessTools.Method(typeof(HumanAIController), "AddCombatObjective"),
                     prefix: new HarmonyMethod(typeof(BerserkAI), nameof(AllowOrdinaryCombat)));

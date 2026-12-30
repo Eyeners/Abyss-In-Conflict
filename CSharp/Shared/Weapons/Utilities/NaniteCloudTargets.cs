@@ -88,6 +88,7 @@ namespace AIC.Components
             float range = __instance.Range;
             if (!effects.TryGetValue(__instance, out _) || !float.IsFinite(range) || range <= 0 || range > 2000
                 || !float.IsFinite(worldPosition.X) || !float.IsFinite(worldPosition.Y)
+                || __instance.OnlySameHull
                 || !__instance.HasTargetType(StatusEffect.TargetType.NearbyCharacters)
                 || __instance.HasTargetType(StatusEffect.TargetType.NearbyItems)) return true;
             if (builtAt != Timing.TotalTime || characterCount != Character.CharacterList.Count) Rebuild();

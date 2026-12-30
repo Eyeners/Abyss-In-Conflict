@@ -238,8 +238,9 @@ namespace AIC.Components
                 if (method.Name == "AddDamage") harmony.Patch(method, prefix: new HarmonyMethod(typeof(ChrononPackPlugin), nameof(LimbDamage)) { priority = Priority.First });
             harmony.Patch(AccessTools.Method(typeof(CharacterHealth), "ApplyDamage"), prefix: new HarmonyMethod(typeof(ChrononPackPlugin), nameof(HealthDamage)));
             harmony.Patch(AccessTools.Method(typeof(Character), "SetStun"), prefix: new HarmonyMethod(typeof(ChrononPackPlugin), nameof(Stun)));
-            harmony.Patch(AccessTools.Method(typeof(HumanoidAnimController), "UpdateAnim"), prefix: new HarmonyMethod(typeof(ChrononPackPlugin), nameof(BeforeAnimation)) { priority = Priority.First });
-            harmony.Patch(AccessTools.Method(typeof(HumanoidAnimController), "UpdateAnim"), postfix: new HarmonyMethod(typeof(ChrononPackPlugin), nameof(Motion)) { priority = Priority.Last });
+            harmony.Patch(AccessTools.Method(typeof(HumanoidAnimController), "UpdateAnim"),
+                prefix: new HarmonyMethod(typeof(ChrononPackPlugin), nameof(BeforeAnimation)) { priority = Priority.First },
+                postfix: new HarmonyMethod(typeof(ChrononPackPlugin), nameof(Motion)) { priority = Priority.Last });
 #if CLIENT
             harmony.Patch(AccessTools.Method(typeof(Limb), "Draw", new[] { typeof(SpriteBatch), typeof(Camera), typeof(Color?), typeof(bool) }),
                 prefix: new HarmonyMethod(typeof(ChrononPackPlugin), nameof(Fade)), postfix: new HarmonyMethod(typeof(ChrononPackPlugin), nameof(Draw)));

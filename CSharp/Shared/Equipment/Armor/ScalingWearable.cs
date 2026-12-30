@@ -100,7 +100,7 @@ namespace AIC.Components
             // Scaling clones the same skeleton layout. Save per-instance damage state,
             // never write it into the shared parameter template.
             var severedJoints = controller.LimbJoints.Select(j => j.IsSevered).ToArray();
-            var limbStates = controller.Limbs.Select(l => (l.IsSevered, l.HiddenByProsthesis,
+            var limbStates = controller.Limbs.Select(l => (l.IsSevered, l.ReplacedByProsthesis,
                 Position: l.SimPosition, Rotation: l.body.Rotation, Velocity: l.body.LinearVelocity)).ToArray();
             var equipped = new HashSet<Item>();
             for (int i = 0; i < character.Inventory.Capacity; i++)
@@ -126,7 +126,7 @@ namespace AIC.Components
             {
                 var saved = limbStates[i]; var limb = controller.Limbs[i];
                 limb.IsSevered = saved.IsSevered;
-                limb.HiddenByProsthesis = saved.HiddenByProsthesis;
+                limb.ReplacedByProsthesis = saved.ReplacedByProsthesis;
                 if (saved.IsSevered)
                 {
                     limb.body.SetTransformIgnoreContacts(saved.Position, saved.Rotation);

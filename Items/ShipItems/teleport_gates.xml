@@ -10,29 +10,17 @@
     allowedlinks="item"
     linkable="true"
     scale="0.25"
-    spritecolor="90,190,255,255"
     impactsoundtag="impact_metal_light"
     isshootable="true">
     <Sprite
-      texture="Content/Items/Alien/AlienRuins_Items.png"
-      sourcerect="355,223,140,435"
+      texture="%ModDir%/Items/ShipItems/gdf_teleport_doors.png"
+      sourcerect="0,0,408,812"
       depth="0.8"
       origin="0.5,0.5" />
     <Controller direction="None" canbepicked="true" msg="ItemMsgPressSelect">
       <RequiredItem identifier="idcard" type="Picked" msg="ItemMsgUnauthorizedAccess" />
       <Sound file="Content/Items/Alien/AlienDoorOpen1.ogg" type="OnUse" range="800" volume="0.8" />
     </Controller>
-    <LightComponent
-      canbeselected="false"
-      lightcolor="90,190,255,80"
-      alphablend="true"
-      castshadows="false"
-      range="120"
-      pulsefrequency="0.8"
-      pulseamount="0.12"
-      ison="true">
-      <LightTexture texture="Content/Lights/pointlight_bounce.png" origin="0.5,0.5" />
-    </LightComponent>
     <ConnectionPanel selectkey="Action" canbeselected="true" msg="ItemMsgRewireScrewdriver" hudpriority="10">
       <GuiFrame relativesize="0.2,0.32" minsize="400,350" maxsize="480,420" anchor="Center" style="ConnectionPanel" />
       <RequiredItem identifier="screwdriver" type="Equipped" />
@@ -51,29 +39,17 @@
     allowedlinks="item"
     linkable="true"
     scale="0.25"
-    spritecolor="255,170,80,255"
     impactsoundtag="impact_metal_light"
     isshootable="true">
     <Sprite
-      texture="Content/Items/Alien/AlienRuins_Items.png"
-      sourcerect="355,223,140,435"
+      texture="%ModDir%/Items/ShipItems/gdf_teleport_doors.png"
+      sourcerect="0,0,408,812"
       depth="0.8"
       origin="0.5,0.5" />
     <Controller direction="None" canbepicked="true" msg="ItemMsgPressSelect">
       <RequiredItem identifier="idcard" type="Picked" msg="ItemMsgUnauthorizedAccess" />
       <Sound file="Content/Items/Alien/AlienDoorOpen1.ogg" type="OnUse" range="800" volume="0.8" />
     </Controller>
-    <LightComponent
-      canbeselected="false"
-      lightcolor="255,170,80,80"
-      alphablend="true"
-      castshadows="false"
-      range="120"
-      pulsefrequency="0.8"
-      pulseamount="0.12"
-      ison="true">
-      <LightTexture texture="Content/Lights/pointlight_bounce.png" origin="0.5,0.5" />
-    </LightComponent>
     <ConnectionPanel selectkey="Action" canbeselected="true" msg="ItemMsgRewireScrewdriver" hudpriority="10">
       <GuiFrame relativesize="0.2,0.32" minsize="400,350" maxsize="480,420" anchor="Center" style="ConnectionPanel" />
       <RequiredItem identifier="screwdriver" type="Equipped" />
@@ -92,33 +68,38 @@
     allowedlinks="item"
     linkable="true"
     scale="0.25"
-    spritecolor="120,255,190,255"
     impactsoundtag="impact_metal_light"
     isshootable="true">
     <Sprite
-      texture="Content/Items/Alien/AlienRuins_Items.png"
-      sourcerect="355,223,140,435"
+      texture="%ModDir%/Items/ShipItems/gdf_teleport_doors.png"
+      sourcerect="0,0,408,812"
       depth="0.8"
       origin="0.5,0.5" />
     <Controller direction="None" canbepicked="true" msg="ItemMsgPressSelect">
       <RequiredItem identifier="idcard" type="Picked" msg="ItemMsgUnauthorizedAccess" />
       <Sound file="Content/Items/Alien/AlienDoorOpen1.ogg" type="OnUse" range="800" volume="0.8" />
     </Controller>
-    <LightComponent
-      canbeselected="false"
-      lightcolor="120,255,190,80"
-      alphablend="true"
-      castshadows="false"
-      range="120"
-      pulsefrequency="0.8"
-      pulseamount="0.12"
-      ison="true">
-      <LightTexture texture="Content/Lights/pointlight_bounce.png" origin="0.5,0.5" />
-    </LightComponent>
     <ConnectionPanel selectkey="Action" canbeselected="true" msg="ItemMsgRewireScrewdriver" hudpriority="10">
       <GuiFrame relativesize="0.2,0.32" minsize="400,350" maxsize="480,420" anchor="Center" style="ConnectionPanel" />
       <RequiredItem identifier="screwdriver" type="Equipped" />
       <output name="signal_out" displayname="connection.signalout" />
+    </ConnectionPanel>
+  </Item>
+  <Item
+    identifier="aic_oneway_teleport_exit"
+    category="Electrical"
+    subcategory="AIC舰船物品"
+    tags="smallitem,aic_shipitem,aic_teleport_gate"
+    allowedlinks="item"
+    linkable="true"
+    scale="0.25"
+    impactsoundtag="impact_metal_light"
+    isshootable="true">
+    <Sprite texture="%ModDir%/Items/ShipItems/gdf_teleport_doors.png" sourcerect="0,0,408,812" depth="0.8" origin="0.5,0.5" />
+    <ConnectionPanel selectkey="Action" canbeselected="true" msg="ItemMsgRewireScrewdriver" hudpriority="10">
+      <GuiFrame relativesize="0.2,0.32" minsize="400,350" maxsize="480,420" anchor="Center" style="ConnectionPanel" />
+      <RequiredItem identifier="screwdriver" type="Equipped" />
+      <input name="signal_in" displayname="connection.signalin" />
     </ConnectionPanel>
   </Item>
 </Items>

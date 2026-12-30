@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Barotrauma.LuaCs;
@@ -53,7 +52,7 @@ namespace AIC.Components
             internal float Force;
             internal Vector2 Anchor, Target;
         }
-        private sealed class Saved
+        private struct Saved
         {
             internal bool Active, Restored, Swimming, Standing;
             internal float Lock;
@@ -69,7 +68,7 @@ namespace AIC.Components
             if (FoehnSlide.Equipped(c)?.Sliding == true) return a.Direction;
             if (!states.TryGetValue(c, out var s) || !s.Mantle) return null;
             if (PlatformHang(s))
-                return Free(c, InvSlotType.LeftHand) && Free(c, InvSlotType.RightHand) ? null : a.Direction;
+                return CanGrip(a, InvSlotType.LeftHand) && CanGrip(a, InvSlotType.RightHand) ? null : a.Direction;
             return s.Side > 0 ? Direction.Right : Direction.Left;
         }
         private static bool Turn(HumanoidAnimController __instance)
@@ -86,23 +85,39 @@ namespace AIC.Components
         internal static bool ClimbingOrMantling(Character c) => c != null && states.TryGetValue(c, out var s) && (s.Climbing || s.Mantle);
         private static InvSlotType ReservedHands(Character c)
         {
-            if (c == null || c.Removed || !states.TryGetValue(c, out var s) || (!s.Climbing && !s.Mantle)) return InvSlotType.None;
-            return InvSlotType.LeftHand | (s.Mantle && s.MantleStage >= 0 ? InvSlotType.RightHand : InvSlotType.None);
+            if (c == null || c.Removed) return InvSlotType.None;
+            var reserved = LimbCryostasis.FrozenHandSlots(c);
+            if (states.TryGetValue(c, out var s) && (s.Climbing || s.Mantle))
+            {
+                reserved |= InvSlotType.LeftHand;
+                if (s.Mantle && s.MantleStage >= 0) reserved |= InvSlotType.RightHand;
+            }
+            return reserved;
         }
         private static bool EquipSlots(CharacterInventory __instance, ref IEnumerable<InvSlotType> __2, ref bool __result)
         {
+            if (__2 == null) return true;
             var reserved = ReservedHands(__instance.Owner as Character);
-            if (reserved == InvSlotType.None || __2 == null) return true;
-            __2 = __2.Where(slot => (slot & reserved) == 0).ToArray();
-            if (__2.Any()) return true;
+            if (reserved == InvSlotType.None) return true;
+            var available = new List<InvSlotType>();
+            foreach (var option in __2)
+                if ((option & reserved) == 0) available.Add(option);
+            __2 = available;
+            if (available.Count > 0) return true;
             __result = false; return false;
         }
         private static bool EquipIndex(CharacterInventory __instance, Item __0, int __1, ref bool __result)
         {
-            var reserved = ReservedHands(__instance.Owner as Character);
-            if (reserved == InvSlotType.None || __0 == null || __1 < 0 || __1 >= __instance.SlotTypes.Length) return true;
+            if (__0 == null || __1 < 0 || __1 >= __instance.SlotTypes.Length) return true;
             var slot = __instance.SlotTypes[__1];
-            if ((slot & reserved) == 0 && __0.AllowedSlots.Any(option => (option & slot) != 0 && (option & reserved) == 0)) return true;
+            if ((slot & (InvSlotType.LeftHand | InvSlotType.RightHand)) == 0) return true;
+            var reserved = ReservedHands(__instance.Owner as Character);
+            if (reserved == InvSlotType.None || __instance.GetItemAt(__1) == __0) return true;
+            if ((slot & reserved) == 0)
+            {
+                foreach (var option in __0.AllowedSlots)
+                    if ((option & slot) != 0 && (option & reserved) == 0) return true;
+            }
             __result = false; return false;
         }
         public void Initialize()
@@ -130,7 +145,7 @@ namespace AIC.Components
                 || c.AnimController.Frozen || GameMain.World.Gravity.Y >= -0.1f
                 || HoverBike.Riding(c) || HoverJetpack.Flying(c) || FoehnJetJump.Equipped(c) != null
                 || ActiveCrawl.IsCrawling(c) || MagneticChainPack.Equipped(c)?.IsOn == true) return false;
-            if (PoweredZipline.IsRiding(c)) return false;
+            if (PoweredZipline.IsRiding(c) || !c.CanMove) return false;
 #if CLIENT
             if (c == Character.Controlled && (!GameMain.WindowActive || Screen.Selected is not GameScreen
                 || GUI.KeyboardDispatcher.Subscriber != null || GUI.InputBlockingMenuOpen)) return false;
@@ -140,6 +155,11 @@ namespace AIC.Components
         private static bool Free(Character c, InvSlotType slot) => c.Inventory?.GetItemInLimbSlot(slot) == null;
         private static bool Healthy(HumanoidAnimController a, LimbType t)
         { var l = a.GetLimb(t); return l != null && !l.Removed && !l.IsSevered && l.body?.Enabled == true; }
+        private static bool CanGrip(HumanoidAnimController a, InvSlotType slot)
+        {
+            var hand = slot == InvSlotType.LeftHand ? LimbType.LeftHand : LimbType.RightHand;
+            return !a.Character.LockHands && Free(a.Character, slot) && Healthy(a, hand) && a.HasFunctionalLimb(hand);
+        }
         private static void Release(State s)
         {
             foreach (var p in s.Leases)
@@ -151,6 +171,25 @@ namespace AIC.Components
                 l.PullJointMaxForce = p.Force; l.PullJointEnabled = p.Enabled;
             }
             s.Leases.Clear();
+        }
+        internal static void ReleaseForTeleport(Character c, Vector2 displacement)
+        {
+            if (c == null || !states.TryGetValue(c, out var s)) return;
+            // Keep suspended native limb targets beside the character as it moves,
+            // so a ladder or ledge target cannot pull the ragdoll back after teleport.
+            for (int i = 0; i < s.Leases.Count; i++)
+            {
+                var lease = s.Leases[i];
+                lease.Target += displacement;
+                s.Leases[i] = lease;
+            }
+            Release(s);
+            if (c.AnimController is HumanoidAnimController anim)
+            {
+                RestoreCollider(anim, s);
+                anim.levitatingCollider = false;
+            }
+            states.Remove(c);
         }
         private static void Bodies(HumanoidAnimController a, State s, Action<PhysicsBody> action)
         {
@@ -198,9 +237,8 @@ namespace AIC.Components
         private static bool TryLedge(HumanoidAnimController a, State s, int side)
         {
             var c = a.Character;
-            if (side == 0 || c.Submarine == null || !Free(c, InvSlotType.LeftHand)
-                || !Free(c, InvSlotType.RightHand) || !Healthy(a, LimbType.LeftHand)
-                || !Healthy(a, LimbType.RightHand)) return false;
+            if (side == 0 || c.Submarine == null || !CanGrip(a, InvSlotType.LeftHand)
+                || !CanGrip(a, InvSlotType.RightHand)) return false;
             Vector2 hips = a.Collider.SimPosition;
             float scale = MathHelper.Clamp(a.RagdollParams.JointScale / 0.5f, 0.5f, 2);
             var leftHand = a.GetLimb(LimbType.LeftHand);
@@ -282,7 +320,7 @@ namespace AIC.Components
         {
             s.TraverseDirection = 0;
             if (direction == 0 || s.Wall?.IsPlatform != true
-                || !Free(a.Character, InvSlotType.LeftHand) || !Free(a.Character, InvSlotType.RightHand)) return;
+                || !CanGrip(a, InvSlotType.LeftHand) || !CanGrip(a, InvSlotType.RightHand)) return;
             float scale = MathHelper.Clamp(a.RagdollParams.JointScale / 0.5f, 0.5f, 2);
             Vector2 candidate = s.Edge + new Vector2(direction * 0.55f * dt, 0);
             Structure support = null;
@@ -319,7 +357,7 @@ namespace AIC.Components
         }
         private static void Begin(HumanoidAnimController __instance, float __0, out Saved __state)
         {
-            __state = new Saved();
+            __state = default;
             var facing = LockedFacing(__instance);
             if (facing.HasValue) __instance.TargetDir = facing.Value;
             if (Timing.TotalTime >= nextCleanup)
@@ -332,14 +370,29 @@ namespace AIC.Components
                     if (states.TryGetValue(old, out var oldState)) { Release(oldState); states.Remove(old); }
             }
             var c = __instance.Character;
-            if (!states.TryGetValue(c, out var s)) states[c] = s = new State();
+            if (!states.TryGetValue(c, out var s))
+            {
+                // This hook runs for every humanoid animation update. Most characters
+                // cannot use player jump/climb controls, so don't retain empty states for them.
+                if (!c.IsHuman || c.IsAIControlled || !MovementState.ActiveOnLand(c)) return;
+                states[c] = s = new State();
+            }
             Release(s);
             bool up = c.IsKeyDown(InputType.Up);
             bool press = up && !s.Up; s.Up = up;
             float dt = MathHelper.Clamp(__0, 0, 0.1f);
             s.DeltaTime = dt;
             s.Lock -= dt; s.Time += dt;
-            if (!Valid(c)) { RestoreCollider(__instance, s); s.Air = s.Climbing = s.Mantle = false; s.Wall = null; return; }
+            // The left hand supports a hang. A pull-up needs both hands until it finishes.
+            if (!Valid(c) || ((s.Climbing || s.Mantle) && !CanGrip(__instance, InvSlotType.LeftHand))
+                || (s.Mantle && s.MantleStage >= 0 && !CanGrip(__instance, InvSlotType.RightHand)))
+            {
+                RestoreCollider(__instance, s);
+                if (s.Climbing || s.Mantle) s.Lock = 0.5f;
+                s.Air = s.Climbing = s.Mantle = false;
+                s.Wall = null;
+                return;
+            }
             bool simulate = GameMain.NetworkMember?.IsClient != true;
 #if CLIENT
             simulate |= c == Character.Controlled;
@@ -351,7 +404,7 @@ namespace AIC.Components
             {
                 if (s.MantleStage == -1) Traverse(__instance, s, horizontal, dt);
                 if (s.MantleStage >= 0) { s.MantleTime += dt; s.StageTime += dt; }
-                if (s.MantleStage == -1 && press && Free(c, InvSlotType.RightHand) && CanStand(__instance, s))
+                if (s.MantleStage == -1 && press && CanGrip(__instance, InvSlotType.RightHand) && CanStand(__instance, s))
                 {
                     s.MantleStage = 0; s.MantleTime = s.StageTime = 0; s.RearCleared = false;
                     s.SupportTime = 0; s.PalmsReady = false; s.MovingPalm = -1;
@@ -362,7 +415,6 @@ namespace AIC.Components
                     s.Collider = __instance.Collider;
                 }
                 if (s.Sub != c.Submarine || s.Wall == null || s.Wall.Removed || s.MantleTime > 7f
-                    || !Free(c, InvSlotType.LeftHand) || (s.MantleStage >= 0 && !Free(c, InvSlotType.RightHand))
                     || c.IsKeyDown(InputType.Down))
                 {
                     RestoreCollider(__instance, s); s.Mantle = false; s.Lock = 0.5f;
@@ -375,7 +427,7 @@ namespace AIC.Components
                 TryLedge(__instance, s, s.Climbing ? s.Side : horizontal != 0 ? horizontal : (__instance.Dir > 0 ? 1 : -1));
             var boots = MagneticBoots.Get(c);
             bool canClimb = MagneticBoots.EnabledFor(c) && boots.WallWalkEnabled && c.Submarine != null
-                && Free(c, InvSlotType.LeftHand) && Healthy(__instance, LimbType.LeftHand)
+                && CanGrip(__instance, InvSlotType.LeftHand)
                 && Healthy(__instance, LimbType.LeftFoot) && Healthy(__instance, LimbType.RightFoot);
             if (s.Climbing)
             {
@@ -388,7 +440,7 @@ namespace AIC.Components
             { s.Climbing = true; s.Air = false; boots.Release(); boots.WallWalk.Reset(); }
             if (s.Climbing)
             {
-                s.ClimbSpeed = Free(c, InvSlotType.RightHand) && Healthy(__instance, LimbType.RightHand)
+                s.ClimbSpeed = CanGrip(__instance, InvSlotType.RightHand)
                     ? ((up ? 1 : 0) - (c.IsKeyDown(InputType.Down) ? 1 : 0)) * 0.8f : 0;
                 s.Phase += Math.Abs(s.ClimbSpeed) * dt * 7;
             }
@@ -423,7 +475,7 @@ namespace AIC.Components
         private static bool Swim(HumanoidAnimController __instance) => !Controlling(__instance.Character);
         private static void Restore(HumanoidAnimController __instance, Saved __state)
         {
-            if (__state == null || !__state.Active || __state.Restored) return;
+            if (!__state.Active || __state.Restored) return;
             __instance.swimming = __state.Swimming; __instance.forceStanding = __state.Standing;
             __instance.swimmingStateLockTimer = __state.Lock; __instance.TargetMovement = __state.Movement;
             __state.Restored = true;
@@ -607,8 +659,7 @@ namespace AIC.Components
                     Vector2.Lerp(knee, foot, 0.6f), -dir * 0.55f);
                 }
                 Hold(s, a.GetLimb(i == 0 ? LimbType.LeftFoot : LimbType.RightFoot), foot, 0);
-                bool handFree = Free(c, i == 0 ? InvSlotType.LeftHand : InvSlotType.RightHand);
-                if (handFree)
+                if (CanGrip(a, i == 0 ? InvSlotType.LeftHand : InvSlotType.RightHand))
                 {
                     Vector2 hand = s.Mantle ? (s.MantleStage <= 0
                         ? s.Edge + new Vector2(s.Side * 0.06f, 0.05f)

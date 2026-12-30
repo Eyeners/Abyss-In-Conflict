@@ -129,8 +129,18 @@ namespace AIC.Components
 
             var right = user.Inventory.GetItemInLimbSlot(Hands[0]);
             var left = user.Inventory.GetItemInLimbSlot(Hands[1]);
-            foreach (var item in Locks.Keys.ToArray())
-                if (item != right && item != left) Locks.Remove(item);
+            while (true)
+            {
+                Item staleLock = null;
+                foreach (var item in Locks.Keys)
+                {
+                    if (item == right || item == left) continue;
+                    staleLock = item;
+                    break;
+                }
+                if (staleLock == null) break;
+                Locks.Remove(staleLock);
+            }
 
             Vector2 cursor = cam.ScreenToWorld(PlayerInput.MousePosition);
             bool helmet = Enabled(user.Inventory.GetItemInLimbSlot(InvSlotType.Head));

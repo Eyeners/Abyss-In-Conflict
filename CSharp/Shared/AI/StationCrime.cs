@@ -220,10 +220,10 @@ namespace AIC.Components
                 balances[debt.Reputation] = value + debt.Amount;
             }
             round = Guid.NewGuid().ToString("N");
-            Save(); dragging.Clear(); context = null; nextThink = 0;
+            Save(); dragging.Clear(); observerSnapshot.Clear(); context = null; nextThink = 0;
             if (campaign == null) cases.Clear();
         }
-        public void Dispose() { Save(); harmony?.UnpatchSelf(); cases.Clear(); dragging.Clear(); context = null; campaign = null; }
+        public void Dispose() { Save(); harmony?.UnpatchSelf(); cases.Clear(); dragging.Clear(); observerSnapshot.Clear(); context = null; campaign = null; }
         public void PreInitPatching() { }
         public void OnLoadCompleted() { }
     }

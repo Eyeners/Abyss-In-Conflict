@@ -10,7 +10,7 @@
     category="Weapon"
     subcategory="卫戍者军备"
     cargocontaineridentifier="metalcrate"
-    tags="smallitem,aic_attachment,aic_attachment_scope,aic_attachment_ballistic_scope,aic_wardens_attachment,aic_scope_zoom2x"
+    tags="smallitem,aic_attachment,aic_attachment_scope,aic_attachment_ballistic_scope,aic_wardens_attachment"
     scale="0.075"
     impactsoundtag="impact_metal_light"
     description="">
@@ -57,6 +57,8 @@
       origin="0.5,0.5" />
 
     <Body width="30" height="14" density="15" />
+    <!-- maxadditionaloffset and wheelstep use native camera offset units. Additional offset pans toward the mouse without changing zoom. -->
+    <CameraPan maxadditionaloffset="4000" wheelstep="250" />
     <Holdable canbecombined="true" slots="Any,RightHand,LeftHand" handle1="0,0" msg="ItemMsgPickUpSelect">
       <StatusEffect type="OnSecondaryUse" target="Character" interval="1">
         <StatValue stattype="RangedSpreadReduction" value="0.15" />

@@ -14,7 +14,7 @@
         <Conditional hastag="railgunammo" targetcontainer="true" />
         <Conditional hastag="depthchargeammo" targetcontainer="true" />
       </StatusEffect>
-      <StatusEffect type="OnSecondaryUse" target="This" disabledeltatime="true" checkconditionalalways="true">
+      <StatusEffect type="OnSecondaryUse" target="This" disabledeltatime="true">
         <Conditional isactive="false" targetitemcomponent="ItemComponent" />
         <Use />
       </StatusEffect>

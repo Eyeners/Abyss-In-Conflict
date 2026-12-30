@@ -94,7 +94,7 @@
 
         <StatusEffect type="OnInserted" target="This" holdpos="6,-24" holdangle="58" maxchargetime="999" setvalue="true" />
 
-        <StatusEffect type="OnInserted" target="This" setvalue="true">
+        <StatusEffect type="OnInserted" target="This">
           <Conditional isactive="eq true" />
           <Sound file="%ModDir%\预视科技\音效\Reload Energy 1 Start.ogg" type="OnInserted" range="200.0" loop="false" volume="0.85" />
         </StatusEffect>
@@ -284,6 +284,172 @@
         <Remove />
       </StatusEffect>
 
+    </Projectile>
+  </Item>
+  <Item
+    name="荷电粒子步枪"
+    identifier="aic_presight_charged_particle_rifle"
+    category="Weapon"
+    subcategory="预视科技军备"
+    cargocontaineridentifier="metalcrate"
+    tags="mediumitem,weapon,gun,gunsmith,provocativetohumanai,mountableweapon,aic_presight_weapon,aic_rifle"
+    scale="0.0636"
+    impactsoundtag="impact_metal_light"
+    description="预视科技 T2 荷电粒子步枪。以压电液晶储罐供能，发射带有电磁脉冲、电击与灼烧效应的粒子束。每次射击消耗储罐 2 点耐久。">
+
+    <InventoryIcon texture="%ModDir%/预视科技/贴图/荷电粒子步枪物品栏.png" sourcerect="0,0,536,536" origin="0.5,0.5" />
+    <Sprite texture="%ModDir%/预视科技/贴图/荷电粒子步枪.png" sourcerect="0,0,1774,509" depth="0.55" origin="0.5,0.5" />
+    <Body width="1774" height="509" density="32" />
+
+    <Holdable
+      slots="RightHand+LeftHand,Any"
+      controlpose="true"
+      holdpos="60,-10"
+      holdangle="-35"
+      aimpos="68,0"
+      handle1="-380,-108"
+      handle2="236,-68">
+      <Conditional recoilstabilized="lte 0" />
+    </Holdable>
+
+    <RangedWeapon
+      reload="0.2"
+      holdtrigger="true"
+      launchimpulse="30"
+      barrelpos="870,80"
+      spread="0.65"
+      unskilledspread="2.5"
+      combatpriority="88"
+      drawhudwhenequipped="true"
+      crosshairscale="0.22">
+
+      <Crosshair texture="Content/Items/Weapons/Crosshairs.png" sourcerect="0,256,256,256" />
+      <CrosshairPointer texture="Content/Items/Weapons/Crosshairs.png" sourcerect="256,256,256,256" />
+      <ParticleEmitter particle="muzzleflashnucleargun" anglemin="0" anglemax="360" particleamount="4" velocitymin="0" scalemin="0.35" scalemax="0.6" scalemultiplier="0.65,0.65" colormultiplier="125,205,255,230" />
+      <Sound file="%ModDir%/预视科技/音效/SG-51 Sunburst 1.ogg" type="OnUse" range="2400" selectionmode="Random" />
+      <Sound file="%ModDir%/预视科技/音效/SG-51 Sunburst 2.ogg" type="OnUse" range="2400" selectionmode="Random" />
+      <Sound file="%ModDir%/预视科技/音效/SG-51 Sunburst 3.ogg" type="OnUse" range="2400" selectionmode="Random" />
+
+      <StatusEffect type="OnUse" target="Contained">
+        <Use />
+      </StatusEffect>
+
+      <RequiredItems items="aic_presight_piezo_crystal_tank" type="Contained" msg="ItemMsgAmmoRequired" />
+      <RequiredSkill identifier="weapons" level="45" />
+    </RangedWeapon>
+
+    <!-- 光效原点按枪身截图中的瞄具位置偏移，枪身缩放为 0.0636。 -->
+    <LightComponent LightColor="255,255,255,255" range="0" LightSpriteScale="1" powerconsumption="0" IsOn="true" DrawBehindSubs="false" castshadows="false" alphablend="true" allowingameediting="false">
+      <Sprite texture="%ModDir%/预视科技/贴图/荷电粒子瞄具光效.png" sourcerect="0,0,230,87" origin="1.374,3.087" />
+    </LightComponent>
+
+    <ItemContainer
+      capacity="1"
+      maxstacksize="1"
+      hideitems="false"
+      containedspritedepth="0.56"
+      containedstateindicatorslot="0"
+      containedstateindicatorstyle="battery">
+      <SlotIcon slotindex="0" texture="Content/UI/StatusMonitorUI.png" sourcerect="256,448,64,64" origin="0.5,0.5" />
+      <Containable items="aic_presight_piezo_crystal_tank" hide="false" itempos="-2.1,-7.8" rotation="-56.2" setactive="true">
+        <StatusEffect type="OnInserted" target="This" holdpos="6,-24" holdangle="58" maxchargetime="999" setvalue="true" />
+
+        <StatusEffect type="OnInserted" target="This">
+          <Conditional isactive="eq true" />
+          <Sound file="%ModDir%/预视科技/音效/Reload Energy 2 start.ogg" type="OnInserted" range="200" loop="false" volume="0.85" />
+        </StatusEffect>
+
+        <StatusEffect type="OnInserted" target="This" holdpos="60,-10" holdangle="-35" disabledeltatime="true" checkconditionalalways="true" delay="0.5" maxchargetime="0" setvalue="true">
+          <Conditional maxchargetime="eq 999" />
+          <Sound file="%ModDir%/预视科技/音效/Reload Energy 2 End (1).ogg" type="OnInserted" range="200" loop="false" volume="0.85" />
+        </StatusEffect>
+      </Containable>
+    </ItemContainer>
+
+    <AITarget sightrange="3000" soundrange="3000" fadeouttime="5" />
+    <SkillRequirementHint identifier="weapons" level="45" />
+  </Item>
+
+  <Item
+    name="压电液晶储罐"
+    identifier="aic_presight_piezo_crystal_tank"
+    health="40"
+    maxstacksize="8"
+    maxstacksizecharacterinventory="8"
+    category="Weapon"
+    subcategory="预视科技军备"
+    cargocontaineridentifier="metalcrate"
+    linkable="true"
+    tags="smallitem,handheldammo,aic_presight_weaponmag,aic_presight_piezo_crystal_tank"
+    scale="0.0636"
+    impactsoundtag="impact_metal_light"
+    description="荷电粒子步枪的压电液晶储罐，耐久为 40。每发射一束粒子束消耗 2 点耐久，可堆叠 8 个。">
+
+    <InventoryIcon texture="%ModDir%/预视科技/贴图/压电液晶储罐.png" sourcerect="0,0,184,314" origin="0.5,0.5" />
+    <Sprite texture="%ModDir%/预视科技/贴图/压电液晶储罐.png" sourcerect="0,0,184,314" depth="0.56" origin="0.5,0.5" />
+    <Body width="184" height="314" density="25" />
+
+    <ItemContainer
+      hideitems="true"
+      capacity="1"
+      drawinventory="false"
+      canbeselected="false"
+      spawnwithid="aic_presight_charged_particle_beam"
+      removecontaineditemsondeconstruct="true"
+      showconditionincontainedstateindicator="true"
+      containedstateindicatorstyle="battery">
+      <Containable items="aic_presight_charged_particle_beam" />
+      <StatusEffect type="OnUse" target="This" condition="-2" disabledeltatime="true">
+        <SpawnItem identifiers="aic_presight_charged_particle_beam" spawnposition="ThisInventory" />
+      </StatusEffect>
+    </ItemContainer>
+
+    <Holdable canbecombined="true" slots="Any,RightHand,LeftHand" handle1="0,0" msg="ItemMsgPickUpSelect">
+      <StatusEffect type="OnBroken" target="This">
+        <Remove />
+      </StatusEffect>
+    </Holdable>
+  </Item>
+
+  <Item
+    name="荷电粒子束"
+    identifier="aic_presight_charged_particle_beam"
+    category="Weapon"
+    hideinmenus="true"
+    noninteractable="true"
+    tags="smallitem,aic_presight_charged_particle_round"
+    impactsoundtag="impact_metal_light"
+    scale="0.5"
+    description="荷电粒子步枪的标准粒子束。">
+
+    <Sprite texture="Content/Items/Weapons/weapons_new.png" sourcerect="143,414,113,9" depth="0.55" origin="0.5,0.5" />
+    <Body width="170" height="10" density="20" />
+    <Holdable slots="RightHand+LeftHand" holdpos="0,-50" handle1="-10,0" handle2="10,0" aimable="false" />
+
+    <Projectile
+      characterusable="false"
+      hitscan="true"
+      maxtargetstohit="1"
+      removeonhit="true"
+      damagedoors="true"
+      penetration="0.15">
+      <ParticleEmitter particle="tracernucleargun" particleamount="1" velocitymin="0" velocitymax="0" scalemultiplier="1,0.75" colormultiplier="125,205,255,230" />
+      <ParticleEmitter particle="FlareBubbles" emitacrossrayinterval="50" colormultiplier="125,205,255,180" />
+
+      <Attack structuredamage="2" targetforce="2" itemdamage="6" severlimbsprobability="0" penetration="0.15">
+        <Affliction identifier="emp" strength="12" />
+        <Affliction identifier="electricshock" strength="22" />
+        <Affliction identifier="burn" strength="8" />
+      </Attack>
+
+      <StatusEffect type="OnImpact" target="UseTarget">
+        <ParticleEmitter particle="muzzleflashnucleargun" anglemin="0" anglemax="360" particleamount="5" velocitymin="0" scalemin="0.3" scalemax="0.55" scalemultiplier="0.65,0.65" colormultiplier="125,205,255,230" />
+        <ParticleEmitter particle="weldspark" particleamount="4" anglemin="0" anglemax="360" velocitymin="120" velocitymax="220" scalemin="0.5" scalemax="0.8" drawontop="true" colormultiplier="125,205,255,220" />
+      </StatusEffect>
+
+      <StatusEffect type="OnNotContained" target="This" stackable="false" delay="1">
+        <Remove />
+      </StatusEffect>
     </Projectile>
   </Item>
 </Items>

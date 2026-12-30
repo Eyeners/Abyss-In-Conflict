@@ -155,7 +155,8 @@ namespace AIC.Components
             bool cooling = Remaining > 0;
             var weapon = Item.GetComponent<RangedWeapon>();
             var user = Item.ParentInventory?.Owner as Character;
-            if (weapon != null && (cooling || user == null || !user.IsKeyDown(InputType.Shoot) || !user.IsKeyDown(InputType.Aim)))
+            if (weapon != null && (cooling || user == null || !user.IsKeyDown(InputType.Shoot) || !user.IsKeyDown(InputType.Aim)
+                || LimbCryostasis.IsGripFrozen(user, Item)))
             {
                 weapon.CurrentChargeTime = 0;
                 weapon.tryingToCharge = false;

@@ -35,9 +35,9 @@
     </health>
     <StatusEffect type="OnDeath" target="Character" delay="0.1">
       <SpawnItem identifier="aic_material_tungsten_steel" spawnposition="ThisInventory" count="2" />
-      <SpawnItem identifier="aic_material_tungsten_steel" spawnposition="ThisInventory" count="1" probablity="0.5" />
+      <SpawnItem identifier="aic_material_tungsten_steel" spawnposition="ThisInventory" count="1" probability="0.5" />
       <SpawnItem identifier="aic_material_cerametal_composite" spawnposition="ThisInventory" count="2" />
-      <SpawnItem identifier="aic_material_cerametal_composite" spawnposition="ThisInventory" count="1" probablity="0.5" />
+      <SpawnItem identifier="aic_material_cerametal_composite" spawnposition="ThisInventory" count="1" probability="0.5" />
     </StatusEffect>
     <ai combatstrength="90" sight="3" hearing="3" aggressiveboarding="True" attackwhenprovoked="True" aggressiongreed="5" aggressionhurt="150" canopendoors="False" usepathfindingtogetinside="True" targetouterwalls="True" fleehealththreshold="0" avoidgunfire="False" avoidtime="3" minfleetime="20" enforceaggressivebehaviorformissions="True" randomattack="False" avoidabyss="False" stayinabyss="False" startaggression="0" maxaggression="100" aggressioncumulation="50">
       <latchonto attachtowalls="true" attachtosub="false" attachlimb="HeadArmor" />

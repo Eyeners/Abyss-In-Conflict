@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item
+    name="磁球弧光投射器"
+    identifier="aic_magnetic_orb_rifle"
+    category="Weapon"
+    subcategory="特殊武器"
+    tags="largeitem,weapon,gun,mountableweapon,gunsmith,provocativetohumanai"
+    scale="0.16"
+    maxstacksize="1"
+    requireaimtouse="true"
+    impactsoundtag="impact_metal_heavy"
+    cargocontaineridentifier="metalcrate"
+    description="可在限位与指向两种发射模式、球状闪电与电网两种弹药模式间切换。球状闪电会在飞行或停留时释放电弧电击附近的单位；电网弹药命中结构和门后粘附并连接其他电球，形成持续放电的电网。">
+    <PreferredContainer primary="secarmcab" secondary="armcab,weaponholder" />
+    <Price baseprice="1800" sold="false">
+      <Price storeidentifier="merchantmilitary" sold="true" multiplier="1.0" minavailable="1" />
+      <Price storeidentifier="merchantarmory" sold="true" multiplier="1.0" minavailable="1" />
+    </Price>
+    <Fabricate suitablefabricators="fabricator" requiredtime="45">
+      <RequiredSkill identifier="weapons" level="45" />
+      <RequiredItem identifier="steel" amount="2" />
+      <RequiredItem identifier="fulgurium" amount="2" />
+      <RequiredItem identifier="plastic" amount="1" />
+    </Fabricate>
+    <InventoryIcon texture="%ModDir%/Items/Weapons/磁球.png" sourcerect="0,0,885,228" origin="0.5,0.5" />
+    <Sprite texture="%ModDir%/Items/Weapons/磁球.png" sourcerect="0,0,885,228" origin="0.5,0.5" depth="0.55" />
+    <Body width="790" height="230" density="30" />
+    <Holdable slots="Any,RightHand+LeftHand" controlpose="true" holdpos="55,-5" aimpos="55,-5"
+      handle1="-88,-66" handle2="-286,-22" holdangle="-25" msg="ItemMsgPickUpSelect" />
+    <MagneticOrbWeapon barrelpos="432,22" reload="1.55" spread="0" unskilledspread="0"
+      holdtrigger="false" batterycost="28" combatpriority="90" drawhudwhenequipped="true"
+      crosshairscale="0.2" projectileidentifier="aic_magnetic_orb_round"
+      gridprojectileidentifier="aic_magnetic_orb_grid_round"
+      firingmode="0" ammomode="0" pointingspeed="2400">
+      <Crosshair texture="Content/Items/Weapons/Crosshairs.png" sourcerect="0,256,256,256" />
+      <CrosshairPointer texture="Content/Items/Weapons/Crosshairs.png" sourcerect="256,256,256,256" />
+      <Sound file="%ModDir%/Sounds/Sonic/Pulse1.ogg" type="OnUse" range="3000" volume="0.7" />
+      <RequiredItems items="mobilebattery" type="Contained" msg="需要电池" />
+      <RequiredSkill identifier="weapons" level="45" />
+    </MagneticOrbWeapon>
+    <ItemContainer capacity="1" maxstacksize="1" hideitems="true" containedstateindicatorstyle="battery" containedstateindicatorslot="0">
+      <Containable items="mobilebattery" />
+      <SlotIcon slotindex="0" texture="Content/UI/StatusMonitorUI.png" sourcerect="128,448,64,64" origin="0.5,0.5" />
+    </ItemContainer>
+    <AITarget sightrange="3000" soundrange="3000" fadeouttime="4" />
+    <SkillRequirementHint identifier="weapons" level="45" />
+    <Quality><QualityStat stattype="FirepowerMultiplier" value="0.1" /></Quality>
+  </Item>
+
+  <Item name="蓝色磁能球" identifier="aic_magnetic_orb_round" category="Weapon" hideinmenus="true" noninteractable="true" scale="0.06" sonarsize="1">
+    <Sprite texture="%ModDir%/Items/Weapons/magnetic_orb_frames.png" sourcerect="0,0,80,80" origin="0.5,0.5" depth="0.52" scale="9.0" />
+    <Body width="800" height="800" density="8" gravityscale="0" />
+    <Projectile characterusable="false" hitscan="false" launchimpulse="0" removeonhit="false" damagedoors="false">
+      <StatusEffect type="OnImpact" target="This">
+      <Explosion range="240" structuredamage="0" levelwalldamage="0" itemdamage="0" force="0" camerashake="2"
+        empstrength="0.8" ignorecover="true" applyfireeffects="false"
+          flames="false" smoke="false" sparks="false" underwaterbubble="false">
+          <Affliction identifier="electricshock" strength="40" />
+          <Affliction identifier="burn" strength="40" />
+          <Affliction identifier="stun" strength="1.2" />
+        </Explosion>
+        <ParticleEmitter particle="aic_magnetic_orb_burst" particleamount="1" velocitymin="0" velocitymax="0"
+          scalemin="0.55" scalemax="0.7" />
+        <Remove />
+      </StatusEffect>
+    </Projectile>
+    <MagneticOrbRound maxrange="6500" flightduration="2.4" lifetime="5.5"
+      arccooldown="0.32" arcrange="450" branchcount="2"
+      arcdamagemultiplier="0.7" arcwidth="2.6" glowparticle="aic_magnetic_orb_glow"
+      burstrange="240" gridlifetime="18" gridlinkrange="3000" griddamagetolerance="4"
+      griddamagemultiplier="0.35" griddamagecooldown="0.8"
+      animationcolumns="4" animationrows="4" animationduration="0.8">
+      <ArcAttack penetration="0" structuredamage="0" itemdamage="8" targetforce="0" severlimbsprobability="0">
+        <Affliction identifier="burn" strength="20" />
+        <Affliction identifier="electricshock" strength="20" />
+        <Affliction identifier="emp" strength="10" />
+      </ArcAttack>
+    </MagneticOrbRound>
+  </Item>
+
+  <Item name="蓝色磁能球（电网）" identifier="aic_magnetic_orb_grid_round" category="Weapon" hideinmenus="true" noninteractable="true" scale="0.06" sonarsize="1">
+    <Sprite texture="%ModDir%/Items/Weapons/magnetic_orb_frames.png" sourcerect="0,0,80,80" origin="0.5,0.5" depth="0.52" scale="9.0" />
+    <Body width="800" height="800" density="8" gravityscale="0" />
+    <Projectile characterusable="false" hitscan="false" launchimpulse="0" removeonhit="false"
+      damagedoors="false" sticktoitems="true" sticktostructures="true" sticktodoors="true" sticktocharacters="false" />
+    <MagneticOrbRound maxrange="6500" flightduration="2.4" lifetime="5.5"
+      arccooldown="0.32" arcrange="450" branchcount="2"
+      arcdamagemultiplier="0.7" arcwidth="2.6" glowparticle="aic_magnetic_orb_glow"
+      burstrange="240" gridlifetime="18" gridlinkrange="3000" griddamagetolerance="4"
+      griddamagemultiplier="0.35" griddamagecooldown="0.8"
+      animationcolumns="4" animationrows="4" animationduration="0.8">
+      <ArcAttack penetration="0" structuredamage="0" itemdamage="8" targetforce="0" severlimbsprobability="0">
+        <Affliction identifier="burn" strength="3" />
+        <Affliction identifier="electricshock" strength="5" />
+        <Affliction identifier="emp" strength="7" />
+      </ArcAttack>
+    </MagneticOrbRound>
+  </Item>
+</Items>

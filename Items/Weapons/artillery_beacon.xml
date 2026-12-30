@@ -67,7 +67,7 @@
           <Affliction identifier="stun" strength="15" />
         </Explosion>
       </StatusEffect>
-      <StatusEffect type="OnNotContained" target="This" delay="15"><Remove /></StatusEffect>
+      <StatusEffect type="OnNotContained" target="This" delay="15" stackable="false"><Remove /></StatusEffect>
     </Projectile>
   </Item>
 </Items>

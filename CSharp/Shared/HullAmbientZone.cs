@@ -32,7 +32,19 @@ namespace AIC.Components
     {
         [Serialize(true, IsPropertySaveable.Yes)] public bool Enabled { get; set; } = true;
         [Serialize(true, IsPropertySaveable.Yes)] public bool DisableLighting { get; set; } = true;
-        [Serialize(false, IsPropertySaveable.Yes)] public bool DisableShadowCasting { get; set; }
+        private bool disableShadowCasting;
+        [Serialize(false, IsPropertySaveable.Yes)]
+        public bool DisableShadowCasting
+        {
+            get => disableShadowCasting;
+            set
+            {
+                disableShadowCasting = value;
+#if CLIENT
+                IsActive = value;
+#endif
+            }
+        }
         [Serialize(true, IsPropertySaveable.Yes)] public bool BrightenHeldItems { get; set; } = true;
         [Serialize(255, IsPropertySaveable.Yes)] public int HeldItemBrightness { get; set; } = 255;
 
@@ -40,13 +52,11 @@ namespace AIC.Components
         private double nextApply;
         private static Harmony harmony;
         private static readonly List<HullAmbientZone> zones = new List<HullAmbientZone>();
-        private static bool lightingDisabledByUs;
-        private static double nextEnvLog;
+        private static bool? previousLighting;
 #endif
 
         public HullAmbientZone(Item item, ContentXElement element) : base(item, element)
         {
-            IsActive = true;
 #if CLIENT
             zones.Add(this);
             EnsurePatched();
@@ -69,14 +79,16 @@ namespace AIC.Components
             }
         }
 
-        public override void Update(float deltaTime, Camera cam)
+#if CLIENT
+        protected override void RemoveComponentSpecific()
         {
-            Apply();
+            base.RemoveComponentSpecific();
+            zones.Remove(this);
+            if (zones.Count == 0) MaintainLighting();
         }
 
-        private void Apply()
+        public override void Update(float deltaTime, Camera cam)
         {
-#if CLIENT
             if (Timing.TotalTime < nextApply) { return; }
             nextApply = Timing.TotalTime + 1.5;
 
@@ -101,103 +113,70 @@ namespace AIC.Components
                     source.CastShadows = false;
                 }
             }
-#endif
         }
 
-#if CLIENT
         private static void EnsurePatched()
         {
             if (harmony != null) { return; }
+            var patch = new Harmony("aic.hullambient");
             try
             {
-                harmony = new Harmony("aic.hullambient");
+                var drawMap = AccessTools.Method(typeof(GameScreen), "DrawMap",
+                    new[] { typeof(GraphicsDevice), typeof(SpriteBatch), typeof(double) });
+                var drawEditor = AccessTools.Method(typeof(SubEditorScreen), "Draw",
+                    new[] { typeof(double), typeof(GraphicsDevice), typeof(SpriteBatch) });
+                var drawItem = AccessTools.Method(typeof(Item), nameof(Item.Draw),
+                    new[] { typeof(SpriteBatch), typeof(bool), typeof(bool), typeof(Color?), typeof(float?), typeof(float?) });
+                if (drawMap == null || drawEditor == null || drawItem == null)
+                {
+                    throw new MissingMethodException("GameScreen.DrawMap, SubEditorScreen.Draw or Item.Draw");
+                }
 
-                // 游戏画面：每帧在关卡绘制前同步 lights 开关
-                harmony.Patch(
-                    AccessTools.Method(typeof(Level), nameof(Level.DrawBack),
-                        new[] { typeof(GraphicsDevice), typeof(SpriteBatch), typeof(Camera) }),
-                    prefix: new HarmonyMethod(typeof(HullAmbientZone), nameof(LevelDrawBackPrefix)));
-
-                // 渲染入口强制同步：GameScreen.DrawMap / SubEditorScreen.Draw
-                harmony.Patch(
-                    AccessTools.Method(typeof(GameScreen), "DrawMap",
-                        new[] { typeof(GraphicsDevice), typeof(SpriteBatch), typeof(double) }),
-                    prefix: new HarmonyMethod(typeof(HullAmbientZone), nameof(DrawMapPrefix)));
-
-                harmony.Patch(
-                    AccessTools.Method(typeof(SubEditorScreen), "Draw",
-                        new[] { typeof(double), typeof(GraphicsDevice), typeof(SpriteBatch) }),
-                    prefix: new HarmonyMethod(typeof(HullAmbientZone), nameof(EditorDrawPrefix)));
-                // 手持物提亮
-                harmony.Patch(
-                    AccessTools.Method(typeof(Item), nameof(Item.Draw),
-                        new[] { typeof(SpriteBatch), typeof(bool), typeof(bool), typeof(Color?), typeof(float?), typeof(float?) }),
+                var maintainLighting = new HarmonyMethod(typeof(HullAmbientZone), nameof(MaintainLighting));
+                patch.Patch(drawMap, prefix: maintainLighting);
+                patch.Patch(drawEditor, prefix: maintainLighting);
+                patch.Patch(drawItem,
                     prefix: new HarmonyMethod(typeof(HullAmbientZone), nameof(ItemDrawPrefix)));
+                harmony = patch;
             }
             catch (Exception e)
             {
+                patch.UnpatchSelf();
                 LuaCsLogger.LogError("[AIC HullAmbientZone] patch failed: " + e.Message);
             }
         }
 
-        private static void LevelDrawBackPrefix()
+        private static void MaintainLighting()
         {
-            Maintain();
-        }
+            if (zones.Count == 0 && !previousLighting.HasValue) return;
+            LightManager lights = GameMain.LightManager;
+            if (lights == null) return;
 
-        private static void EditorUpdatePostfix()
-        {
-            Maintain();
-        }
-
-        private static void DrawMapPrefix()
-        {
-            Maintain();
-        }
-
-        private static void EditorDrawPrefix()
-        {
-            Maintain();
-        }
-
-        /// <summary>
-        /// 清理已删除的组件，并同步光照渲染开关：
-        /// 有启用的、且其潜艇是当前所在/正在编辑的 → 关闭光照渲染，否则恢复默认。
-        /// </summary>
-        private static void Maintain()
-        {
-            for (int i = zones.Count - 1; i >= 0; i--)
-            {
-                HullAmbientZone zone = zones[i];
-                if (zone?.Item == null || zone.Item.Removed) { zones.RemoveAt(i); }
-            }
-
-            bool anyDisable = false;
             bool disableHere = false;
             Submarine controlled = Character.Controlled?.Submarine;
             Submarine editing = Screen.Selected is SubEditorScreen ? SubEditorScreen.MainSub : null;
 
             foreach (HullAmbientZone zone in zones)
             {
-                if (!zone.Enabled || !zone.DisableLighting) { continue; }
-                anyDisable = true;
+                if (!zone.Enabled || !zone.DisableLighting || zone.Item.Removed) { continue; }
                 Submarine sub = zone.Item.Submarine;
-                if (sub == null) { continue; }
-                if (controlled == sub || editing == sub) { disableHere = true; }
-            }
-
-            if (!anyDisable)
-            {
-                if (lightingDisabledByUs)
+                if (sub != null && (controlled == sub || editing == sub))
                 {
-                    GameMain.LightManager.LightingEnabled = true;
-                    lightingDisabledByUs = false;
+                    disableHere = true;
+                    break;
                 }
-                return;
             }
 
-            GameMain.LightManager.LightingEnabled = !disableHere;
-            lightingDisabledByUs = disableHere;
+            if (disableHere)
+            {
+                previousLighting ??= lights.LightingEnabled;
+                lights.LightingEnabled = false;
+            }
+            else if (previousLighting is bool previous)
+            {
+                lights.LightingEnabled = previous;
+                previousLighting = null;
+            }
         }
 
         /// <summary>

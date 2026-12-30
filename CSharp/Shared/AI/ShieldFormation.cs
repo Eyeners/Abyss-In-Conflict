@@ -28,6 +28,7 @@ namespace AIC.Components
             internal double LastThreat;
             internal int Capacity = 2;
             internal bool Repositioning;
+            internal readonly List<Character> ShooterSnapshot = new();
         }
         private sealed class Member
         {
@@ -43,6 +44,9 @@ namespace AIC.Components
         private static readonly Dictionary<Character, Member> members = new();
         private static readonly Dictionary<Character, double> retry = new();
         private static readonly List<Group> groups = new();
+        private static readonly List<Group> groupSnapshot = new();
+        private static readonly List<ReflectionShield> shieldSnapshot = new();
+        private static readonly List<Character> retrySnapshot = new();
         private static double nextRecruit;
         private static bool crewAIDisabled;
         private static readonly AccessTools.FieldRef<AIObjective, Character> CombatActor = AccessTools.FieldRefAccess<AIObjective, Character>("character");
@@ -204,7 +208,9 @@ namespace AIC.Components
         {
             if (Timing.TotalTime < nextRecruit) return;
             nextRecruit = Timing.TotalTime + 0.5;
-            foreach (var g in groups.ToArray())
+            groupSnapshot.Clear();
+            groupSnapshot.AddRange(groups);
+            foreach (var g in groupSnapshot)
             {
                 var current = Target(g.Leader) ?? g.Shooters.Select(Target).FirstOrDefault(t => t != null && !t.IsDead);
                 var frontContact = g.Shooters.Prepend(g.Leader).Select(Target).FirstOrDefault(t => t != null
@@ -222,7 +228,7 @@ namespace AIC.Components
                     && (current.Position.X - g.Leader.Position.X) * g.Facing > -250)
                 { g.Enemy = current; g.LastThreat = Timing.TotalTime; }
                 if (current != null && frontContact != null && g.Shooters.Any(c => Target(c) != current))
-                    ShareContact(g.Leader, g.Shooters.ToArray(), current);
+                    ShareContact(g.Leader, g.Shooters, current);
                 if (!Valid(g))
                 {
                     if (Usable(g.Leader) && g.Shield.Holder == g.Leader && g.Shield.Item.Condition > 0
@@ -231,14 +237,18 @@ namespace AIC.Components
                     else Dismiss(g);
                     continue;
                 }
-                foreach (var c in g.Shooters.ToArray())
+                g.ShooterSnapshot.Clear();
+                g.ShooterSnapshot.AddRange(g.Shooters);
+                foreach (var c in g.ShooterSnapshot)
                 {
                     if (!SameFight(g.Leader, c, g.Enemy) || !(TacticalCoverAI.Ranged(c) || HasSpray(c))) Drop(c);
                 }
                 AssignMedicalSupport(g);
                 Changed(g);
             }
-            foreach (var shield in ReflectionShield.Shields.ToArray())
+            shieldSnapshot.Clear();
+            shieldSnapshot.AddRange(ReflectionShield.Shields);
+            foreach (var shield in shieldSnapshot)
             {
                 var leader = shield.Holder;
                 // NPCs with a stored shield are also eligible; equip immediately on first confirmed enemy.
@@ -268,17 +278,26 @@ namespace AIC.Components
             }
             foreach (var g in groups)
             {
-                if (g.Shooters.Count >= g.Capacity) continue;
-                foreach (var c in Character.CharacterList.Where(c => !PlayerAssigned(c) && !members.ContainsKey(c)
-                    && !patrolMembers.ContainsKey(c) && Available(c)
-                    && SameFight(g.Leader, c, g.Enemy) && (TacticalCoverAI.Ranged(c) || HasSpray(c))
-                    && ReflectionShield.Equipped(c) == null)
-                    .OrderBy(c => Vector2.DistanceSquared(c.Position, g.Leader.Position)).ThenBy(c => c.ID))
-                { g.Shooters.Add(c); Add(g, c); if (g.Shooters.Count == g.Capacity) break; }
+                int availableSlots = g.Capacity - g.Shooters.Count;
+                if (availableSlots <= 0) continue;
+                recruitmentCandidates.Clear();
+                foreach (var c in Character.CharacterList)
+                {
+                    if (PlayerAssigned(c) || members.ContainsKey(c) || patrolMembers.ContainsKey(c)
+                        || !Available(c) || !SameFight(g.Leader, c, g.Enemy)
+                        || !(TacticalCoverAI.Ranged(c) || HasSpray(c)) || ReflectionShield.Equipped(c) != null) continue;
+                    float distanceSquared = Vector2.DistanceSquared(c.Position, g.Leader.Position);
+                    KeepNearestRecruitmentCandidate(c, distanceSquared, c.ID, availableSlots);
+                }
+                foreach (var candidate in recruitmentCandidates)
+                { g.Shooters.Add(candidate.Character); Add(g, candidate.Character); }
                 AssignMedicalSupport(g);
                 Changed(g);
             }
-            foreach (var c in retry.Keys.Where(c => c.Removed || Timing.TotalTime >= retry[c]).ToArray()) retry.Remove(c);
+            retrySnapshot.Clear();
+            foreach (var entry in retry)
+                if (entry.Key.Removed || Timing.TotalTime >= entry.Value) retrySnapshot.Add(entry.Key);
+            foreach (var c in retrySnapshot) retry.Remove(c);
         }
         private static bool StowSidearm(Group g)
         {

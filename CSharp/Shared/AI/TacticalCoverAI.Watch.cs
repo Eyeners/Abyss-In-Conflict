@@ -40,10 +40,11 @@ namespace AIC.Components
             if (state.Cover == null && Timing.TotalTime >= state.NextPick)
             {
                 state.NextPick = Timing.TotalTime + 1;
-                foreach (var cover in TacticalCover.Live.Where(c => c.Available && c.HasSpace && c.Item.CurrentHull != null
+                foreach (var cover in TacticalCover.ForSubmarine(actor.Submarine).Where(c => c.Available && c.HasSpace && c.Item.CurrentHull != null
                     && c.Item.Submarine == actor.Submarine && c.Occupants.All(o => o == null || HumanAIController.IsFriendly(actor, o))
                     && Vector2.DistanceSquared(c.Item.WorldPosition, actor.WorldPosition) <= Math.Min(400, c.SearchRange) * Math.Min(400, c.SearchRange))
-                    .OrderBy(c => Vector2.DistanceSquared(c.Item.WorldPosition, actor.WorldPosition)).Take(8))
+                    .OrderBy(c => c.Item.CurrentHull == actor.CurrentHull ? 0 : 1)
+                    .ThenBy(c => Vector2.DistanceSquared(c.Item.WorldPosition, actor.WorldPosition)).Take(8))
                 {
                     if (state.Failed.TryGetValue(cover, out double until) && Timing.TotalTime < until) continue;
                     if (!SafeApproach(actor.WorldPosition, cover.Item.WorldPosition, focus, 150)

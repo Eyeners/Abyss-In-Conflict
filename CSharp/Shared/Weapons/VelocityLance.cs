@@ -59,7 +59,7 @@ namespace AIC.Components
             && !c.IsClimbing && !c.IsAttachedToController() && c.CanAim
             && c.AnimController is HumanoidAnimController && Item.Condition > 0
             && c.Inventory?.GetItemInLimbSlot(InvSlotType.RightHand) == Item
-            && c.Inventory?.GetItemInLimbSlot(InvSlotType.LeftHand) == Item;
+            && c.Inventory?.GetItemInLimbSlot(InvSlotType.LeftHand) == Item && !LimbCryostasis.IsGripFrozen(c, Item);
         private void Sync()
         {
 #if SERVER
